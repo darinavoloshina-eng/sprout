@@ -200,6 +200,11 @@ for (const c of cities) {
   </div>
 ${intro(c).map((p) => `  <p>${p}</p>`).join('\n')}
 
+  <a class="cta-slim" href="${APP_URL}">
+    <span><strong>Never miss a planting date in ${c.name}.</strong> GardenWise reminds you the day each one is due, timed to your exact backyard.</span>
+    <span class="cta-slim-btn">Get the free app</span>
+  </a>
+
   <h2>Planting dates for ${c.name}</h2>
   <div class="table-wrap">
   <table class="timing-table city-table">
