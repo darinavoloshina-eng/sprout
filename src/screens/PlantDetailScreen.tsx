@@ -293,7 +293,7 @@ export default function PlantDetailScreen({
 
         {fertilizer ? (
           <View style={styles.feedRow}>
-            <Text style={styles.feedIcon}>🧺</Text>
+            <Text style={styles.feedIcon}>🧪</Text>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.feedTitle}>Needs feeding</Text>
               <Text style={styles.feedSub}>We'll remind you when. A good match: {fertilizer.label}.</Text>

@@ -614,83 +614,32 @@ export const NEXT_ACTION: Partial<Record<CropKey, Record<PlantedBucket, string>>
   },
 };
 
-export const NEXT_ACTION_ICON: Partial<Record<CropKey, string>> = {
-  tomatoes: '✂️',
-  cucumbers: '🧺',
-  lettuce: '🌿',
-  carrots: '🥕',
-  peppers: '💧',
-  basil: '✂️',
-  potatoes: '⛏️',
-  garlic: '🧄',
-  strawberries: '🧺',
-  squash: '🧺',
-  corn: '🌽',
-  onions: '🧅',
-  broccoli: '🧺',
-  cauliflower: '🧺',
-  cabbage: '🧺',
-  kale: '🌿',
-  spinach: '🌿',
-  chard: '🌿',
-  beets: '🥕',
-  radishes: '🥕',
-  turnips: '🥕',
-  peas: '🧺',
-  beans: '🧺',
-  zucchini: '🧺',
-  pumpkin: '🧺',
-  eggplant: '🧺',
-  celery: '✂️',
-  asparagus: '💧',
-  brusselssprouts: '🧺',
-  leeks: '⛏️',
-  okra: '🧺',
-  sweetpotatoes: '⛏️',
-  rutabaga: '🥕',
-  kohlrabi: '🥕',
-  arugula: '🌿',
-  collards: '🌿',
-  bokchoy: '🌿',
-  cilantro: '✂️',
-  parsley: '✂️',
-  mint: '✂️',
-  rosemary: '✂️',
-  thyme: '✂️',
-  oregano: '✂️',
-  dill: '✂️',
-  chives: '✂️',
-  sage: '✂️',
-  watermelon: '🧺',
-  cantaloupe: '🧺',
-  blueberries: '💧',
-  raspberries: '💧',
-  blackberries: '💧',
-  grapes: '💧',
-  rhubarb: '💧',
-  figs: '🧺',
-  lemon: '🧺',
-  lime: '🧺',
-  orange: '🧺',
-  kumquat: '🧺',
-  olive: '🧺',
-  avocado: '🧺',
-  pomegranate: '🧺',
-  peach: '🧺',
-  cherry: '🧺',
-  apple: '🧺',
-  pear: '🧺',
-  plum: '🧺',
-  greenonions: '✂️',
-  tomatillos: '🧺',
-  marigold: '✂️',
-  zinnia: '✂️',
-  sunflower: '💐',
-  cosmos: '✂️',
-  nasturtium: '🌿',
-  pansy: '✂️',
-  dahlias: '✂️',
-};
+// Icon for a "Next:" tip, picked from what the tip actually says (the
+// earliest action word wins), so watering advice gets a drop, harvest
+// advice a basket, and so on. Per-crop icons went stale as the tip changed
+// week to week (celery showed scissors next to "Water frequently").
+const NEXT_ICON_RULES: [RegExp, string][] = [
+  [/\bwatch for (both male and female )?flowers|\bbees\b/i, '🐝'],
+  [/\bthin (any|heavy|fruit)|\bpick off any fruit/i, '✂️'],
+  [/\bthin\b/i, '🌱'],
+  [/\bwater|\bmoist|\bdry out|\bdrought|\bthirsty/i, '💧'],
+  [/\bfeed(?! the roots)|\bfertiliz/i, '🧪'],
+  [/\bharvest|\bpick\b|\bpicking\b(?! up)|\bpull (them|once)|\bready\b|\bripe|\bslips easily/i, '🧺'],
+  [/\bpinch|\bsnip|\bcut\b|\bcutting\b|\bdeadhead|\bprune|\bremove early runners/i, '✂️'],
+  [/\bhill(ing)?\b|\bdig up/i, '⛏️'],
+  [/\bstake|\btrellis|\bcage\b|\bclimb|\btrain the/i, '🪵'],
+  [/\bcheck\b|\bwatch for/i, '👀'],
+  [/\bflower|\bbuds?\b|\bbloom/i, '🌼'],
+];
+
+export function nextActionIcon(text: string): string {
+  let best: { at: number; icon: string } | null = null;
+  for (const [re, icon] of NEXT_ICON_RULES) {
+    const m = re.exec(text);
+    if (m && (!best || m.index < best.at)) best = { at: m.index, icon };
+  }
+  return best?.icon ?? '🌱';
+}
 
 // Rough sow/grow/harvest composition of a typical season, and its total
 // length — used for the season bar and "~X wk season" / "~X weeks left"

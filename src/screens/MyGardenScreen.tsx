@@ -25,7 +25,7 @@ import { GardenProfile } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { CROP_CATEGORY, CropCategory, cropIconBg, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { PlantedBackdate } from '../engines/alertsEngine';
-import { BUCKET_LABEL, NEXT_ACTION, NEXT_ACTION_ICON, SEASON_SHAPE, STAGE_HEADLINE } from '../plantStageContent';
+import { BUCKET_LABEL, NEXT_ACTION, nextActionIcon, SEASON_SHAPE, STAGE_HEADLINE } from '../plantStageContent';
 import { plantingGuidanceFor } from '../engines/plantingGuide';
 import {
   assumedPlantedDateForBucket,
@@ -398,7 +398,7 @@ export default function MyGardenScreen({
 
               {next ? (
                 <View style={styles.nextStrip}>
-                  <Text style={styles.nextIcon}>{notPlanted ? '🌱' : NEXT_ACTION_ICON[crop] ?? '🌱'}</Text>
+                  <Text style={styles.nextIcon}>{notPlanted ? '🌱' : nextActionIcon(next)}</Text>
                   <Text style={styles.nextText}>
                     <Text style={styles.nextBold}>{notPlanted ? 'Plan: ' : 'Next: '}</Text>
                     {next}
