@@ -57,9 +57,9 @@ describe('frost protection', () => {
     expect(task.detail).toContain('Cover Collard greens and Swiss chard');
   });
 
-  it('says nothing on a mild night, or for free users', () => {
+  it('says nothing on a mild night, and warns free users too', () => {
     expect(find(getTodayTasks(makeProfile(), WED), 'frost-')).toHaveLength(0);
-    expect(find(getTodayTasks(makeProfile({ weather: weather(18), isPro: false }), WED), 'frost-')).toHaveLength(0);
+    expect(find(getTodayTasks(makeProfile({ weather: weather(18), isPro: false }), WED), 'frost-')).toHaveLength(1);
   });
 
   it("matches on today's calendar cell", () => {

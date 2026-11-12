@@ -4,7 +4,7 @@
 export type SunExposure = 'full' | 'morning' | 'shade';
 export type WateringMethod = 'drip' | 'hand';
 // The first four are the free tier (see FREE_CROPS in EditCropsScreen.tsx /
-// OnboardingScreen.tsx); the rest unlock with profile.isPro.
+// OnboardingScreen.tsx); Pro removes that limit. Every feature is free.
 export type CropKey =
   | 'tomatoes'
   | 'cucumbers'

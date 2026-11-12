@@ -132,8 +132,8 @@ describe('seed-start tasks', () => {
 describe('seed-start reminders', () => {
   const twoWeeksBeforeStart = new Date(2026, 1, 20, 9);
 
-  it('are Pro only', () => {
-    expect(planNudges(makeProfile(), twoWeeksBeforeStart).some((n) => n.title === 'Sow Peppers indoors')).toBe(false);
+  it('work on the free plan too', () => {
+    expect(planNudges(makeProfile(), twoWeeksBeforeStart).some((n) => n.title === 'Sow Peppers indoors')).toBe(true);
     expect(planNudges(makeProfile({ isPro: true }), twoWeeksBeforeStart).some((n) => n.title === 'Sow Peppers indoors')).toBe(true);
   });
 });

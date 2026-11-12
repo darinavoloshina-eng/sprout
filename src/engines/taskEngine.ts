@@ -415,7 +415,6 @@ function successionDueDates(plantedDate: Date, everyWeeks: number, seasonEnd: Da
  * whole cycle and rolls to a fresh, unchecked task once the next one comes
  * due — the same pattern the watering task already uses. */
 export function getSuccessionReminders(profile: GardenProfile, today: Date = new Date()): DailyTask[] {
-  if (!profile.isPro) return [];
   const tasks: DailyTask[] = [];
   for (const crop of profile.crops) {
     if (crop === 'other') continue;
@@ -659,7 +658,6 @@ function feedDueDates(profile: GardenProfile, crop: CropKey, info: FeedInfo, pla
  * the feedings actually checked off that day. Pro, like the other care
  * reminders. Ids carry the due date, so each round is its own task. */
 export function getFeedReminders(profile: GardenProfile, date: Date, today: Date = date): DailyTask[] {
-  if (!profile.isPro) return [];
   const tasks: DailyTask[] = [];
   const todayStart = startOfDay(today).getTime();
   const dayStart = startOfDay(date).getTime();
@@ -712,7 +710,7 @@ const NET_WEEKS_AFTER_FROST: Partial<Record<CropKey, number>> = {
 /** "Net your … against birds", once a season, Pro like the other care
  * reminders, for a planted crop on the list above. */
 export function getNettingReminders(profile: GardenProfile, date: Date): DailyTask[] {
-  if (!profile.isPro || !profile.frostDates?.lastFrostMonthDay) return [];
+  if (!profile.frostDates?.lastFrostMonthDay) return [];
   const tasks: DailyTask[] = [];
   for (const crop of profile.crops) {
     if (crop === 'other') continue;
@@ -856,7 +854,6 @@ const SEED_COLLECTION_WEEKS_AFTER =
  * next season gets its own separate reminder instead of colliding with
  * last year's. */
 export function getSeedCollectionReminders(profile: GardenProfile, date: Date): DailyTask[] {
-  if (!profile.isPro) return [];
   const tasks: DailyTask[] = [];
   for (const h of profile.harvests ?? []) {
     if (!h.isFinalHarvest || h.crop === 'other' || SEED_SAVE_EXCLUDED.has(h.crop)) continue;
@@ -918,7 +915,6 @@ function hardyHarvestEnd(crop: CropKey, start: Date, end: Date, frostDates: Fros
  * callers that want a highlight (not a checkable task) call this
  * directly. */
 export function harvestWindowsFor(profile: GardenProfile, date: Date): HarvestWindow[] {
-  if (!profile.isPro) return [];
   const windows: HarvestWindow[] = [];
   for (const crop of profile.crops) {
     if (crop === 'other') continue;
@@ -951,7 +947,6 @@ export interface SeedWindow {
  * one precise, checkable due day the same way it already does for a
  * regular harvest. */
 export function seedCollectionWindowsFor(profile: GardenProfile, date: Date): SeedWindow[] {
-  if (!profile.isPro) return [];
   const windows: SeedWindow[] = [];
   for (const h of profile.harvests ?? []) {
     if (!h.isFinalHarvest || h.crop === 'other' || SEED_SAVE_EXCLUDED.has(h.crop)) continue;
@@ -1049,7 +1044,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
   } else {
     tasks.push(...seedStepsOnDate(profile, date, today));
   }
-  if (profile.isPro && sameDay(date, today)) {
+  if (sameDay(date, today)) {
     const alerts = getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates);
     for (const a of alerts) {
       if (a.severity !== 'soon') continue;
@@ -1084,7 +1079,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
     for (const t of [frostProtectionTask(profile, today), pickGreensTask(profile, today, today)]) {
       if (t && !isTaskComplete(profile, t.id)) tasks.push(t);
     }
-  } else if (profile.isPro) {
+  } else {
     for (const crop of profile.crops) {
       if (crop === 'other') continue;
       const bucket = effectiveBucket(profile, crop, today);
@@ -1424,7 +1419,6 @@ export interface WateringNote {
 /** Today's watering advice, at most one line per crop, for Home's
  * watering card. Pro, like the alerts it comes from. */
 export function wateringNotes(profile: GardenProfile, today: Date = new Date()): WateringNote[] {
-  if (!profile.isPro) return [];
   const seen = new Set<CropKey>();
   const notes: WateringNote[] = [];
   for (const a of getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates)) {
@@ -1498,7 +1492,7 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
   }
   tasks.push(...getTreeWateringReminders(profile, today));
   tasks.push(...seedStepsForToday(profile, today));
-  if (profile.isPro) {
+  {
     const alerts = getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates);
     for (const a of alerts) {
       if (a.severity !== 'soon') continue;

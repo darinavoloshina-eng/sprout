@@ -40,13 +40,13 @@ const BENEFITS = [
   },
   {
     icon: '🧺',
-    title: 'Grow-more tips',
-    body: 'When to feed, prune, and pick each crop for a bigger, healthier harvest',
+    title: 'Grow as much as you like',
+    body: 'A bigger garden means more food. Add a whole row of crops, a fruit tree or two, and every herb you cook with',
   },
   {
-    icon: '📚',
-    title: 'Year over year',
-    body: 'See how this season compares to last: what you picked, and which crops came in earlier',
+    icon: '💚',
+    title: 'Support an independent app',
+    body: 'GardenWise is made by one person. Pro keeps it growing, with new crops and features',
   },
 ];
 
@@ -152,7 +152,7 @@ export default function PaywallScreen({ profile, onProfileChange, onClose, onPur
                 ? 'Thanks for buying GardenWise Pro for life.'
                 : 'Thanks for subscribing.'
               : 'This is a local preview, not a real subscription.'
-            : 'Free covers 4 crops. Pro is for the garden you dream of: every vegetable, herb, and fruit, with tips that help each one produce more.'}
+            : 'Free includes every feature for up to 4 crops. Pro is for the garden you dream of: every vegetable, herb, and fruit you want to grow.'}
         </Text>
 
         <View style={styles.benefits}>

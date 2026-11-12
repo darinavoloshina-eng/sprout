@@ -200,7 +200,7 @@ describe('getTasksForDate', () => {
       jest.useRealTimers();
     });
 
-    it('surfaces a not-yet-planted crop on its calculated planting date, for Pro', () => {
+    it('surfaces a not-yet-planted crop on its calculated planting date', () => {
       const profile = makeProfile({
         crops: ['tomatoes'],
         plantedWeeks: { tomatoes: 'w0' },
@@ -221,14 +221,14 @@ describe('getTasksForDate', () => {
       expect(getTasksForDate(profile, new Date(2024, 4, 9))).toEqual([]);
     });
 
-    it('is Pro-gated: free users see nothing even on the target date', () => {
+    it('shows free users the same planting date', () => {
       const profile = makeProfile({
         crops: ['tomatoes'],
         plantedWeeks: { tomatoes: 'w0' },
         frostDates,
         isPro: false,
       });
-      expect(getTasksForDate(profile, target).some((t) => t.id.startsWith('plant-'))).toBe(false);
+      expect(getTasksForDate(profile, target).some((t) => t.title.includes('Tomatoes'))).toBe(true);
     });
 
     it('excludes crops that are already planted', () => {
@@ -337,7 +337,7 @@ describe('getTodayTasks', () => {
     expect(getTodayTasks(profile, TUE).some((t) => t.id.startsWith('alert-'))).toBe(false);
     expect(getTasksForDate(profile, TUE, TUE).some((t) => t.id.startsWith('alert-'))).toBe(false);
     expect(wateringNotes(profile, TUE)).toEqual([{ crop: 'tomatoes', text: 'Water on a consistent schedule' }]);
-    expect(wateringNotes({ ...profile, isPro: false }, TUE)).toEqual([]);
+    expect(wateringNotes({ ...profile, isPro: false }, TUE)).toEqual(wateringNotes(profile, TUE)); // free too
   });
 
   it('merges the bed watering and tree soil checks into one Calendar entry', () => {
@@ -677,14 +677,14 @@ describe('getSuccessionReminders', () => {
     expect(getSuccessionReminders(profile, FIXED_NOW)).toEqual([]);
   });
 
-  it('is Pro-gated', () => {
+  it('works on the free plan too', () => {
     const profile = makeProfile({
       crops: ['arugula'],
       plantedDates: { arugula: new Date(2024, 0, 1).toISOString() },
       frostDates,
       isPro: false,
     });
-    expect(getSuccessionReminders(profile, FIXED_NOW)).toEqual([]);
+    expect(getSuccessionReminders(profile, FIXED_NOW)).toEqual(getSuccessionReminders({ ...profile, isPro: true }, FIXED_NOW));
   });
 
   it('is empty without a frost estimate, since there is no real season end to bound it by', () => {
@@ -933,14 +933,14 @@ describe('getFeedReminders', () => {
     }
   });
 
-  it('is Pro-gated', () => {
+  it('works on the free plan too', () => {
     const profile = makeProfile({
       crops: ['lemon'],
       plantedDates: { lemon: new Date(2023, 5, 1).toISOString() },
       frostDates,
       isPro: false,
     });
-    expect(getFeedReminders(profile, new Date(2024, 4, 8))).toEqual([]);
+    expect(getFeedReminders(profile, new Date(2024, 4, 8))).toEqual(getFeedReminders({ ...profile, isPro: true }, new Date(2024, 4, 8)));
   });
 
   it('tags a feeding reminder with the "feed" category, distinct from succession sowing', () => {
@@ -985,7 +985,7 @@ describe('getFeedReminders', () => {
     const tasks = getNettingReminders(profile, due);
     expect(tasks.map((t) => t.id)).toEqual(['net-cherry-2024']);
     expect(tasks[0].buyUrl).toContain('/dp/B0BZ7TNY6Q');
-    expect(getNettingReminders({ ...profile, isPro: false }, due)).toEqual([]);
+    expect(getNettingReminders({ ...profile, isPro: false }, due)).toEqual(tasks); // free too
     expect(getTasksForDate(profile, due, new Date(2024, 0, 1)).some((t) => t.id === 'net-cherry-2024')).toBe(true);
   });
 
@@ -1311,7 +1311,7 @@ describe('getSeedCollectionReminders', () => {
     expect(getSeedCollectionReminders(profile, new Date(2024, 6, 23))).toEqual([]);
   });
 
-  it('is Pro-gated', () => {
+  it('works on the free plan too', () => {
     const profile = makeProfile({
       crops: ['tomatoes'],
       isPro: false,
@@ -1319,7 +1319,7 @@ describe('getSeedCollectionReminders', () => {
         { id: 'h1', crop: 'tomatoes', weightLbs: 2, note: '', dateISO: new Date(2024, 6, 1).toISOString(), isFinalHarvest: true },
       ],
     });
-    expect(getSeedCollectionReminders(profile, new Date(2024, 6, 22))).toEqual([]);
+    expect(getSeedCollectionReminders(profile, new Date(2024, 6, 22))).toEqual(getSeedCollectionReminders({ ...profile, isPro: true }, new Date(2024, 6, 22)));
   });
 
   it('is excluded for a crop that is not realistically home-seed-saved (e.g. carrots, a root crop)', () => {
@@ -1386,13 +1386,13 @@ describe('harvestWindowsFor', () => {
     expect(harvestWindowsFor(profile, new Date(2024, 0, 20))).toEqual([]);
   });
 
-  it('is Pro-gated', () => {
+  it('works on the free plan too', () => {
     const profile = makeProfile({
       crops: ['arugula'],
       isPro: false,
       plantedDates: { arugula: planted.toISOString() },
     });
-    expect(harvestWindowsFor(profile, new Date(2024, 0, 20))).toEqual([]);
+    expect(harvestWindowsFor(profile, new Date(2024, 0, 20))).toEqual(harvestWindowsFor({ ...profile, isPro: true }, new Date(2024, 0, 20)));
   });
 
   it('is empty before the harvest phase begins', () => {
@@ -1447,7 +1447,7 @@ describe('seedCollectionWindowsFor', () => {
     expect(seedCollectionWindowsFor(profile, new Date(2024, 0, 21))).toEqual([]);
   });
 
-  it('is Pro-gated', () => {
+  it('works on the free plan too', () => {
     const profile = makeProfile({
       crops: ['tomatoes'],
       isPro: false,
@@ -1455,7 +1455,7 @@ describe('seedCollectionWindowsFor', () => {
         { id: 'h1', crop: 'tomatoes', weightLbs: 2, note: '', dateISO: harvestDate.toISOString(), isFinalHarvest: true },
       ],
     });
-    expect(seedCollectionWindowsFor(profile, new Date(2024, 0, 21))).toEqual([]);
+    expect(seedCollectionWindowsFor(profile, new Date(2024, 0, 21))).toEqual(seedCollectionWindowsFor({ ...profile, isPro: true }, new Date(2024, 0, 21)));
   });
 
   it('is empty before the window opens (under 2 weeks after the final harvest)', () => {

@@ -398,7 +398,7 @@ export default function EditCropsScreen({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
-              <Text style={styles.proBannerSub}>Plus grow-more tips and year-over-year · $2.99/mo</Text>
+              <Text style={styles.proBannerSub}>Grow every crop you want · $2.99/mo</Text>
             </View>
             <View style={styles.proBannerCta}>
               <Text style={styles.proBannerCtaText}>Try free</Text>

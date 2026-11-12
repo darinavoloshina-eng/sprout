@@ -48,10 +48,6 @@ export interface PlannedNudge {
 }
 
 function isNudgeWorthy(profile: GardenProfile, task: DailyTask): boolean {
-  // Seed-starting dates are free to see in the app, but reminding someone
-  // of them is Pro, like every other reminder (the rest are Pro-only by
-  // construction in taskEngine).
-  if (isSeedStartTask(task.id) && !profile.isPro) return false;
   return NUDGE_PREFIXES.some((p) => task.id.startsWith(p));
 }
 

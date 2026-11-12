@@ -171,7 +171,7 @@ export default function SettingsScreen({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.proTitle}>Try Pro free for 14 days</Text>
-              <Text style={styles.proSub}>Every crop and grow-more tips · then $2.99/mo</Text>
+              <Text style={styles.proSub}>Grow every crop you want · then $2.99/mo</Text>
             </View>
           </TouchableOpacity>
         ) : null}
@@ -373,21 +373,15 @@ export default function SettingsScreen({
               <View style={[styles.knob, profile.notificationsEnabled && styles.knobOn]} />
             </View>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.row}
-            onPress={profile.isPro ? undefined : onOpenPaywall}
-            accessibilityRole="button"
-            disabled={profile.isPro}
-          >
-            {profile.isPro ? null : <Text style={styles.lockIcon}>🔒</Text>}
+          <View style={styles.row}>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowLabel}>Grow-more tips</Text>
               <Text style={styles.rowSub}>When to feed, prune, and pick for a bigger harvest</Text>
             </View>
-            <Text style={profile.isPro ? styles.includedTag : styles.proTag}>
-              {profile.isPro ? '✓ Included' : 'PRO'}
+            <Text style={styles.includedTag}>
+              ✓ Included
             </Text>
-          </TouchableOpacity>
+          </View>
         </View>
 
         <Text style={styles.sectionLabel}>Data & privacy</Text>

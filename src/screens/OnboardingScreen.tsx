@@ -641,7 +641,7 @@ export default function OnboardingScreen({
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
-                  <Text style={styles.proBannerSub}>Plus grow-more tips and year-over-year · $2.99/mo</Text>
+                  <Text style={styles.proBannerSub}>Grow every crop you want · $2.99/mo</Text>
                 </View>
                 <View style={styles.proBannerCta}>
                   <Text style={styles.proBannerCtaText}>Try free</Text>
@@ -943,21 +943,15 @@ export default function OnboardingScreen({
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.lockedRow}
-              onPress={existing?.isPro ? undefined : onOpenPaywall}
-              accessibilityRole="button"
-              disabled={existing?.isPro}
-            >
-              {existing?.isPro ? null : <Text style={styles.lockIcon}>🔒</Text>}
+            <View style={styles.lockedRow}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.notifTitle}>Grow-more tips</Text>
                 <Text style={styles.notifSub}>When to feed, prune, and pick each crop for a bigger harvest</Text>
               </View>
-              <Text style={existing?.isPro ? styles.includedTag : styles.proTag}>
-                {existing?.isPro ? '✓ Included' : 'PRO'}
+              <Text style={styles.includedTag}>
+                ✓ Included
               </Text>
-            </TouchableOpacity>
+            </View>
 
             <TouchableOpacity style={styles.trialCard} onPress={onOpenPaywall} accessibilityRole="button">
               <View style={styles.trialHeadRow}>
@@ -971,10 +965,10 @@ export default function OnboardingScreen({
                   <Text style={styles.trialCheck}>✓</Text> Every crop, not just the free four
                 </Text>
                 <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Grow-more tips for every crop
+                  <Text style={styles.trialCheck}>✓</Text> Fruit trees, berries, and every herb
                 </Text>
                 <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Year-over-year harvest comparison
+                  <Text style={styles.trialCheck}>✓</Text> Supports an independent app
                 </Text>
               </View>
               <View style={styles.trialCta}>

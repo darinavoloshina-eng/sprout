@@ -156,7 +156,7 @@ export default function LogScreen({
     (a, b) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime()
   );
   const year = new Date().getFullYear();
-  const compare = profile.isPro ? compareToLastSeason(harvests, new Date()) : null;
+  const compare = compareToLastSeason(harvests, new Date());
 
   return (
     <View style={styles.screen}>
@@ -316,24 +316,11 @@ export default function LogScreen({
           </View>
         )}
 
-        {!profile.isPro ? (
-          <TouchableOpacity style={styles.compareCard} onPress={onOpenPaywall} accessibilityRole="button">
-            <View style={styles.compareHeadRow}>
-              <Text style={styles.compareIcon}>📚</Text>
-              <Text style={styles.compareTitle}>Compare to last season</Text>
-              <Text style={styles.proTag}>PRO</Text>
-            </View>
-            <Text style={styles.compareBody}>
-              Once GardenWise has a full season logged, Pro can tell you how this year compares:
-              "your first tomato came 12 days earlier than last year."
-            </Text>
-          </TouchableOpacity>
-        ) : compare ? (
+        {compare ? (
           <View style={[styles.compareCard, styles.compareCardUnlocked]}>
             <View style={styles.compareHeadRow}>
               <Text style={styles.compareIcon}>📚</Text>
               <Text style={styles.compareTitle}>Compare to last season</Text>
-              <Text style={styles.includedTag}>✓ Pro</Text>
             </View>
             <Text style={styles.compareBody}>
               {formatWeightLbs(compare.totalLbsThisYear, units)} picked so far this year, vs{' '}
@@ -346,7 +333,6 @@ export default function LogScreen({
             <View style={styles.compareHeadRow}>
               <Text style={styles.compareIcon}>📚</Text>
               <Text style={styles.compareTitle}>Compare to last season</Text>
-              <Text style={styles.includedTag}>✓ Pro</Text>
             </View>
             <Text style={styles.compareBody}>
               Nothing to compare yet, this needs a harvest logged in a previous year. Check back
