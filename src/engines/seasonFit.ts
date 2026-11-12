@@ -11,7 +11,7 @@
 
 import { CropKey } from './scheduleEngine';
 import { GardenProfile } from '../types';
-import { addWeeks, parseMonthDay, plantingWindowsFor } from './plantingGuide';
+import { addWeeks, effectiveFirstFrostMonthDay, parseMonthDay, plantingWindowsFor } from './plantingGuide';
 import { SEASON_SHAPE } from '../plantStageContent';
 import { cropLabel } from '../cropMeta';
 
@@ -32,10 +32,10 @@ export type SeasonFit =
   | { kind: 'early'; lastFrost: Date }
   /** Planted well inside frost season: very unlikely to make it. */
   | { kind: 'frostSeason'; lastFrost: Date; nextPlant: Date | null }
-  /** Planted too late to finish before the first fall frost. */
-  | { kind: 'late'; firstFrost: Date; nextPlant: Date | null }
-  /** The first fall frost has come: its season is over. */
-  | { kind: 'over'; firstFrost: Date; nextPlant: Date | null };
+  /** Planted too late to finish before the warm season ends. */
+  | { kind: 'late'; seasonEnd: Date; nextPlant: Date | null }
+  /** The warm season has ended (first fall frost, or cold weather in a mild winter). */
+  | { kind: 'over'; seasonEnd: Date; nextPlant: Date | null };
 
 function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -60,8 +60,13 @@ function nextSpringPlanting(profile: GardenProfile, crop: CropKey, today: Date):
 export function seasonFit(profile: GardenProfile, crop: CropKey, today: Date = new Date(), plantedOn?: Date): SeasonFit {
   if (!FROST_TENDER_ANNUALS.has(crop)) return { kind: 'ok' };
   const lastMD = profile.frostDates?.lastFrostMonthDay;
-  const firstMD = profile.frostDates?.firstFrostMonthDay;
-  // No frost at all where they live, or no estimate yet: nothing to check.
+  // When the warm season ends: the first fall frost, or, where that's
+  // missing or unusually late (mild winters), a typical mid-November date.
+  // Summer crops stop growing in cool, short days even without frost; this
+  // is the same date the planting windows already use for a tomato's
+  // season end.
+  const firstMD = effectiveFirstFrostMonthDay(profile.frostDates);
+  // No frost season at all where they live (or no estimate yet): nothing to check.
   if (!lastMD || !firstMD) return { kind: 'ok' };
   const plantedIso = plantedOn ? plantedOn.toISOString() : profile.plantedDates?.[crop];
   if (!plantedIso) return { kind: 'ok' };
@@ -76,7 +81,7 @@ export function seasonFit(profile: GardenProfile, crop: CropKey, today: Date = n
     .sort((a, b) => b.getTime() - a.getTime())[0];
 
   if (now.getTime() >= firstFrost.getTime()) {
-    return { kind: 'over', firstFrost, nextPlant: nextSpringPlanting(profile, crop, today) };
+    return { kind: 'over', seasonEnd: firstFrost, nextPlant: nextSpringPlanting(profile, crop, today) };
   }
   if (lastFrost && planted.getTime() < lastFrost.getTime()) {
     if (now.getTime() >= lastFrost.getTime()) return { kind: 'ok' }; // made it through
@@ -87,7 +92,7 @@ export function seasonFit(profile: GardenProfile, crop: CropKey, today: Date = n
   }
   const weeks = SEASON_SHAPE[crop]?.weeks ?? 12;
   if (addWeeks(planted, weeks).getTime() > firstFrost.getTime()) {
-    return { kind: 'late', firstFrost, nextPlant: nextSpringPlanting(profile, crop, today) };
+    return { kind: 'late', seasonEnd: firstFrost, nextPlant: nextSpringPlanting(profile, crop, today) };
   }
   return { kind: 'ok' };
 }
@@ -116,13 +121,13 @@ export function seasonNote(profile: GardenProfile, crop: CropKey, today: Date = 
       return {
         headline: "Season's over",
         icon: '🍂',
-        detail: `Frost ends the season for ${label}. Harvest anything left, then pull the plants and compost them.${next(fit.nextPlant, 'Next spring, plant around')}`,
+        detail: `Cold weather ends the season for ${label}. Harvest anything left, then pull the plants and compost them.${next(fit.nextPlant, 'Next spring, plant around')}`,
       };
     case 'late':
       return {
         headline: 'Planted late',
         icon: '❄️',
-        detail: `${label} can't survive frost and needs about ${weeks} warm weeks to produce. Your first frost is around ${day(fit.firstFrost)}, so cover it on cold nights and pick what you can.${next(fit.nextPlant, 'Next year, plant around')}`,
+        detail: `${label} needs about ${weeks} weeks of warm weather to produce, and the warm season here ends around ${day(fit.seasonEnd)}. It likely won't have time, so cover it on cold nights and pick what you can.${next(fit.nextPlant, 'Next year, plant around')}`,
       };
     case 'frostSeason':
       return {
@@ -154,7 +159,7 @@ export function plantingWarning(
   if (fit.kind === 'late') {
     return {
       title: `${label} needs warm weather`,
-      body: `It can't survive frost and needs about ${weeks} frost-free weeks to produce. Your first frost is around ${day(fit.firstFrost)}, so it likely won't have time.${best(fit.nextPlant)}`,
+      body: `It needs about ${weeks} weeks of warm weather to produce, and the warm season here ends around ${day(fit.seasonEnd)}, so it likely won't have time.${best(fit.nextPlant)}`,
     };
   }
   if (fit.kind === 'frostSeason') {
@@ -166,7 +171,7 @@ export function plantingWarning(
   if (fit.kind === 'over') {
     return {
       title: `${label} needs warm weather`,
-      body: `It can't survive frost, and your first frost has already come this season.${best(fit.nextPlant)}`,
+      body: `The warm season here has already ended for this year.${best(fit.nextPlant)}`,
     };
   }
   return null;

@@ -1178,11 +1178,11 @@ export function seasonOverTasks(profile: GardenProfile, today: Date): DailyTask[
       ? ` Next spring, plant around ${fit.nextPlant.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}.`
       : '';
     tasks.push({
-      id: `seasonover-${crop}-${dateKey(fit.firstFrost)}`,
+      id: `seasonover-${crop}-${dateKey(fit.seasonEnd)}`,
       icon: cropIcon(crop),
       iconBg: cropIconBg(crop),
       title: `Clear out ${cropLabel(crop)}`,
-      detail: `Frost ends the season for ${cropLabel(crop)}. Harvest anything left, then pull the plants and compost them.${next}`,
+      detail: `Cold weather ends the season for ${cropLabel(crop)}. Harvest anything left, then pull the plants and compost them.${next}`,
       category: 'tend',
     });
   }

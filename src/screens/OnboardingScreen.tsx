@@ -48,6 +48,7 @@ import { BED_SIZES, CropKey, SunExposure } from '../engines/scheduleEngine';
 import { UnitSystem } from '../utils/units';
 import { PlantedBackdate } from '../engines/alertsEngine';
 import { assumedPlantedDateForBucket } from '../engines/taskEngine';
+import { plantingWarning } from '../engines/seasonFit';
 import { fetchWeather, geocodeSearch, reverseGeocode } from '../api/weather';
 import { getCurrentPositionWithTimeout } from '../api/location';
 import { saveProfile } from '../api/storage';
@@ -590,7 +591,6 @@ export default function OnboardingScreen({
                             key={b.key}
                             style={[styles.pill, sel && styles.pillSelected]}
                             onPress={() => {
-                              setPlantedWeeks({ ...plantedWeeks, [c]: b.key });
                               // A manual backdate pill is a deliberate
                               // correction, so it always wins over whatever
                               // exact date was tracked before — but rather
@@ -600,12 +600,31 @@ export default function OnboardingScreen({
                               // in taskEngine.ts) so succession and feed
                               // reminders still have something to anchor to.
                               const assumedDate = assumedPlantedDateForBucket(b.key);
-                              if (assumedDate) {
-                                setPlantedDates({ ...plantedDates, [c]: assumedDate });
-                              } else {
-                                const { [c]: _cleared, ...rest } = plantedDates;
-                                setPlantedDates(rest);
+                              const apply = (key: PlantedBackdate, date: string | null) => {
+                                setPlantedWeeks({ ...plantedWeeks, [c]: key });
+                                if (date) {
+                                  setPlantedDates({ ...plantedDates, [c]: date });
+                                } else {
+                                  const { [c]: _cleared, ...rest } = plantedDates;
+                                  setPlantedDates(rest);
+                                }
+                              };
+                              // A summer crop picked as planted out of season
+                              // gets the same heads-up as in My Garden, when
+                              // the frost dates are already known.
+                              const frost = suggestFrost?.frost ?? existing?.frostDates ?? null;
+                              const warning =
+                                assumedDate && frost
+                                  ? plantingWarning({ frostDates: frost } as GardenProfile, c, new Date(assumedDate))
+                                  : null;
+                              if (warning) {
+                                Alert.alert(warning.title, warning.body, [
+                                  { text: 'Plan it for spring', onPress: () => apply('w0', null) },
+                                  { text: 'Plant it anyway', style: 'cancel', onPress: () => apply(b.key, assumedDate) },
+                                ]);
+                                return;
                               }
+                              apply(b.key, assumedDate);
                             }}
                             accessibilityRole="radio"
                             accessibilityState={{ selected: sel }}

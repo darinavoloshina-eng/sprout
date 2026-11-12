@@ -52,9 +52,25 @@ describe('seasonFit', () => {
     expect(seasonFit(profile('lemon', new Date(2025, 4, 1)), 'lemon', new Date(2026, 11, 15)).kind).toBe('ok');
   });
 
-  it('does nothing where there is no frost', () => {
-    const p = profile('zucchini', new Date(2026, 10, 1), { frostDates: { ...frostDates, firstFrostMonthDay: null } as any });
+  it('does nothing where there is no frost season at all', () => {
+    const p = profile('zucchini', new Date(2026, 10, 1), { frostDates: { ...frostDates, lastFrostMonthDay: null, firstFrostMonthDay: null } as any });
     expect(seasonFit(p, 'zucchini', new Date(2026, 10, 12)).kind).toBe('ok');
+  });
+
+  it('still flags late summer crops in a mild winter with no measured first frost', () => {
+    // Mild coastal climate: frost in early spring some years, but no reliable fall frost.
+    const mild = { ...frostDates, lastFrostMonthDay: '03-05', firstFrostMonthDay: null } as any;
+    for (const crop of ['tomatoes', 'zucchini']) {
+      const p = profile(crop, new Date(2026, 9, 26), { frostDates: mild });
+      expect(seasonFit(p, crop as any, new Date(2026, 10, 12)).kind).toBe('late');
+      expect(seasonNote(p, crop as any, new Date(2026, 10, 12))!.detail).toContain('November 15');
+    }
+  });
+
+  it('treats a January first frost like a mild winter: summer crops are done by mid-November', () => {
+    const jan = { ...frostDates, lastFrostMonthDay: '02-20', firstFrostMonthDay: '01-12' } as any;
+    const p = profile('zucchini', new Date(2026, 9, 26), { frostDates: jan });
+    expect(seasonFit(p, 'zucchini', new Date(2026, 10, 12)).kind).toBe('late');
   });
 });
 
