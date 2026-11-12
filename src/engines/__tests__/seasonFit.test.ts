@@ -1,0 +1,95 @@
+import { plantingWarning, seasonFit, seasonNote } from '../seasonFit';
+import { getTodayTasks, seasonOverTasks, toggleTask } from '../taskEngine';
+import { GardenProfile } from '../../types';
+
+const frostDates = { lastFrostMonthDay: '04-05', firstFrostMonthDay: '11-20', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
+
+function profile(crop: any, plantedOn: Date | null, extra: Partial<GardenProfile> = {}): GardenProfile {
+  return {
+    schemaVersion: 1,
+    crops: [crop],
+    plantedWeeks: { [crop]: plantedOn ? 'w2' : 'w0' },
+    plantedDates: plantedOn ? { [crop]: plantedOn.toISOString() } : {},
+    sun: 'full', bedWidthFt: 4, bedLengthFt: 4, method: 'drip', lineSpacingIn: 12, emitterSpacingIn: 12, emitterGph: 0.5,
+    location: null, weather: null, weatherFetchedAt: null, scheduledReminders: [], notificationsEnabled: true,
+    savedAt: '2026-01-01T00:00:00.000Z', frostDates, ...extra,
+  } as GardenProfile;
+}
+
+describe('seasonFit', () => {
+  it('is fine for a summer crop planted in summer', () => {
+    expect(seasonFit(profile('tomatoes', new Date(2026, 4, 1)), 'tomatoes', new Date(2026, 7, 1)).kind).toBe('ok');
+  });
+
+  it('flags zucchini planted too late to finish before the first frost', () => {
+    const p = profile('zucchini', new Date(2026, 9, 25));
+    expect(seasonFit(p, 'zucchini', new Date(2026, 10, 12)).kind).toBe('late');
+    const note = seasonNote(p, 'zucchini', new Date(2026, 10, 12))!;
+    expect(note.headline).toBe('Planted late');
+    expect(note.detail).toContain('November 20');
+    expect(note.detail).not.toMatch(/sprawl/);
+  });
+
+  it('flags a planting in the middle of frost season', () => {
+    expect(seasonFit(profile('zucchini', new Date(2026, 11, 1)), 'zucchini', new Date(2026, 11, 2)).kind).toBe('frostSeason');
+  });
+
+  it('calls a planting a week or two before the last frost just early, then fine once frost has passed', () => {
+    const p = profile('tomatoes', new Date(2026, 2, 25));
+    expect(seasonFit(p, 'tomatoes', new Date(2026, 2, 30)).kind).toBe('early');
+    expect(seasonFit(p, 'tomatoes', new Date(2026, 4, 1)).kind).toBe('ok');
+  });
+
+  it('ends the season once the first fall frost comes, even for a well-timed planting', () => {
+    const p = profile('tomatoes', new Date(2026, 4, 1));
+    const fit = seasonFit(p, 'tomatoes', new Date(2026, 11, 1));
+    expect(fit.kind).toBe('over');
+    expect(seasonNote(p, 'tomatoes', new Date(2026, 11, 1))!.headline).toBe("Season's over");
+  });
+
+  it('leaves frost-hardy crops and perennials alone', () => {
+    expect(seasonFit(profile('kale', new Date(2026, 10, 1)), 'kale', new Date(2026, 11, 15)).kind).toBe('ok');
+    expect(seasonFit(profile('lemon', new Date(2025, 4, 1)), 'lemon', new Date(2026, 11, 15)).kind).toBe('ok');
+  });
+
+  it('does nothing where there is no frost', () => {
+    const p = profile('zucchini', new Date(2026, 10, 1), { frostDates: { ...frostDates, firstFrostMonthDay: null } as any });
+    expect(seasonFit(p, 'zucchini', new Date(2026, 10, 12)).kind).toBe('ok');
+  });
+});
+
+describe('plantingWarning', () => {
+  it('warns before saving zucchini in November, with the spring date', () => {
+    const w = plantingWarning(profile('zucchini', null), 'zucchini', new Date(2026, 10, 12), new Date(2026, 10, 12))!;
+    expect(w.title).toBe('Zucchini needs warm weather');
+    expect(w.body).toMatch(/best time to plant is around (April|May)/);
+  });
+
+  it('says nothing for a planting that fits', () => {
+    expect(plantingWarning(profile('zucchini', null), 'zucchini', new Date(2026, 4, 10), new Date(2026, 4, 10))).toBeNull();
+  });
+});
+
+describe('season over on Home', () => {
+  const today = new Date(2026, 11, 1);
+  const p = profile('zucchini', new Date(2026, 4, 20));
+
+  it('adds a "Clear out" task, and drops the summer growth tips', () => {
+    const tasks = getTodayTasks(p, today);
+    expect(tasks.map((t) => t.title)).toContain('Clear out Zucchini');
+    expect(tasks.some((t) => t.id.startsWith('alert-zucchini-'))).toBe(false);
+  });
+
+  it('moves the crop back to not planted when the task is checked off', () => {
+    const [task] = seasonOverTasks(p, today);
+    const after = toggleTask(p, task.id);
+    expect(after.plantedWeeks.zucchini).toBe('w0');
+    expect(after.plantedDates?.zucchini).toBeUndefined();
+    expect(after.crops).toContain('zucchini');
+  });
+
+  it('drops the summer tips for a late planting too', () => {
+    const late = profile('zucchini', new Date(2026, 9, 25));
+    expect(getTodayTasks(late, new Date(2026, 10, 12)).some((t) => t.id.startsWith('alert-zucchini-'))).toBe(false);
+  });
+});

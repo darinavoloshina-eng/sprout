@@ -46,6 +46,7 @@ import { colors } from './src/theme';
 import { cropLabel, cropIcon as getCropIcon, CropCategory } from './src/cropMeta';
 import { BUCKET_LABEL, NEXT_ACTION, SEASON_SHAPE, STAGE_HEADLINE } from './src/plantStageContent';
 import { plantingGuidanceFor, seedStartPlan } from './src/engines/plantingGuide';
+import { seasonNote } from './src/engines/seasonFit';
 import { useFrostDates } from './src/hooks/useFrostDates';
 import { syncNudges } from './src/notifications';
 import { useToday } from './src/hooks/useToday';
@@ -83,6 +84,9 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
   const bucket = effectiveBucket(profile, crop);
   const notPlanted = bucket === 'w0';
   const guidance = notPlanted ? plantingGuidanceFor(crop, profile.frostDates) : null;
+  // A frost-tender crop out of season (planted late, or frost has ended it)
+  // gets an honest note instead of the usual growth tip (see seasonFit).
+  const season = notPlanted ? null : seasonNote(profile, crop);
   // A crop being started from seed headlines whichever of its steps is due
   // (or coming up) instead of the single "plant around ..." date.
   const seedStep = notPlanted ? currentSeedStep(profile, crop) : null;
@@ -93,7 +97,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
       : seedStep.task.title
     : notPlanted
       ? guidance!.headline
-      : STAGE_HEADLINE[crop]?.[bucket] ?? '';
+      : season?.headline ?? STAGE_HEADLINE[crop]?.[bucket] ?? '';
   // The full three-step timeline — computed ignoring skipIndoorStart, so a
   // skipped crop still shows the card (collapsed) with a way to undo it.
   const plan = notPlanted ? seedStartPlan(crop, profile.frostDates) : null;
@@ -167,7 +171,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     cropIcon: getCropIcon(crop),
     metaLine: notPlanted ? stage.toUpperCase() : `${bucketLabel} · ${stage.toUpperCase()}`,
     instructionTitle: stage,
-    instructionDetail: seedStep ? seedStep.task.detail : notPlanted ? guidance!.detail : NEXT_ACTION[crop]?.[bucket] ?? '',
+    instructionDetail: seedStep ? seedStep.task.detail : notPlanted ? guidance!.detail : season?.detail ?? NEXT_ACTION[crop]?.[bucket] ?? '',
     seedSteps,
     seedStartSkipped: !!profile.skipIndoorStart?.includes(crop),
     fertilizer: fertilizerFor(crop),

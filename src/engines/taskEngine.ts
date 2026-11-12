@@ -16,6 +16,7 @@ import { colors } from '../theme';
 import { bedCrops, cropIcon, cropIconBg, cropLabel } from '../cropMeta';
 import { SEASON_SHAPE } from '../plantStageContent';
 import { amazonProductUrl, amazonUrl } from '../affiliate';
+import { isOutOfSeason, isSeasonOver, seasonFit } from './seasonFit';
 
 export type TaskCategory = 'tend' | 'harvest' | 'feed' | 'prune' | 'seed';
 
@@ -921,6 +922,7 @@ export function harvestWindowsFor(profile: GardenProfile, date: Date): HarvestWi
     const shape = SEASON_SHAPE[crop];
     const plantedDateStr = profile.plantedDates?.[crop];
     if (!shape || !plantedDateStr) continue;
+    if (isSeasonOver(profile, crop, date)) continue;
     const planted = new Date(plantedDateStr);
     const totalDays = shape.weeks * 7;
     const harvestStartDay = (totalDays * (shape.sow + shape.grow)) / 100;
@@ -1048,6 +1050,8 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
     const alerts = getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates);
     for (const a of alerts) {
       if (a.severity !== 'soon') continue;
+      // Growth-stage advice doesn't apply to a crop out of season (see seasonFit).
+      if (isOutOfSeason(profile, a.crop, today)) continue;
       // A crop being started from seed gets its own dated steps instead
       // of the generic "plant it now" alert.
       if (activeSeedStartPlan(profile, a.crop, today)) continue;
@@ -1076,7 +1080,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
       if (isTaskComplete(profile, t.id)) continue;
       tasks.push(t);
     }
-    for (const t of [frostProtectionTask(profile, today), pickGreensTask(profile, today, today)]) {
+    for (const t of [frostProtectionTask(profile, today), pickGreensTask(profile, today, today), ...seasonOverTasks(profile, today)]) {
       if (t && !isTaskComplete(profile, t.id)) tasks.push(t);
     }
   } else {
@@ -1161,12 +1165,48 @@ function joinCrops(crops: CropKey[]): string {
 /** One combined task for tonight, naming every planted crop the forecast
  * low will hurt — or null if nothing needs covering. Weather-driven, so
  * today only: there's no forecast for a day browsed weeks ahead. */
+/** "Clear out X" once frost has ended a frost-tender crop's season.
+ * Checking it off moves the crop back to not planted (see toggleTask), so
+ * next spring's planting date shows up. */
+export function seasonOverTasks(profile: GardenProfile, today: Date): DailyTask[] {
+  const tasks: DailyTask[] = [];
+  for (const crop of profile.crops) {
+    if (crop === 'other') continue;
+    const fit = seasonFit(profile, crop, today);
+    if (fit.kind !== 'over') continue;
+    const next = fit.nextPlant
+      ? ` Next spring, plant around ${fit.nextPlant.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}.`
+      : '';
+    tasks.push({
+      id: `seasonover-${crop}-${dateKey(fit.firstFrost)}`,
+      icon: cropIcon(crop),
+      iconBg: cropIconBg(crop),
+      title: `Clear out ${cropLabel(crop)}`,
+      detail: `Frost ends the season for ${cropLabel(crop)}. Harvest anything left, then pull the plants and compost them.${next}`,
+      category: 'tend',
+    });
+  }
+  return tasks;
+}
+
+/** Moves a crop back to "not planted", keeping it in the garden. */
+export function resetToNotPlanted(profile: GardenProfile, crop: CropKey): GardenProfile {
+  const plantedDates = { ...profile.plantedDates };
+  delete plantedDates[crop];
+  return { ...profile, plantedWeeks: { ...profile.plantedWeeks, [crop]: 'w0' }, plantedDates };
+}
+
 function frostProtectionTask(profile: GardenProfile, today: Date): DailyTask | null {
   const low = profile.weather?.tonightLowF;
   if (low == null) return null;
   const atRisk = profile.crops.filter((c): c is CropKey => {
     const limit = FROST_COVER_AT_F[c as CropKey];
-    return limit != null && low <= limit && effectiveBucket(profile, c as CropKey, today) !== 'w0';
+    return (
+      limit != null &&
+      low <= limit &&
+      effectiveBucket(profile, c as CropKey, today) !== 'w0' &&
+      !isSeasonOver(profile, c as CropKey, today)
+    );
   });
   if (atRisk.length === 0) return null;
   const inBeds = atRisk.filter((c) => !POTTED_TREES.has(c));
@@ -1424,6 +1464,7 @@ export function wateringNotes(profile: GardenProfile, today: Date = new Date()):
   for (const a of getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates)) {
     if (a.severity !== 'soon' || !isWateringAdvice(a) || seen.has(a.crop)) continue;
     if (effectiveBucket(profile, a.crop, today) === 'w0') continue;
+    if (isOutOfSeason(profile, a.crop, today)) continue;
     seen.add(a.crop);
     notes.push({ crop: a.crop, text: a.headline });
   }
@@ -1496,6 +1537,8 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
     const alerts = getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates);
     for (const a of alerts) {
       if (a.severity !== 'soon') continue;
+      // Growth-stage advice doesn't apply to a crop out of season (see seasonFit).
+      if (isOutOfSeason(profile, a.crop, today)) continue;
       // A crop being started from seed gets its own dated steps instead
       // of the generic "plant it now" alert.
       if (activeSeedStartPlan(profile, a.crop, today)) continue;
@@ -1515,6 +1558,7 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
     tasks.push(...getSeedCollectionReminders(profile, today));
     const frost = frostProtectionTask(profile, today);
     if (frost) tasks.push(frost);
+    tasks.push(...seasonOverTasks(profile, today));
     const greens = pickGreensTask(profile, today, today);
     if (greens) tasks.push(greens);
   }
@@ -1540,6 +1584,12 @@ export function toggleTask(profile: GardenProfile, taskId: string): GardenProfil
   // existing planted date is never overwritten. Un-checking doesn't
   // un-plant: by then it really is in the ground, and My Garden can still
   // re-date it.
+  // Clearing out a crop frost has finished moves it back to not planted,
+  // so next spring's planting date shows up.
+  const cleared = completing ? taskId.match(/^seasonover-([a-z]+)-\d{4}-\d{2}-\d{2}$/) : null;
+  if (cleared && profile.crops.includes(cleared[1] as CropKey)) {
+    return resetToNotPlanted(updated, cleared[1] as CropKey);
+  }
   const crop = completing ? plantingTaskCrop(taskId) : null;
   return crop && profile.crops.includes(crop) && effectiveBucket(profile, crop) === 'w0'
     ? markPlanted(updated, crop)

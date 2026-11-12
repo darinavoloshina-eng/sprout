@@ -33,6 +33,7 @@ import { colors, fonts, radius, space } from '../theme';
 import { CROP_CATEGORY, CropCategory, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { saveProfile } from '../api/storage';
 import { assumedPlantedDateForBucket, effectiveBackdate, effectiveBucket, markPlanted } from '../engines/taskEngine';
+import { confirmPlanting } from '../components/confirmPlanting';
 import { CropIcon, TabBar, TabKey } from '../components/ui';
 import { SuggestionsList } from '../components/Suggestions';
 import { suggestCrops } from '../engines/suggestions';
@@ -188,7 +189,22 @@ export default function EditCropsScreen({
     showToast(`✓ ${cropLabel(c)} added to your garden`);
   }
 
+  function planForSpring(c: CropKey) {
+    const plantedDates = { ...profile.plantedDates };
+    delete plantedDates[c];
+    updateProfile({ plantedWeeks: { ...profile.plantedWeeks, [c]: 'w0' }, plantedDates });
+  }
+
   function setPlantedWeek(c: CropKey, bucket: PlantedBackdate) {
+    const assumed = assumedPlantedDateForBucket(bucket);
+    if (assumed) {
+      confirmPlanting(profile, c, new Date(assumed), () => applyPlantedWeek(c, bucket), () => planForSpring(c));
+    } else {
+      applyPlantedWeek(c, bucket);
+    }
+  }
+
+  function applyPlantedWeek(c: CropKey, bucket: PlantedBackdate) {
     // A manual backdate pill is a deliberate correction, so it always wins
     // over whatever exact date was tracked before — but rather than
     // clearing that date outright, it's replaced with a fresh best-guess
@@ -202,9 +218,17 @@ export default function EditCropsScreen({
   }
 
   function handleMarkPlanted(c: CropKey) {
-    const updated = markPlanted(profile, c);
-    onProfileChange(updated);
-    saveProfile(updated).catch(() => {});
+    confirmPlanting(
+      profile,
+      c,
+      new Date(),
+      () => {
+        const updated = markPlanted(profile, c);
+        onProfileChange(updated);
+        saveProfile(updated).catch(() => {});
+      },
+      () => planForSpring(c)
+    );
   }
 
 

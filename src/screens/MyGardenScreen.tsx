@@ -27,6 +27,8 @@ import { CROP_CATEGORY, CropCategory, cropIconBg, cropLabel, FREE_CROP_LIMIT, is
 import { PlantedBackdate } from '../engines/alertsEngine';
 import { BUCKET_LABEL, NEXT_ACTION, nextActionIcon, SEASON_SHAPE, STAGE_HEADLINE } from '../plantStageContent';
 import { plantingGuidanceFor } from '../engines/plantingGuide';
+import { seasonNote } from '../engines/seasonFit';
+import { confirmPlanting } from '../components/confirmPlanting';
 import {
   assumedPlantedDateForBucket,
   effectiveBackdate,
@@ -164,10 +166,19 @@ export default function MyGardenScreen({
     );
   }
 
-  function handleMarkPlanted(crop: CropKey) {
-    const updated = markPlanted(profile, crop);
+  function save(updated: GardenProfile) {
     onProfileChange(updated);
     saveProfile(updated).catch(() => {});
+  }
+
+  function planForSpring(crop: CropKey) {
+    const plantedDates = { ...profile.plantedDates };
+    delete plantedDates[crop];
+    save({ ...profile, plantedWeeks: { ...profile.plantedWeeks, [crop]: 'w0' }, plantedDates });
+  }
+
+  function handleMarkPlanted(crop: CropKey) {
+    confirmPlanting(profile, crop, new Date(), () => save(markPlanted(profile, crop)), () => planForSpring(crop));
   }
 
   // A manual backdate pick is a deliberate correction, so it always wins
@@ -177,6 +188,15 @@ export default function MyGardenScreen({
   // reminders still have something to anchor to. Mirrors EditCropsScreen's
   // setPlantedWeek.
   function setPlantedWeek(crop: CropKey, bucket: PlantedBackdate) {
+    const assumed = assumedPlantedDateForBucket(bucket);
+    if (assumed) {
+      confirmPlanting(profile, crop, new Date(assumed), () => applyPlantedWeek(crop, bucket), () => planForSpring(crop));
+    } else {
+      applyPlantedWeek(crop, bucket);
+    }
+  }
+
+  function applyPlantedWeek(crop: CropKey, bucket: PlantedBackdate) {
     const assumedDate = assumedPlantedDateForBucket(bucket);
     const plantedDates = { ...profile.plantedDates };
     if (assumedDate) plantedDates[crop] = assumedDate;
@@ -300,8 +320,9 @@ export default function MyGardenScreen({
           const notPlanted = bucket === 'w0';
           const guidance = notPlanted ? plantingGuidanceFor(crop, profile.frostDates) : null;
           const shape = SEASON_SHAPE[crop];
-          const stage = notPlanted ? guidance!.headline : STAGE_HEADLINE[crop]?.[bucket] ?? '';
-          const next = notPlanted ? guidance!.detail : NEXT_ACTION[crop]?.[bucket] ?? '';
+          const season = notPlanted ? null : seasonNote(profile, crop);
+          const stage = notPlanted ? guidance!.headline : season?.headline ?? STAGE_HEADLINE[crop]?.[bucket] ?? '';
+          const next = notPlanted ? guidance!.detail : season?.detail ?? NEXT_ACTION[crop]?.[bucket] ?? '';
           const agoLabel = plantedAgoLabel(profile, crop) ?? BUCKET_LABEL[effectiveBackdate(profile, crop)];
 
           return (
@@ -398,7 +419,7 @@ export default function MyGardenScreen({
 
               {next ? (
                 <View style={styles.nextStrip}>
-                  <Text style={styles.nextIcon}>{notPlanted ? '🌱' : nextActionIcon(next)}</Text>
+                  <Text style={styles.nextIcon}>{notPlanted ? '🌱' : season?.icon ?? nextActionIcon(next)}</Text>
                   <Text style={styles.nextText}>
                     <Text style={styles.nextBold}>{notPlanted ? 'Plan: ' : 'Next: '}</Text>
                     {next}

@@ -56,6 +56,7 @@ import { plantingGuidanceFor } from '../engines/plantingGuide';
 import { CropIcon, TabBar, TabKey } from '../components/ui';
 import { OwlMark } from '../components/OwlMark';
 import { useToday } from '../hooks/useToday';
+import { isOutOfSeason, isSeasonOver, seasonNote } from '../engines/seasonFit';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -227,12 +228,17 @@ export default function HomeScreen({
   // Watering is scheduled from the garden's crop list whether or not
   // anything's planted yet; in the cold months that would mean watering an
   // empty bed, so it only shows once something is actually in the ground.
-  const anythingInBed = bedCrops(profile.crops).some((c) => effectiveBucket(profile, c, today) !== 'w0');
+  const anythingInBed = bedCrops(profile.crops).some(
+    (c) => effectiveBucket(profile, c, today) !== 'w0' && !isSeasonOver(profile, c, today)
+  );
+  // Everything planted in the bed has been finished by frost: no bed watering until something new goes in.
+  const plantedInBed = bedCrops(profile.crops).filter((c) => effectiveBucket(profile, c, today) !== 'w0');
+  const bedFinished = plantedInBed.length > 0 && plantedInBed.every((c) => isSeasonOver(profile, c, today));
   // Watering is one card, not several tasks: the bed's schedule and any
   // tree soil checks due today, plus each crop's watering advice as a
   // short note. It counts as one item, done once everything in it is.
   const waterTasks = tasks.filter(
-    (t) => isWateringTask(t.id) && (!isColdStart || anythingInBed || !t.id.startsWith('water-'))
+    (t) => isWateringTask(t.id) && ((!isColdStart && !bedFinished) || anythingInBed || !t.id.startsWith('water-'))
   );
   const waterNotes = useMemo(() => wateringNotes(profile, today), [profile, today]);
   const waterDone = waterTasks.length > 0 && waterTasks.every((t) => isTaskComplete(profile, t.id));
@@ -364,7 +370,7 @@ export default function HomeScreen({
   const topNotPlanted = topBucket === 'w0';
   const topGuidance =
     topCrop && topNotPlanted ? plantingGuidanceFor(topCrop, profile.frostDates) : null;
-  const readyToPick = gardenCrops.filter((c) => effectiveBucket(profile, c, today) === 'w8');
+  const readyToPick = gardenCrops.filter((c) => effectiveBucket(profile, c, today) === 'w8' && !isOutOfSeason(profile, c, today));
 
   const nextReminder = [...profile.scheduledReminders]
     .filter((r) => new Date(r.dateISO).getTime() > today.getTime())
@@ -573,7 +579,9 @@ export default function HomeScreen({
                   {topNotPlanted ? `Plant the ${cropLabel(topCrop)}` : `Go check on the ${cropLabel(topCrop)}`}
                 </Text>
                 <Text style={styles.reasonBody}>
-                  {topNotPlanted ? topGuidance!.detail : NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
+                  {topNotPlanted
+                    ? topGuidance!.detail
+                    : seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
                 </Text>
               </View>
             ) : null}
