@@ -974,7 +974,7 @@ describe('getFeedReminders', () => {
     const springFeed = new Date(2024, 3, 10); // 3 weeks before
     const established = makeProfile({ ...base, plantedDates: { apple: new Date(2022, 3, 1).toISOString() } });
     expect(getFeedReminders(established, springFeed).map((t) => t.title)).toEqual(['Fertilize Apple tree']);
-    expect(getFeedReminders(established, new Date(2024, 4, 8))).toEqual([]);
+    expect(getFeedReminders(established, new Date(2024, 5, 1))).toEqual([]); // a missed spring feed drops off after 4 weeks
     const plantedThisSpring = makeProfile({ ...base, plantedDates: { apple: new Date(2024, 3, 20).toISOString() } });
     expect(getFeedReminders(plantedThisSpring, new Date(2024, 3, 20))).toEqual([]);
   });
@@ -1004,7 +1004,7 @@ describe('getFeedReminders', () => {
       });
       const firstFeed = new Date(2024, 4, 8); // May 8
       const tasks = getFeedReminders(profile, firstFeed);
-      expect(tasks.some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
+      expect(tasks.some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
     });
 
     it('rolls to the next cycle 4 weeks later', () => {
@@ -1014,9 +1014,9 @@ describe('getFeedReminders', () => {
         frostDates,
         isPro: true,
       });
+      const fed = { ...profile, taskCompletions: { 'feed-lemon-2024-05-08': new Date(2024, 4, 8, 9).toISOString() } };
       const secondFeed = new Date(2024, 5, 5); // Jun 5 (4 weeks after May 8)
-      const tasks = getFeedReminders(profile, secondFeed);
-      expect(tasks.some((t) => t.id === 'feed-lemon-2024-2')).toBe(true);
+      expect(getFeedReminders(fed, secondFeed).map((t) => t.id)).toEqual(['feed-lemon-2024-06-05']);
     });
 
     it('stops once past that year\'s cutoff before first frost', () => {
@@ -1039,7 +1039,7 @@ describe('getFeedReminders', () => {
       });
       const nextSpringFeed = new Date(2025, 4, 8); // May 8, 2025
       const tasks = getFeedReminders(profile, nextSpringFeed);
-      expect(tasks.some((t) => t.id === 'feed-lemon-2025-1')).toBe(true);
+      expect(tasks.some((t) => t.id === 'feed-lemon-2025-05-08')).toBe(true);
     });
 
     it('does not start before the tree is actually planted, in the establishment year', () => {
@@ -1054,7 +1054,34 @@ describe('getFeedReminders', () => {
         isPro: true,
       });
       expect(getFeedReminders(profile, new Date(2024, 4, 8))).toEqual([]);
-      expect(getFeedReminders(profile, plantedMidJune).some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
+      expect(getFeedReminders(profile, plantedMidJune).some((t) => t.id === 'feed-lemon-2024-06-15')).toBe(true);
+    });
+  });
+
+  describe('stays on Home until done, then counts from the day it was done', () => {
+    const base = () =>
+      makeProfile({ crops: ['lemon'], plantedDates: { lemon: new Date(2023, 5, 1).toISOString() }, frostDates, isPro: true });
+
+    it('keeps showing a missed feeding on the days after it was due', () => {
+      expect(getFeedReminders(base(), new Date(2024, 4, 20)).map((t) => t.id)).toEqual(['feed-lemon-2024-05-08']);
+      expect(getTodayTasks(base(), new Date(2024, 4, 20)).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
+    });
+
+    it('stays visible, checked, on the day it is done', () => {
+      const fed = { ...base(), taskCompletions: { 'feed-lemon-2024-05-08': new Date(2024, 4, 20, 9).toISOString() } };
+      expect(getFeedReminders(fed, new Date(2024, 4, 20, 18)).map((t) => t.id)).toEqual(['feed-lemon-2024-05-08']);
+    });
+
+    it('schedules the next feeding from the day it was actually done', () => {
+      const fed = { ...base(), taskCompletions: { 'feed-lemon-2024-05-08': new Date(2024, 4, 20, 9).toISOString() } };
+      expect(getFeedReminders(fed, new Date(2024, 5, 5))).toEqual([]); // not 4 weeks after May 8 any more
+      expect(getFeedReminders(fed, new Date(2024, 5, 17)).map((t) => t.id)).toEqual(['feed-lemon-2024-06-17']);
+      // and the calendar shows it ahead of time
+      expect(getTasksForDate(fed, new Date(2024, 5, 17), new Date(2024, 4, 21)).some((t) => t.id === 'feed-lemon-2024-06-17')).toBe(true);
+    });
+
+    it('counts a feeding missed for over 4 weeks as skipped and moves on', () => {
+      expect(getFeedReminders(base(), new Date(2024, 5, 10)).map((t) => t.id)).toEqual(['feed-lemon-2024-06-05']);
     });
   });
 
@@ -1081,7 +1108,7 @@ describe('getFeedReminders', () => {
         isPro: true,
       });
       const firstFeed = new Date(2024, 5, 5); // Jun 5 = May 1 + 5 weeks
-      expect(getFeedReminders(profile, firstFeed).some((t) => t.id === 'feed-tomatoes-1')).toBe(true);
+      expect(getFeedReminders(profile, firstFeed).some((t) => t.id === 'feed-tomatoes-2024-06-05')).toBe(true);
     });
 
     it('stops once the season ends, unlike a perennial it does not return next year from this same call', () => {
@@ -1115,7 +1142,7 @@ describe('getFeedReminders', () => {
         isPro: true,
       });
       const firstFeed = new Date(2024, 4, 8); // this season's first feed date
-      expect(getFeedReminders(profile, firstFeed).some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
+      expect(getFeedReminders(profile, firstFeed).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
     });
   });
 
@@ -1131,7 +1158,7 @@ describe('getFeedReminders', () => {
         isPro: true,
       });
       const dueDate = new Date(2024, 4, 8);
-      expect(getTodayTasks(profile, dueDate).some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
+      expect(getTodayTasks(profile, dueDate).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
     });
 
     it('shows up on the calendar both for today and when browsing ahead', () => {
@@ -1144,8 +1171,8 @@ describe('getFeedReminders', () => {
       });
       const dueDate = new Date(2024, 4, 8);
       const earlierToday = new Date(2024, 3, 1);
-      expect(getTasksForDate(profile, dueDate, dueDate).some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
-      expect(getTasksForDate(profile, dueDate, earlierToday).some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
+      expect(getTasksForDate(profile, dueDate, dueDate).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
+      expect(getTasksForDate(profile, dueDate, earlierToday).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
     });
 
     it('drops from the calendar (but stays visible on Home) once checked off', () => {
@@ -1157,9 +1184,9 @@ describe('getFeedReminders', () => {
         isPro: true,
       });
       const dueDate = new Date(2024, 4, 8);
-      const checkedOff = toggleTask(profile, 'feed-lemon-2024-1');
-      expect(getTodayTasks(checkedOff, dueDate).some((t) => t.id === 'feed-lemon-2024-1')).toBe(true);
-      expect(getTasksForDate(checkedOff, dueDate, dueDate).some((t) => t.id === 'feed-lemon-2024-1')).toBe(false);
+      const checkedOff = toggleTask(profile, 'feed-lemon-2024-05-08');
+      expect(getTodayTasks(checkedOff, dueDate).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(true);
+      expect(getTasksForDate(checkedOff, dueDate, dueDate).some((t) => t.id === 'feed-lemon-2024-05-08')).toBe(false);
     });
   });
 });

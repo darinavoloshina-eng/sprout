@@ -579,76 +579,124 @@ function perennialFeedWindow(
   return { start, end };
 }
 
-/** Every feeding round within a single window, starting AT `start` itself
- * (cycle 1), unlike successionDueDates — a first feeding is itself an
- * actionable task, not something to skip the way succession sowing skips
- * the original planting. Shared by both the annual (one plantedDate-
- * anchored season) and perennial (one year's recomputed window) cases
- * below, which differ only in how they compute `start`/`end`. */
-function feedDueDatesFrom(start: Date, everyWeeks: number, end: Date): { cycle: number; date: Date }[] {
-  const dates: { cycle: number; date: Date }[] = [];
-  const cycleDays = everyWeeks * 7;
-  for (let cycle = 1; cycle <= 26; cycle++) {
-    const date = new Date(start.getTime() + (cycle - 1) * cycleDays * 86400000);
-    if (date.getTime() > end.getTime()) break;
-    dates.push({ cycle, date });
+/** The feeding windows for a crop around `today`: an annual's one season
+ * (anchored to its planted date), or a perennial's window for last year,
+ * this year and next year (recomputed each year from frost dates). */
+function feedWindows(profile: GardenProfile, info: FeedInfo, planted: Date, today: Date): { start: Date; end: Date }[] {
+  if (info.perennial) {
+    const y = today.getFullYear();
+    return [y - 1, y, y + 1]
+      .map((year) => perennialFeedWindow(year, planted, profile.frostDates, info))
+      .filter((w): w is { start: Date; end: Date } => !!w);
   }
-  return dates;
+  const end = seasonEndForSuccession(planted, profile.frostDates, info.cutoffWeeksBeforeFrost);
+  return end ? [{ start: addWeeks(planted, info.startWeeks), end }] : [];
 }
 
-/** Any crop with feeding data, a real plantedDates entry, and a today (or
- * browsed date) that lands inside its real feeding window — Pro, same
- * gating as succession reminders. An annual's window is a single season
- * anchored to plantedDate; a perennial's is recomputed fresh for whichever
- * year the date in question actually falls in, so the reminder keeps
- * recurring every year the plant is established rather than stopping
- * after its first season. Task ids are scoped to the cycle (and, for
- * perennials, the year) so they're stable and checkable per round and
- * roll to a fresh task once the next one comes due. */
-export function getFeedReminders(profile: GardenProfile, date: Date): DailyTask[] {
+function startOfDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+/** When this crop was last fed, from its checked-off feeding tasks
+ * (ignoring anything stamped after `today`). */
+function lastFeeding(profile: GardenProfile, crop: CropKey, today: Date): { at: Date; id: string } | null {
+  const endOfToday = startOfDay(today).getTime() + 86400000;
+  let best: { at: Date; id: string } | null = null;
+  for (const [id, iso] of Object.entries(profile.taskCompletions ?? {})) {
+    if (!id.startsWith(`feed-${crop}-`)) continue;
+    const at = new Date(iso);
+    if (at.getTime() >= endOfToday) continue;
+    if (!best || at.getTime() > best.at.getTime()) best = { at, id };
+  }
+  return best;
+}
+
+/** How long a missed feeding keeps showing on Home before it counts as
+ * skipped and the schedule moves on. */
+const FEED_GRACE_WEEKS = 4;
+
+/** This crop's feeding dates from `today` on: first the one due now (it
+ * may be overdue, if it hasn't been checked off yet), then the ones after
+ * it. Each round counts from the last time it was actually fed, so
+ * checking one off late pushes the next one back to match. Rounds stay
+ * inside the feeding window (nothing too close to the first fall frost);
+ * a perennial picks up again in next year's window. */
+function feedDueDates(profile: GardenProfile, crop: CropKey, info: FeedInfo, planted: Date, today: Date): Date[] {
+  const todayStart = startOfDay(today);
+  const every = info.everyWeeks;
+  let anchor = lastFeeding(profile, crop, today)?.at ?? null;
+  const out: Date[] = [];
+  for (const w of feedWindows(profile, info, planted, today)) {
+    if (w.end.getTime() < todayStart.getTime()) continue;
+    const afterLast = anchor ? addWeeks(startOfDay(anchor), every) : null;
+    let d = afterLast && afterLast.getTime() > w.start.getTime() ? afterLast : w.start;
+    while (d.getTime() <= w.end.getTime() && out.length < 40) {
+      if (d.getTime() < todayStart.getTime()) {
+        // Missed for longer than the grace period: that round counts as
+        // skipped, and the schedule moves on to the next one.
+        if (addWeeks(d, Math.min(every, FEED_GRACE_WEEKS)).getTime() < todayStart.getTime()) {
+          d = addWeeks(d, every);
+          continue;
+        }
+        // Due now. Later rounds count on from today, as if it's done today.
+        out.push(d);
+        anchor = todayStart;
+        d = addWeeks(todayStart, every);
+        continue;
+      }
+      out.push(d);
+      anchor = d;
+      d = addWeeks(d, every);
+    }
+  }
+  return out;
+}
+
+/** "Fertilize X" tasks for `date`. On today (Home): the feeding that's due,
+ * staying put until it's checked off (or a few weeks past due), or the one
+ * already checked off today. On a later date (Calendar): the feedings
+ * expected that day, counted from the last real one. On an earlier date:
+ * the feedings actually checked off that day. Pro, like the other care
+ * reminders. Ids carry the due date, so each round is its own task. */
+export function getFeedReminders(profile: GardenProfile, date: Date, today: Date = date): DailyTask[] {
   if (!profile.isPro) return [];
   const tasks: DailyTask[] = [];
+  const todayStart = startOfDay(today).getTime();
+  const dayStart = startOfDay(date).getTime();
   for (const crop of profile.crops) {
     if (crop === 'other') continue;
     const info = FEED_INFO[crop];
     const plantedDateStr = profile.plantedDates?.[crop];
     if (!info || !plantedDateStr) continue;
     const planted = new Date(plantedDateStr);
-    if (date.getTime() < planted.getTime()) continue;
+    const task = (id: string): DailyTask => ({
+      id,
+      icon: cropIcon(crop),
+      iconBg: cropIconBg(crop),
+      title: `Fertilize ${cropLabel(crop)}`,
+      detail: feedDetail(crop, info.note),
+      category: 'feed',
+      buyUrl: fertilizerBuyUrl(crop),
+    });
 
-    if (info.perennial) {
-      for (const year of [date.getFullYear() - 1, date.getFullYear(), date.getFullYear() + 1]) {
-        const window = perennialFeedWindow(year, planted, profile.frostDates, info);
-        if (!window) continue;
-        const due = feedDueDatesFrom(window.start, info.everyWeeks, window.end).find((d) => sameDay(d.date, date));
-        if (!due) continue;
-        tasks.push({
-          id: `feed-${crop}-${year}-${due.cycle}`,
-          icon: cropIcon(crop),
-          iconBg: cropIconBg(crop),
-          title: `Fertilize ${cropLabel(crop)}`,
-          detail: feedDetail(crop, info.note),
-          category: 'feed',
-          buyUrl: fertilizerBuyUrl(crop),
-        });
-        break;
+    if (dayStart < todayStart) {
+      for (const [id, iso] of Object.entries(profile.taskCompletions ?? {})) {
+        if (id.startsWith(`feed-${crop}-`) && sameDay(new Date(iso), date)) tasks.push(task(id));
       }
-    } else {
-      const end = seasonEndForSuccession(planted, profile.frostDates, info.cutoffWeeksBeforeFrost);
-      if (!end) continue;
-      const start = addWeeks(planted, info.startWeeks);
-      const due = feedDueDatesFrom(start, info.everyWeeks, end).find((d) => sameDay(d.date, date));
-      if (!due) continue;
-      tasks.push({
-        id: `feed-${crop}-${due.cycle}`,
-        icon: cropIcon(crop),
-        iconBg: cropIconBg(crop),
-        title: `Fertilize ${cropLabel(crop)}`,
-        detail: feedDetail(crop, info.note),
-        category: 'feed',
-        buyUrl: fertilizerBuyUrl(crop),
-      });
+      continue;
     }
+    const due = feedDueDates(profile, crop, info, planted, today);
+    if (dayStart === todayStart) {
+      const last = lastFeeding(profile, crop, today);
+      if (last && sameDay(last.at, today)) {
+        tasks.push(task(last.id));
+      } else if (due[0] && due[0].getTime() < todayStart + 86400000) {
+        tasks.push(task(`feed-${crop}-${dateKey(due[0])}`));
+      }
+      continue;
+    }
+    const d = due.find((x) => x.getTime() > todayStart && sameDay(x, date));
+    if (d) tasks.push(task(`feed-${crop}-${dateKey(d)}`));
   }
   return tasks;
 }
@@ -1074,7 +1122,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
         category: 'tend',
       });
     }
-    for (const t of [...getFeedReminders(profile, date), ...getNettingReminders(profile, date)]) {
+    for (const t of [...getFeedReminders(profile, date, today), ...getNettingReminders(profile, date)]) {
       if (isTaskComplete(profile, t.id)) continue;
       tasks.push(t);
     }

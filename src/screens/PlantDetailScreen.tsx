@@ -47,6 +47,8 @@ export interface PlantDetailScreenProps {
   instructionDetail?: string;
   /** For crops that need feeding: the fertilizer to buy (see fertilizerFor). */
   fertilizer?: { label: string; url: string } | null;
+  /** Whether Home will remind them to feed it (feeding reminders are Pro). */
+  feedRemindersOn?: boolean;
   stats?: { value: string; label: string }[];
   /** Newest-first — see App.tsx's plantDetailProps. */
   notes?: NoteTile[];
@@ -99,6 +101,7 @@ export default function PlantDetailScreen({
   instructionTitle = 'Feed 5-10-10, and pinch suckers if indeterminate',
   instructionDetail = 'High nitrogen now gives leaves, not fruit. On indeterminate varieties, snap out the shoots in each stem-branch V to push energy into the fruit already set. Leave determinate plants alone: pruning costs you yield.',
   fertilizer,
+  feedRemindersOn,
   stats = DEFAULT_STATS,
   notes = [],
   onAddNote,
@@ -296,7 +299,7 @@ export default function PlantDetailScreen({
             <Text style={styles.feedIcon}>🧪</Text>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.feedTitle}>Needs feeding</Text>
-              <Text style={styles.feedSub}>We'll remind you when. A good match: {fertilizer.label}.</Text>
+              <Text style={styles.feedSub}>{feedRemindersOn ? "We'll remind you on Home when it's time." : 'Pro reminds you when it\'s time.'} A good match: {fertilizer.label}.</Text>
             </View>
             <TouchableOpacity onPress={() => Linking.openURL(fertilizer.url)} style={styles.feedBuy} accessibilityRole="button" accessibilityLabel={`Shop ${fertilizer.label} on Amazon`}>
               <Text style={styles.feedBuyText}>Shop</Text>

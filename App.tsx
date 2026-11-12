@@ -171,6 +171,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     seedSteps,
     seedStartSkipped: !!profile.skipIndoorStart?.includes(crop),
     fertilizer: fertilizerFor(crop),
+    feedRemindersOn: !!profile.isPro,
     heroDateLabel: `TODAY · ${bucketLabel}`,
     heroPhotoUri: todaysPhoto?.uri,
     photoCountLabel,
