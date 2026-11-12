@@ -418,6 +418,22 @@ describe('isTaskComplete / toggleTask', () => {
   it('reports incomplete for a task with no recorded completion', () => {
     expect(isTaskComplete(makeProfile(), 'never-touched')).toBeNull();
   });
+
+  it('checking off a "Plant X now" task marks that crop planted', () => {
+    const profile = makeProfile({ crops: ['garlic'], plantedWeeks: { garlic: 'w0' } });
+    for (const id of ['alert-garlic-Plant garlic now-2026-11-12', 'plant-garlic-2026-11-12']) {
+      const after = toggleTask(profile, id);
+      expect(after.plantedWeeks.garlic).toBe('w2');
+      expect(after.plantedDates?.garlic).toBeTruthy();
+    }
+  });
+
+  it('does not re-date a crop that is already planted, or plant on other tasks', () => {
+    const planted = makeProfile({ plantedDates: { tomatoes: '2026-05-01T12:00:00.000Z' } });
+    expect(toggleTask(planted, 'plant-tomatoes-2026-11-12').plantedDates?.tomatoes).toBe('2026-05-01T12:00:00.000Z');
+    const notPlanted = makeProfile({ crops: ['garlic'], plantedWeeks: { garlic: 'w0' } });
+    expect(toggleTask(notPlanted, 'alert-garlic-Harvest soon-2026-11-12').plantedWeeks.garlic).toBe('w0');
+  });
 });
 
 describe('computeStreak', () => {

@@ -179,14 +179,23 @@ export default function HomeScreen({
     const at = isTaskComplete(profile, id);
     return !!at && dateKey(new Date(at)) !== dateKey(today);
   };
-  const tasks = useMemo(
-    () => getTodayTasks(profile, today).filter((t) => !doneBeforeToday(t.id)),
-    [profile, today]
-  );
+  // Checking off a planting task plants the crop, which stops that task
+  // from being generated. Keep it on screen, checked, for the rest of the
+  // day so it doesn't just vanish when tapped.
+  const [keptDone, setKeptDone] = useState<DailyTask[]>([]);
+  const tasks = useMemo(() => {
+    const list = getTodayTasks(profile, today).filter((t) => !doneBeforeToday(t.id));
+    const kept = keptDone.filter(
+      (k) => !list.some((t) => t.id === k.id) && !!isTaskComplete(profile, k.id) && !doneBeforeToday(k.id)
+    );
+    return [...list, ...kept];
+  }, [profile, today, keptDone]);
   const streak = computeStreak(profile, today);
   const longestStreak = computeLongestStreak(profile);
 
   function handleToggle(taskId: string) {
+    const task = tasks.find((t) => t.id === taskId);
+    if (task && !isTaskComplete(profile, taskId)) setKeptDone((k) => [...k.filter((t) => t.id !== taskId), task]);
     const updated = toggleTask(profile, taskId);
     onProfileChange(updated);
     saveProfile(updated).catch(() => {});

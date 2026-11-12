@@ -1186,8 +1186,14 @@ export function isSeedStartTask(taskId: string): boolean {
 
 /** The crop a transplant- task id belongs to, or null for any other id.
  * Ids are `transplant-${crop}-${YYYY-MM-DD}`. */
-function transplantTaskCrop(taskId: string): CropKey | null {
-  const m = taskId.match(/^transplant-(.+)-\d{4}-\d{2}-\d{2}$/);
+/** The crop a task puts in the ground, if checking it off means "it's
+ * planted": transplanting seedlings, the dated "Plant X" task, or Home's
+ * "Plant X now" alert for a crop that isn't planted yet. */
+function plantingTaskCrop(taskId: string): CropKey | null {
+  const m =
+    taskId.match(/^transplant-([a-z]+)-\d{4}-\d{2}-\d{2}$/) ??
+    taskId.match(/^plant-([a-z]+)-\d{4}-\d{2}-\d{2}$/) ??
+    taskId.match(/^alert-([a-z]+)-Plant .+-\d{4}-\d{2}-\d{2}$/);
   return m ? (m[1] as CropKey) : null;
 }
 
@@ -1486,12 +1492,16 @@ export function toggleTask(profile: GardenProfile, taskId: string): GardenProfil
     delete completions[taskId];
   }
   const updated = { ...profile, taskCompletions: completions };
-  // Transplanting a seedling into the garden is planting it — the same as
-  // tapping "Mark as planted", so the crop moves on to its growing stages.
-  // Un-checking doesn't un-plant: by then it really is in the ground, and
-  // My Garden can still re-date it.
-  const crop = completing ? transplantTaskCrop(taskId) : null;
-  return crop ? markPlanted(updated, crop) : updated;
+  // Transplanting a seedling or doing a "Plant X now" task is planting it,
+  // the same as tapping "Mark as planted", so the crop moves on to its
+  // growing stages. Only a crop still marked not planted is touched, so an
+  // existing planted date is never overwritten. Un-checking doesn't
+  // un-plant: by then it really is in the ground, and My Garden can still
+  // re-date it.
+  const crop = completing ? plantingTaskCrop(taskId) : null;
+  return crop && profile.crops.includes(crop) && effectiveBucket(profile, crop) === 'w0'
+    ? markPlanted(updated, crop)
+    : updated;
 }
 
 function completedDateSet(profile: GardenProfile): Set<string> {
