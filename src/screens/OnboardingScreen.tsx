@@ -438,9 +438,16 @@ export default function OnboardingScreen({
   const cropNames = cropList.map((c) => cropLabel(c).toLowerCase());
   const cropListText =
     cropNames.length === 0 ? 'crops' : cropNames.length === 1 ? cropNames[0] : `${cropNames.slice(0, -1).join(', ')} and ${cropNames[cropNames.length - 1]}`;
-  const previewCrops = cropList.slice(0, 3);
-  const n = Math.max(1, cropList.length);
-  const weekCounts = [n, Math.max(1, n - 1), n + 1, Math.max(1, n - 1)];
+  const previewCrops = cropList.slice(0, FREE_CROP_LIMIT);
+  // One short line per crop, the same one the suggestions list showed
+  // ("Plant by Nov 18 · harvest in about 6 weeks"), or else the first
+  // sentence of its planting advice.
+  function payoffLine(c: CropKey): string {
+    const s = suggestions && [...suggestions.outside, ...suggestions.indoors, ...suggestions.soon].find((x) => x.crop === c);
+    if (s) return s.reason;
+    const detail = plantingGuidanceFor(c, payoffFrost).detail;
+    return detail.split(/(?<=\.)\s/)[0];
+  }
 
   const suggestToggle = (
     <TouchableOpacity
@@ -749,41 +756,7 @@ export default function OnboardingScreen({
             </Text>
 
             <View style={styles.payoffCard}>
-              <Text style={styles.chartCaption}>Tasks per week</Text>
-              <View style={styles.weekLabelRow}>
-                {['WK 1', 'WK 2', 'WK 3', 'WK 4'].map((w) => (
-                  <Text key={w} style={styles.weekLabel}>{w}</Text>
-                ))}
-              </View>
-              <View style={styles.weekBarRow}>
-                {weekCounts.map((count, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.weekBar,
-                      (i === 0 || i === 1) && styles.weekBarSolid,
-                      i === 2 && styles.weekBarHarvest,
-                      i === 3 && styles.weekBarLight,
-                    ]}
-                  >
-                    <Text style={i === 3 ? styles.weekBarTextLight : styles.weekBarText}>{count}</Text>
-                  </View>
-                ))}
-              </View>
-              <View style={styles.chartLegendRow}>
-                <View style={styles.chartLegendItem}>
-                  <View style={[styles.chartLegendDot, { backgroundColor: colors.mossGreen }]} />
-                  <Text style={styles.chartLegendText}>Garden tasks</Text>
-                </View>
-                <View style={styles.chartLegendItem}>
-                  <View style={[styles.chartLegendDot, { backgroundColor: colors.mustard }]} />
-                  <Text style={styles.chartLegendText}>Harvest week</Text>
-                </View>
-                <View style={styles.chartLegendItem}>
-                  <View style={[styles.chartLegendDot, { backgroundColor: colors.seasonTrack }]} />
-                  <Text style={styles.chartLegendText}>Lighter week</Text>
-                </View>
-              </View>
+              <Text style={styles.chartCaption}>What's next</Text>
               <View style={{ gap: space.sm }}>
                 {previewCrops.length > 0 ? (
                   previewCrops.map((c) => (
@@ -795,7 +768,7 @@ export default function OnboardingScreen({
                         {(plantedWeeks[c] ?? 'w2') === 'w0' ? (
                           <>
                             <Text style={styles.previewTitle}>{plantingGuidanceFor(c, payoffFrost).headline}</Text>
-                            <Text style={styles.previewSub} numberOfLines={2}>{plantingGuidanceFor(c, payoffFrost).detail}</Text>
+                            <Text style={styles.previewSub}>{payoffLine(c)}</Text>
                           </>
                         ) : (
                           <>
@@ -1384,27 +1357,6 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
     marginBottom: 8,
   },
-  weekLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 9 },
-  weekLabel: { fontFamily: fonts.mono, fontSize: 10, color: colors.inkSoft },
-  weekBarRow: { flexDirection: 'row', gap: 5, marginBottom: 10 },
-  weekBar: { flex: 1, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  weekBarSolid: { backgroundColor: colors.mossGreen },
-  weekBarHarvest: { backgroundColor: colors.mustard },
-  weekBarLight: { backgroundColor: colors.seasonTrack },
-  weekBarText: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.onPine },
-  weekBarTextLight: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.inkSoft },
-  chartLegendRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 13,
-    paddingBottom: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  chartLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  chartLegendDot: { width: 8, height: 8, borderRadius: 4 },
-  chartLegendText: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft },
   previewRow: { flexDirection: 'row', gap: 11, alignItems: 'center' },
   previewIconWrap: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   previewIconText: { fontSize: 15 },
