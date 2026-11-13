@@ -9,10 +9,9 @@
 // having an email on file and opting into marketing (the toggle below) are
 // two separate, independently-tracked things.
 //
-// Watering method used to be asked during onboarding; the redesign's setup
-// flow deliberately drops that question (see OnboardingScreen.tsx), so new
-// gardens default to drip/12"/12"/0.5 GPH with no way to change it — this
-// section is that missing way out for anyone who actually hand-waters.
+// Setup asks only "by hand, or turn it on and let it run" (see
+// OnboardingScreen.tsx); this section changes that later and holds the
+// optional drip details (line spacing, emitter flow).
 //
 // Units is a display preference only — everything stays stored in imperial
 // (see utils/units.ts) so scheduleEngine's calibrated formulas never see a

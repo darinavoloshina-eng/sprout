@@ -3,11 +3,9 @@
 // match the new visual language after the rest of the app moved to it.
 //
 // Two deliberate departures from the mockup, both functional necessities:
-//  - Watering method (drip/hand + emitter math) isn't asked here, per the
-//    README ("do not reinstate it") — but scheduleEngine still needs it to
-//    compute a watering task, so new gardens default to drip / 12" / 12" /
-//    0.5 GPH. Editable later would need a Settings row that doesn't exist
-//    yet.
+//  - Watering method is one plain question (by hand, or turn it on and
+//    let it run); the drip emitter details stay out of setup and default
+//    to 12" / 12" / 0.5 GPH, editable in Settings.
 //  - "When did you plant" stays folded into the crop step. It's not in the
 //    mockup, but it's what alertsEngine and the whole stage-content system
 //    (My Garden, Plant Detail, Home's tasks) key off; dropping it would
@@ -44,7 +42,7 @@ import {
   View,
 } from 'react-native';
 import * as Location from 'expo-location';
-import { BED_SIZES, CropKey, SunExposure } from '../engines/scheduleEngine';
+import { BED_SIZES, CropKey, SunExposure, WateringMethod } from '../engines/scheduleEngine';
 import { UnitSystem } from '../utils/units';
 import { PlantedBackdate } from '../engines/alertsEngine';
 import { assumedPlantedDateForBucket, withAssumedPlantedDates } from '../engines/taskEngine';
@@ -143,6 +141,10 @@ const SUN_OPTIONS: { key: SunExposure; icon: string; label: string; description:
   { key: 'morning', icon: '🌤️', label: 'Morning sun, afternoon shade', description: 'Common in coastal fog areas' },
   { key: 'shade', icon: '⛅', label: 'Mostly shade', description: 'Dappled or under 4 hrs direct' },
 ];
+const WATER_OPTIONS: { key: WateringMethod; icon: string; label: string; description: string }[] = [
+  { key: 'hand', icon: '🚿', label: 'I water by hand', description: "Hose or watering can. We'll tell you how much." },
+  { key: 'drip', icon: '💧', label: 'I turn it on and let it run', description: "Drip line, soaker hose, or a timer. We'll tell you how long." },
+];
 const STEP_LABELS = ['seed', 'sprout', 'leaf', 'bloom'];
 const STEP_JUSTIFY = ['flex-start', 'center', 'center', 'flex-end'] as const;
 
@@ -206,7 +208,12 @@ export default function OnboardingScreen({
   // BED_SIZES in scheduleEngine.ts — it's still the schedule math's input,
   // just no longer a question the user answers).
   const bedKey = existing ? `${existing.bedWidthFt}x${existing.bedLengthFt}` : '4x8';
-  const [gardenType, setGardenType] = useState<'raised' | 'ground'>(existing?.gardenType ?? 'raised');
+  // Raised bed vs in ground used to be asked here, but nothing reads it;
+  // an existing garden keeps whatever it had.
+  const gardenType = existing?.gardenType ?? 'raised';
+  // Hand watering by default: it's what most beginners do, and a drip
+  // default meant "Water the garden · 44 min" for someone with a can.
+  const [method, setMethod] = useState<WateringMethod>(existing?.method ?? 'hand');
   const [notificationsEnabled, setNotificationsEnabled] = useState(existing?.notificationsEnabled ?? true);
   const [email, setEmail] = useState(existing?.email ?? '');
   const [emailOptIn, setEmailOptIn] = useState(existing?.emailOptIn ?? false);
@@ -395,7 +402,7 @@ export default function OnboardingScreen({
         // scheduleEngine falls back to 12"/12"/0.5 GPH until the user picks.
         // An edit preserves whatever was set in Settings rather than
         // silently reverting it.
-        method: existing?.method ?? 'drip',
+        method,
         lineSpacingIn: existing?.lineSpacingIn,
         emitterSpacingIn: existing?.emitterSpacingIn,
         emitterGph: existing?.emitterGph,
@@ -915,55 +922,29 @@ export default function OnboardingScreen({
                 <Text style={styles.back}>‹ Back</Text>
               </TouchableOpacity>
             </View>
-            <Text style={styles.eyebrow}>Growing space</Text>
-            <Text style={styles.h1}>Your growing space</Text>
-            <Text style={styles.sub}>Tell us how you grow.</Text>
+            <Text style={styles.eyebrow}>Watering</Text>
+            <Text style={styles.h1}>How do you water?</Text>
+            <Text style={styles.sub}>So your watering reminders say the right thing.</Text>
 
-            <View style={styles.typeRow}>
-              <TouchableOpacity
-                style={[styles.typeCard, gardenType === 'raised' && styles.typeCardSelected]}
-                onPress={() => setGardenType('raised')}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: gardenType === 'raised' }}
-              >
-                <Text style={styles.typeIcon}>🪵</Text>
-                <Text style={styles.typeLabel}>Raised bed</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.typeCard, gardenType === 'ground' && styles.typeCardSelected]}
-                onPress={() => setGardenType('ground')}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: gardenType === 'ground' }}
-              >
-                <Text style={styles.typeIcon}>🌍</Text>
-                <Text style={styles.typeLabel}>In ground</Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.sectionLabel}>Your plan so far</Text>
-            <View style={styles.recapCard}>
-              <View style={styles.recapRow}>
-                <Text style={styles.recapKey}>Crops</Text>
-                <Text style={styles.recapValue}>
-                  {cropList.map((c) => `${cropIcon(c)} ${cropLabel(c)}`).join(' · ') || 'None yet'}
-                </Text>
-              </View>
-              <View style={styles.recapRow}>
-                <Text style={styles.recapKey}>Place</Text>
-                <Text style={styles.recapValue}>
-                  {[location?.label, sun ? SUN_OPTIONS.find((s) => s.key === sun)?.label : null]
-                    .filter(Boolean)
-                    .join(' · ') || 'Not set'}
-                </Text>
-              </View>
-              <View style={[styles.recapRow, styles.recapRowLast]}>
-                <Text style={styles.recapKey}>Space</Text>
-                <Text style={styles.recapValue}>{gardenType === 'raised' ? 'Raised bed' : 'In ground'}</Text>
-              </View>
-            </View>
-            <Text style={styles.recapFoot}>
-              Your task calendar is built from these three. Change any of it later in Settings.
-            </Text>
+            {WATER_OPTIONS.map((o) => {
+              const sel = method === o.key;
+              return (
+                <TouchableOpacity
+                  key={o.key}
+                  style={[styles.optionRow, sel && styles.optionRowSelected]}
+                  onPress={() => setMethod(o.key)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: sel }}
+                >
+                  <Text style={styles.optionIcon}>{o.icon}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.optionLabel}>{o.label}</Text>
+                    <Text style={styles.optionDescription}>{o.description}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+            <Text style={styles.recapFoot}>You can change this anytime in Settings.</Text>
 
             <View style={styles.spacer} />
             <TouchableOpacity style={styles.cta} onPress={() => setStep('save')} accessibilityRole="button">
@@ -1469,49 +1450,6 @@ const styles = StyleSheet.create({
   optionIcon: { fontSize: 18 },
   optionLabel: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
   optionDescription: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  typeRow: { flexDirection: 'row', gap: 9, marginBottom: 11 },
-  typeCard: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 15,
-    padding: 11,
-    paddingHorizontal: 12,
-  },
-  typeCardSelected: { backgroundColor: colors.selectedBg, borderColor: colors.mossGreen },
-  typeIcon: { fontSize: 17 },
-  typeLabel: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  recapCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    overflow: 'hidden',
-    marginBottom: 14,
-  },
-  recapRow: {
-    flexDirection: 'row',
-    gap: 11,
-    alignItems: 'center',
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  recapRowLast: { borderBottomWidth: 0 },
-  recapKey: {
-    width: 55,
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.inkSoft,
-  },
-  recapValue: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.ink },
   recapFoot: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.inkSoft, marginBottom: 14 },
   notifRow: {
     flexDirection: 'row',
