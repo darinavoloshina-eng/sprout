@@ -670,6 +670,17 @@ function feedDueDates(profile: GardenProfile, crop: CropKey, info: FeedInfo, pla
   return out;
 }
 
+/** When this crop's next feeding is due (today or earlier means it's on
+ * Home now), or null when it isn't fed or has no date yet. Shown on the
+ * plant page, so "we'll remind you" says when: out of season (a blueberry
+ * in November) the answer is next spring, not "missing". */
+export function nextFeeding(profile: GardenProfile, crop: CropKey, today: Date = new Date()): Date | null {
+  const info = FEED_INFO[crop];
+  const plantedDateStr = profile.plantedDates?.[crop];
+  if (!info || !plantedDateStr) return null;
+  return feedDueDates(profile, crop, info, new Date(plantedDateStr), today)[0] ?? null;
+}
+
 /** "Fertilize X" tasks for `date`. On today (Home): the feeding that's due,
  * staying put until it's checked off (or a few weeks past due), or the one
  * already checked off today. On a later date (Calendar): the feedings

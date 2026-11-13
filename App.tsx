@@ -38,6 +38,7 @@ import {
   isTaskComplete,
   plantedAgoLabel,
   fertilizerFor,
+  nextFeeding,
   SeedStep,
   seedStepTask,
 } from './src/engines/taskEngine';
@@ -175,6 +176,14 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     seedSteps,
     seedStartSkipped: !!profile.skipIndoorStart?.includes(crop),
     fertilizer: fertilizerFor(crop),
+    feedingWhen: (() => {
+      const next = nextFeeding(profile, crop, today);
+      if (!next) return null;
+      if (next.getTime() < new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1).getTime()) {
+        return "It's due now, so it's on your Home tasks.";
+      }
+      return `Next feeding around ${next.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}. We'll remind you on Home.`;
+    })(),
     heroDateLabel: `TODAY · ${bucketLabel}`,
     heroPhotoUri: photoUri(todaysPhoto?.uri) ?? undefined,
     photoCountLabel,

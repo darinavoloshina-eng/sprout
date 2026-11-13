@@ -1,5 +1,5 @@
 import { plantingWarning, seasonFit, seasonNote } from '../seasonFit';
-import { getTodayTasks, seasonOverTasks, toggleTask, withAssumedPlantedDates } from '../taskEngine';
+import { getTodayTasks, seasonOverTasks, toggleTask, nextFeeding, withAssumedPlantedDates } from '../taskEngine';
 import { GardenProfile } from '../../types';
 
 const frostDates = { lastFrostMonthDay: '04-05', firstFrostMonthDay: '11-20', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
@@ -127,5 +127,24 @@ describe('crops left on the default "1-4 wks ago" pick', () => {
     expect(withAssumedPlantedDates(real, today)).toBe(real);
     const notYet = profile('tomatoes', null);
     expect(withAssumedPlantedDates(notYet, today)).toBe(notYet);
+  });
+});
+
+describe('blueberries added on a default pick', () => {
+  const p = { ...profile('blueberries', null), plantedWeeks: { blueberries: 'y1' }, plantedDates: {} } as GardenProfile;
+
+  it('in November: no feeding on Home, next one in spring', () => {
+    const today = new Date(2026, 10, 12);
+    const filled = withAssumedPlantedDates(p, today);
+    expect(getTodayTasks(filled, today).some((t) => t.id.startsWith('feed-blueberries'))).toBe(false);
+    const next = nextFeeding(filled, 'blueberries', today)!;
+    expect(next.getFullYear()).toBe(2027);
+    expect(next.getMonth()).toBe(3); // April, a week after the April 5 last frost
+  });
+
+  it('in June: the feeding is on Home', () => {
+    const today = new Date(2026, 5, 10);
+    const filled = withAssumedPlantedDates(p, today);
+    expect(getTodayTasks(filled, today).some((t) => t.id.startsWith('feed-blueberries'))).toBe(true);
   });
 });
