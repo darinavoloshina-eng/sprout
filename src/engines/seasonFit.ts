@@ -127,7 +127,7 @@ export function seasonNote(profile: GardenProfile, crop: CropKey, today: Date = 
       return {
         headline: 'Planted late',
         icon: '❄️',
-        detail: `${label} needs about ${weeks} weeks of warm weather to produce, and the warm season here ends around ${day(fit.seasonEnd)}. It likely won't have time, so cover it on cold nights and pick what you can.${next(fit.nextPlant, 'Next year, plant around')}`,
+        detail: `This crop needs about ${weeks} weeks of warm weather to produce, and the warm season here ends around ${day(fit.seasonEnd)}. It likely won't have time, so cover it on cold nights and pick what you can.${next(fit.nextPlant, 'Next year, plant around')}`,
       };
     case 'frostSeason':
       return {
