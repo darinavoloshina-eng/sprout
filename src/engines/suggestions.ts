@@ -92,9 +92,9 @@ function climateOk(crop: CropKey, frost: FrostEstimate, now: Date): boolean {
   return true;
 }
 
-function reasonFor(crop: CropKey, group: SuggestionGroup, warmWeather: boolean, date: Date, outdoorDate: Date, startIndoors: boolean): string {
+function reasonFor(crop: CropKey, group: SuggestionGroup, warmWeather: boolean, date: Date, outdoorDate: Date, startIndoors: boolean, today: Date): string {
   if (CROP_CATEGORY[crop] === 'tree') {
-    return `Plant around ${shortDate(date)} · pick for years`;
+    return `${date.getTime() <= today.getTime() ? 'Plant now' : `Plant around ${shortDate(date)}`} · pick for years`;
   }
   // Every line leads with its planting date, which is also what the list
   // is sorted by, so the order reads as a to-do list.
@@ -102,7 +102,9 @@ function reasonFor(crop: CropKey, group: SuggestionGroup, warmWeather: boolean, 
   if (group === 'indoors') return `Start indoors around ${shortDate(date)} · plant out ${shortDate(outdoorDate)}`;
   if (group === 'soon') return `${startIndoors ? 'Start indoors' : 'Plant'} around ${shortDate(date)} · ${weather}`;
   const weeks = SEASON_SHAPE[crop]?.weeks;
-  return weeks ? `Plant around ${shortDate(date)} · harvest in about ${weeks} weeks` : `Plant around ${shortDate(date)} · ${weather}`;
+  // A window that already opened reads "Plant now", not a past date.
+  const when = date.getTime() <= today.getTime() ? 'Plant now' : `Plant around ${shortDate(date)}`;
+  return weeks ? `${when} · harvest in about ${weeks} weeks` : `${when} · ${weather}`;
 }
 
 /** What to suggest, or null when there's no frost estimate to time it by.
@@ -167,7 +169,7 @@ function collect(frost: FrostEstimate, owned: readonly string[], now: Date, soon
       }
       if (!group) continue;
 
-      const reason = reasonFor(crop, group, w.warmWeather, date, w.outdoorDate, !!w.indoorDate && date === w.indoorDate);
+      const reason = reasonFor(crop, group, w.warmWeather, date, w.outdoorDate, !!w.indoorDate && date === w.indoorDate, today);
       const candidate: CropSuggestion = { crop, group, date, reason };
       if (!best || rank[group] < rank[best.group]) best = candidate;
     }

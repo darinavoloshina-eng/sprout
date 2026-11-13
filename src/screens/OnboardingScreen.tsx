@@ -1021,10 +1021,10 @@ export default function OnboardingScreen({
               <Text style={styles.trialTitle}>Try Pro free for 14 days</Text>
               <View style={{ gap: 6, marginBottom: 13 }}>
                 <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Every crop, not just the free four
+                  <Text style={styles.trialCheck}>✓</Text> Grow as many crops as you like
                 </Text>
                 <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Fruit trees, berries, and every herb
+                  <Text style={styles.trialCheck}>✓</Text> Room for the whole garden: veggies, herbs, berries and trees
                 </Text>
                 <Text style={styles.trialBullet}>
                   <Text style={styles.trialCheck}>✓</Text> Supports an independent app
