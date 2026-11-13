@@ -434,6 +434,10 @@ export default function OnboardingScreen({
   // Payoff preview content — real, derived from the crops actually picked,
   // reusing the same stage copy My Garden and Plant Detail show.
   const payoffFrost = (location && suggestFrost?.lat === location.lat && suggestFrost?.lon === location.lon ? suggestFrost.frost : null) ?? existing?.frostDates ?? null;
+  // "green onions, chard and bok choy"
+  const cropNames = cropList.map((c) => cropLabel(c).toLowerCase());
+  const cropListText =
+    cropNames.length === 0 ? 'crops' : cropNames.length === 1 ? cropNames[0] : `${cropNames.slice(0, -1).join(', ')} and ${cropNames[cropNames.length - 1]}`;
   const previewCrops = cropList.slice(0, 3);
   const n = Math.max(1, cropList.length);
   const weekCounts = [n, Math.max(1, n - 1), n + 1, Math.max(1, n - 1)];
@@ -740,8 +744,8 @@ export default function OnboardingScreen({
             <Text style={styles.h1}>Your first month of growing, planned</Text>
             <Text style={styles.sub}>
               {location && payoffFrost
-                ? `Built from ${cropList.map(cropLabel).join(' and ').toLowerCase() || 'your crops'} and the weather history for ${location.label}.`
-                : `Built from ${cropList.map(cropLabel).join(' and ').toLowerCase() || 'your crops'} alone. A couple more questions make the dates exact for your yard.`}
+                ? `Built from your ${cropListText} and the weather history for ${location.label}.`
+                : `Built from your ${cropListText} alone. A couple more questions make the dates exact for your yard.`}
             </Text>
 
             <View style={styles.payoffCard}>
@@ -790,7 +794,7 @@ export default function OnboardingScreen({
                       <View style={{ flex: 1 }}>
                         {(plantedWeeks[c] ?? 'w2') === 'w0' ? (
                           <>
-                            <Text style={styles.previewTitle}>{cropLabel(c)}: {plantingGuidanceFor(c, payoffFrost).headline}</Text>
+                            <Text style={styles.previewTitle}>{plantingGuidanceFor(c, payoffFrost).headline}</Text>
                             <Text style={styles.previewSub} numberOfLines={2}>{plantingGuidanceFor(c, payoffFrost).detail}</Text>
                           </>
                         ) : (
