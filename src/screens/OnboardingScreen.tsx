@@ -60,6 +60,7 @@ import { CropIcon } from '../components/ui';
 import { SuggestionsList } from '../components/Suggestions';
 import { suggestCrops, Suggestions } from '../engines/suggestions';
 import { estimateFrostDates, FROST_METHOD } from '../api/frost';
+import { plantingGuidanceFor } from '../engines/plantingGuide';
 import { NEXT_ACTION, STAGE_HEADLINE } from '../plantStageContent';
 import { PRIVACY_POLICY_URL } from '../legal';
 
@@ -187,7 +188,10 @@ export default function OnboardingScreen({
   onCancel?: () => void;
   onOpenPaywall: () => void;
 }) {
-  const [step, setStep] = useState<Step>('crops');
+  // A new garden starts with where it is, so the crop step can open on
+  // what grows well there right now (most beginners don't know what to
+  // pick). Editing a saved garden goes straight to its crops.
+  const [step, setStep] = useState<Step>(existing ? 'crops' : 'location');
   const [crops, setCrops] = useState<Set<CropKey>>(new Set(existing?.crops ?? []));
   const [plantedWeeks, setPlantedWeeks] = useState<Partial<Record<CropKey, PlantedBackdate>>>(
     existing?.plantedWeeks ?? {}
@@ -222,13 +226,13 @@ export default function OnboardingScreen({
   // location step, and the frost estimate into the saved garden.
   const [category, setCategory] = useState<CropCategory | 'all'>('all');
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(!existing);
   const [suggestFrost, setSuggestFrost] = useState<{ lat: number; lon: number; frost: FrostEstimate | null } | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
   const [frostLoading, setFrostLoading] = useState(false);
 
   useEffect(() => {
-    if (!showSuggestions || !location) return;
+    if (!location) return;
     if (suggestFrost && suggestFrost.lat === location.lat && suggestFrost.lon === location.lon) return;
     let cancelled = false;
     setFrostLoading(true);
@@ -246,7 +250,7 @@ export default function OnboardingScreen({
     return () => {
       cancelled = true;
     };
-  }, [showSuggestions, location?.lat, location?.lon]);
+  }, [location?.lat, location?.lon]);
 
   // Worked out each time the list opens, leaving out anything already
   // picked. Not while it's open, so a crop added from it stays put as
@@ -255,6 +259,20 @@ export default function OnboardingScreen({
     if (!showSuggestions || !suggestFrost) return;
     setSuggestions(suggestCrops(suggestFrost.frost, [...new Set([...(existing?.crops ?? []), ...crops])]));
   }, [showSuggestions, suggestFrost]);
+
+  /** "Add 4 easy picks for me": fills the open free slots with the first
+   * suggestions (plant-outside-now first, beginner-friendly first within
+   * each list), as not planted yet, like adding them one by one. */
+  function addStarterPicks() {
+    if (!suggestions) return;
+    const nowPicks = [...suggestions.outside, ...suggestions.indoors];
+    const pool = (nowPicks.length > 0 ? nowPicks : suggestions.soon).map((x) => x.crop);
+    const room = existing?.isPro ? FREE_CROP_LIMIT : FREE_CROP_LIMIT - crops.size;
+    const picks = [...new Set(pool)].filter((c) => !crops.has(c)).slice(0, Math.max(0, room));
+    if (picks.length === 0) return;
+    setPlantedWeeks((w) => ({ ...w, ...Object.fromEntries(picks.map((c) => [c, 'w0' as PlantedBackdate])) }));
+    setCrops(new Set([...crops, ...picks]));
+  }
 
   function toggleSuggested(c: CropKey) {
     if (!crops.has(c) && !atFreeLimit) setPlantedWeeks((w) => ({ ...w, [c]: 'w0' }));
@@ -413,21 +431,32 @@ export default function OnboardingScreen({
     }
   }
 
-  function skipToEstimates() {
-    finish(sun ?? 'full', location);
-  }
-
   // Payoff preview content — real, derived from the crops actually picked,
   // reusing the same stage copy My Garden and Plant Detail show.
+  const payoffFrost = (location && suggestFrost?.lat === location.lat && suggestFrost?.lon === location.lon ? suggestFrost.frost : null) ?? existing?.frostDates ?? null;
   const previewCrops = cropList.slice(0, 3);
   const n = Math.max(1, cropList.length);
   const weekCounts = [n, Math.max(1, n - 1), n + 1, Math.max(1, n - 1)];
+
+  const suggestToggle = (
+    <TouchableOpacity
+      style={styles.suggestToggle}
+      onPress={() => setShowSuggestions((v) => !v)}
+      accessibilityRole="button"
+    >
+      <Text style={styles.suggestIcon}>{showSuggestions ? '🔎' : '🌱'}</Text>
+      <Text style={styles.suggestLabel}>
+        {showSuggestions ? 'Know what you want? Browse all crops' : 'Not sure? See what grows well near you right now'}
+      </Text>
+      <Text style={styles.categoryDropdownChevron}>›</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {step !== 'payoff' && (
-          <StepDots current={step === 'crops' ? 0 : step === 'location' ? 1 : step === 'space' ? 2 : 3} />
+          <StepDots current={step === 'location' ? 0 : step === 'crops' ? 1 : step === 'space' ? 2 : 3} />
         )}
 
         {step === 'crops' && (
@@ -437,31 +466,28 @@ export default function OnboardingScreen({
                 <TouchableOpacity onPress={onCancel} accessibilityRole="button">
                   <Text style={styles.back}>‹ Back to my garden</Text>
                 </TouchableOpacity>
-              ) : null}
+              ) : (
+                <TouchableOpacity onPress={() => setStep('location')} accessibilityRole="button">
+                  <Text style={styles.back}>‹ Back</Text>
+                </TouchableOpacity>
+              )}
             </View>
-            <Text style={styles.eyebrow}>Getting Started</Text>
+            <Text style={styles.eyebrow}>Your crops</Text>
             <Text style={styles.h1}>What would you love to grow?</Text>
             <Text style={styles.sub}>
-              Pick a few foods you'd love to eat from your garden. We'll show you when and how to grow
-              each one.
+              {showSuggestions && location
+                ? `Here's what grows well near ${location.label} right now. Add a few, or browse everything.`
+                : "Pick a few foods you'd love to eat from your garden. We'll show you when and how to grow each one."}
             </Text>
             {!existing?.isPro ? (
               <Text style={styles.freeCountText}>
-                {crops.size} of {FREE_CROP_LIMIT} free crops selected
+                {crops.size === 0
+                  ? `Start with up to ${FREE_CROP_LIMIT}. You can change them anytime.`
+                  : `${crops.size} of ${FREE_CROP_LIMIT} picked · change them anytime`}
               </Text>
             ) : null}
 
-            <TouchableOpacity
-              style={styles.suggestToggle}
-              onPress={() => setShowSuggestions((v) => !v)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.suggestIcon}>{showSuggestions ? '‹' : '🌱'}</Text>
-              <Text style={styles.suggestLabel}>
-                {showSuggestions ? 'See all crops' : 'Not sure? See what grows well near you right now'}
-              </Text>
-              {showSuggestions ? null : <Text style={styles.categoryDropdownChevron}>›</Text>}
-            </TouchableOpacity>
+            {!showSuggestions ? suggestToggle : null}
 
             {showSuggestions ? (
               <View style={styles.suggestPanel}>
@@ -500,6 +526,16 @@ export default function OnboardingScreen({
                   </View>
                 ) : suggestions ? (
                   <>
+                    {(existing?.isPro || crops.size < FREE_CROP_LIMIT) &&
+                    [...suggestions.outside, ...suggestions.indoors, ...suggestions.soon].some((x) => !crops.has(x.crop)) ? (
+                      <TouchableOpacity style={styles.starterButton} onPress={addStarterPicks} accessibilityRole="button">
+                        <Text style={styles.starterButtonText}>
+                          {crops.size === 0 || existing?.isPro
+                            ? `✨ Add ${FREE_CROP_LIMIT} easy picks for me`
+                            : `✨ Fill my last ${FREE_CROP_LIMIT - crops.size === 1 ? 'spot' : `${FREE_CROP_LIMIT - crops.size} spots`} with easy picks`}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                     <Text style={styles.suggestHint}>Good picks for {location.label}:</Text>
                     <SuggestionsList suggestions={suggestions} isAdded={(c) => crops.has(c)} onToggle={toggleSuggested} />
                   </>
@@ -511,6 +547,7 @@ export default function OnboardingScreen({
                 )}
               </View>
             ) : null}
+            {showSuggestions ? suggestToggle : null}
 
             <TouchableOpacity
               style={[styles.categoryDropdown, showSuggestions && styles.hidden]}
@@ -702,8 +739,9 @@ export default function OnboardingScreen({
             <Text style={styles.eyebrow}>Here's the idea</Text>
             <Text style={styles.h1}>Your first month of growing, planned</Text>
             <Text style={styles.sub}>
-              Built from {cropList.map(cropLabel).join(' and ').toLowerCase() || 'your crops'} alone. Two
-              more questions make the dates exact for your yard.
+              {location && payoffFrost
+                ? `Built from ${cropList.map(cropLabel).join(' and ').toLowerCase() || 'your crops'} and the weather history for ${location.label}.`
+                : `Built from ${cropList.map(cropLabel).join(' and ').toLowerCase() || 'your crops'} alone. A couple more questions make the dates exact for your yard.`}
             </Text>
 
             <View style={styles.payoffCard}>
@@ -750,8 +788,17 @@ export default function OnboardingScreen({
                         <CropIcon crop={c} size={15} />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.previewTitle}>{STAGE_HEADLINE[c]?.w2 ?? cropLabel(c)}</Text>
-                        <Text style={styles.previewSub}>{NEXT_ACTION[c]?.w2 ?? ''}</Text>
+                        {(plantedWeeks[c] ?? 'w2') === 'w0' ? (
+                          <>
+                            <Text style={styles.previewTitle}>{cropLabel(c)}: {plantingGuidanceFor(c, payoffFrost).headline}</Text>
+                            <Text style={styles.previewSub} numberOfLines={2}>{plantingGuidanceFor(c, payoffFrost).detail}</Text>
+                          </>
+                        ) : (
+                          <>
+                            <Text style={styles.previewTitle}>{STAGE_HEADLINE[c]?.w2 ?? cropLabel(c)}</Text>
+                            <Text style={styles.previewSub}>{NEXT_ACTION[c]?.w2 ?? ''}</Text>
+                          </>
+                        )}
                       </View>
                     </View>
                   ))
@@ -761,6 +808,7 @@ export default function OnboardingScreen({
               </View>
             </View>
 
+            {!payoffFrost ? (
             <View style={styles.estimateNote}>
               <Text style={styles.estimateIcon}>📍</Text>
               <Text style={styles.estimateText}>
@@ -768,15 +816,13 @@ export default function OnboardingScreen({
                 <Text style={styles.estimateBold}>Your frost date can move them by up to 5 weeks.</Text>
               </Text>
             </View>
+            ) : null}
 
             <View style={styles.spacer} />
-            <TouchableOpacity style={styles.cta} onPress={() => setStep('location')} accessibilityRole="button">
-              <Text style={styles.ctaText}>Make it exact (2 questions)</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={skipToEstimates} accessibilityRole="button" disabled={saving}>
-              <Text style={styles.skipText}>
-                {saving ? 'Saving…' : 'Use the estimates for now'}
-              </Text>
+            {/* A new garden already gave its location (the first step); an
+                edit confirms it next. */}
+            <TouchableOpacity style={styles.cta} onPress={() => setStep(existing ? 'location' : 'space')} accessibilityRole="button">
+              <Text style={styles.ctaText}>Continue</Text>
             </TouchableOpacity>
           </>
         )}
@@ -784,11 +830,13 @@ export default function OnboardingScreen({
         {step === 'location' && (
           <>
             <View style={styles.topRow}>
-              <TouchableOpacity onPress={() => setStep('crops')} accessibilityRole="button">
-                <Text style={styles.back}>‹ Back</Text>
-              </TouchableOpacity>
+              {existing ? (
+                <TouchableOpacity onPress={() => setStep('payoff')} accessibilityRole="button">
+                  <Text style={styles.back}>‹ Back</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <Text style={styles.eyebrow}>Your yard</Text>
+            <Text style={styles.eyebrow}>{existing ? 'Your yard' : 'Getting started'}</Text>
             <Text style={styles.h1}>Where's your garden?</Text>
             <Text style={styles.sub}>
               Your location tells us what grows well where you live, and the right week to plant it.
@@ -874,7 +922,7 @@ export default function OnboardingScreen({
             <View style={styles.spacer} />
             <TouchableOpacity
               style={[styles.cta, !step1Valid && styles.ctaDisabled]}
-              onPress={() => setStep('space')}
+              onPress={() => setStep(existing ? 'space' : 'crops')}
               disabled={!step1Valid}
               accessibilityRole="button"
             >
@@ -886,7 +934,7 @@ export default function OnboardingScreen({
         {step === 'space' && (
           <>
             <View style={styles.topRow}>
-              <TouchableOpacity onPress={() => setStep('location')} accessibilityRole="button">
+              <TouchableOpacity onPress={() => setStep(existing ? 'location' : 'payoff')} accessibilityRole="button">
                 <Text style={styles.back}>‹ Back</Text>
               </TouchableOpacity>
             </View>
@@ -1153,6 +1201,14 @@ const styles = StyleSheet.create({
   },
   suggestIcon: { fontSize: 18 },
   suggestLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13.5, lineHeight: 18, color: colors.pine },
+  starterButton: {
+    backgroundColor: colors.pine,
+    borderRadius: radius.pill,
+    paddingVertical: 13,
+    paddingHorizontal: space.lg,
+    alignItems: 'center',
+  },
+  starterButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onPine },
   suggestPanel: { marginBottom: space.lg, gap: space.sm },
   suggestHint: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18, color: colors.ink },
   suggestLoading: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
