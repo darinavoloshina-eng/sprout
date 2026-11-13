@@ -1,5 +1,5 @@
 import { plantingWarning, seasonFit, seasonNote } from '../seasonFit';
-import { getTodayTasks, seasonOverTasks, toggleTask } from '../taskEngine';
+import { getTodayTasks, seasonOverTasks, toggleTask, withAssumedPlantedDates } from '../taskEngine';
 import { GardenProfile } from '../../types';
 
 const frostDates = { lastFrostMonthDay: '04-05', firstFrostMonthDay: '11-20', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
@@ -107,5 +107,25 @@ describe('season over on Home', () => {
   it('drops the summer tips for a late planting too', () => {
     const late = profile('zucchini', new Date(2026, 9, 25));
     expect(getTodayTasks(late, new Date(2026, 10, 12)).some((t) => t.id.startsWith('alert-zucchini-'))).toBe(false);
+  });
+});
+
+describe('crops left on the default "1-4 wks ago" pick', () => {
+  const today = new Date(2026, 10, 12);
+  // Added in onboarding without tapping a pill: a pick but no date.
+  const p = { ...profile('tomatoes', null), crops: ['tomatoes', 'zucchini'], plantedWeeks: {}, plantedDates: {} } as GardenProfile;
+
+  it('get a best-guess date, so the season check can judge them', () => {
+    const filled = withAssumedPlantedDates(p, today);
+    expect(filled.plantedDates?.tomatoes).toBeDefined();
+    expect(seasonNote(filled, 'tomatoes', today)?.headline).toBe('Planted late');
+    expect(seasonNote(filled, 'zucchini', today)?.headline).toBe('Planted late');
+  });
+
+  it('leaves real dates and not-yet-planted crops alone', () => {
+    const real = profile('tomatoes', new Date(2026, 4, 1));
+    expect(withAssumedPlantedDates(real, today)).toBe(real);
+    const notYet = profile('tomatoes', null);
+    expect(withAssumedPlantedDates(notYet, today)).toBe(notYet);
   });
 });

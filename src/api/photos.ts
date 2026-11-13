@@ -64,3 +64,26 @@ export function deletePhotoFile(uri: string) {
   const file = new File(uri);
   if (file.exists) file.delete();
 }
+
+/** The current location of a saved photo. iOS moves the app's documents
+ * folder to a new path on every app update (the container id changes), so
+ * the full file:// URI stored when the photo was taken stops working after
+ * an update even though the file is still there. Look it up by file name
+ * in today's photos folder instead. Null when the file is really gone. */
+export function photoUri(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  const name = stored.split('/').pop();
+  if (name) {
+    try {
+      const current = new File(PHOTOS_DIR, name);
+      if (current.exists) return current.uri;
+    } catch {
+      // fall through to the stored path
+    }
+  }
+  try {
+    return new File(stored).exists ? stored : null;
+  } catch {
+    return null;
+  }
+}

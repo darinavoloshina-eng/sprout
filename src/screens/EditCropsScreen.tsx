@@ -182,9 +182,13 @@ export default function EditCropsScreen({
       onOpenPaywall();
       return;
     }
+    // A planted pick gets its best-guess date now, so the season check
+    // (and feeding) can judge it.
+    const assumed = assumedPlantedDateForBucket(bucket);
     updateProfile({
       crops: [...profile.crops, c],
       plantedWeeks: { ...profile.plantedWeeks, [c]: bucket },
+      ...(assumed ? { plantedDates: { ...profile.plantedDates, [c]: assumed } } : {}),
     });
     showToast(`✓ ${cropLabel(c)} added to your garden`);
   }

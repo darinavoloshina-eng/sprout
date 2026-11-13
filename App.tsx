@@ -28,7 +28,7 @@ import PaywallScreen from './src/screens/PaywallScreen';
 import ProWelcomeScreen from './src/screens/ProWelcomeScreen';
 import SeasonRecapScreen from './src/screens/SeasonRecapScreen';
 import { clearProfile, loadProfile, saveProfile } from './src/api/storage';
-import { deletePhotoFile, pickPlantPhoto } from './src/api/photos';
+import { deletePhotoFile, photoUri, pickPlantPhoto } from './src/api/photos';
 import { CropNote, GardenProfile, PlantPhoto } from './src/types';
 import { CropKey } from './src/engines/scheduleEngine';
 import {
@@ -148,7 +148,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
   const timeline = firstPhotoDate
     ? dayPhotos.slice(-5).map((p) => ({
         day: Math.round((new Date(p.dateISO).getTime() - firstPhotoDate.getTime()) / 86400000) + 1,
-        uri: p.uri,
+        uri: photoUri(p.uri) ?? undefined,
       }))
     : [];
 
@@ -176,7 +176,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     seedStartSkipped: !!profile.skipIndoorStart?.includes(crop),
     fertilizer: fertilizerFor(crop),
     heroDateLabel: `TODAY · ${bucketLabel}`,
-    heroPhotoUri: todaysPhoto?.uri,
+    heroPhotoUri: photoUri(todaysPhoto?.uri) ?? undefined,
     photoCountLabel,
     timeline,
     stats: [
@@ -404,7 +404,10 @@ export default function App() {
         if (p.crop === crop && sameDay(new Date(p.dateISO), today)) removed.push(p);
         else keep.push(p);
       }
-      removed.forEach((p) => deletePhotoFile(p.uri));
+      removed.forEach((p) => {
+        const uri = photoUri(p.uri);
+        if (uri) deletePhotoFile(uri);
+      });
       const updated: GardenProfile = { ...current, photos: keep };
       saveProfile(updated).catch(() => {});
       return updated;

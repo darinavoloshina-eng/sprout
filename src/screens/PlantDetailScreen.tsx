@@ -520,6 +520,8 @@ const styles = StyleSheet.create({
   timelineRow: { flexDirection: 'row', gap: 6 },
   tile: {
     flex: 1,
+    // One photo shouldn't stretch into a full-width bar.
+    maxWidth: 76,
     height: 56,
     borderRadius: 11,
     alignItems: 'center',

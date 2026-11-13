@@ -47,7 +47,7 @@ import * as Location from 'expo-location';
 import { BED_SIZES, CropKey, SunExposure } from '../engines/scheduleEngine';
 import { UnitSystem } from '../utils/units';
 import { PlantedBackdate } from '../engines/alertsEngine';
-import { assumedPlantedDateForBucket } from '../engines/taskEngine';
+import { assumedPlantedDateForBucket, withAssumedPlantedDates } from '../engines/taskEngine';
 import { plantingWarning } from '../engines/seasonFit';
 import { fetchWeather, geocodeSearch, reverseGeocode } from '../api/weather';
 import { getCurrentPositionWithTimeout } from '../api/location';
@@ -347,7 +347,9 @@ export default function OnboardingScreen({
         }
       }
 
-      const profile: GardenProfile = {
+      // withAssumedPlantedDates: a crop left on the default "1-4 wks ago"
+      // pick still needs a date for the season check.
+      const profile: GardenProfile = withAssumedPlantedDates({
         schemaVersion: CURRENT_SCHEMA_VERSION,
         crops: Array.from(crops),
         plantedWeeks,
@@ -385,7 +387,7 @@ export default function OnboardingScreen({
         emailOptIn: finalEmailOptIn ?? existing?.emailOptIn,
         isPro: existing?.isPro,
         savedAt: new Date().toISOString(),
-      };
+      });
 
       await saveProfile(profile);
       const trimmedEmail = finalEmail?.trim();

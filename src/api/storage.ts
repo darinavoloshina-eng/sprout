@@ -8,6 +8,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CURRENT_SCHEMA_VERSION, GardenProfile } from '../types';
+import { withAssumedPlantedDates } from '../engines/taskEngine';
 
 const PROFILE_KEY = 'sprout:profile:v1';
 
@@ -21,7 +22,11 @@ export async function loadProfile(): Promise<GardenProfile | null> {
       // discarding — losing a saved garden is worse than a messy migration.
       return null;
     }
-    return parsed;
+    // Gardens saved before every planted crop got a date: fill the
+    // best guess once and keep it, so it ages from here.
+    const filled = withAssumedPlantedDates(parsed);
+    if (filled !== parsed) await saveProfile(filled).catch(() => {});
+    return filled;
   } catch (e) {
     console.warn('GardenWise: could not read saved garden', e);
     return null;
@@ -29,7 +34,7 @@ export async function loadProfile(): Promise<GardenProfile | null> {
 }
 
 export async function saveProfile(profile: GardenProfile): Promise<void> {
-  const toWrite: GardenProfile = { ...profile, savedAt: new Date().toISOString() };
+  const toWrite: GardenProfile = { ...withAssumedPlantedDates(profile), savedAt: new Date().toISOString() };
   await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(toWrite));
 }
 

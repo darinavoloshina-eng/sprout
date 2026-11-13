@@ -319,6 +319,24 @@ export function assumedPlantedDateForBucket(bucket: PlantedBackdate, pickedOn: D
   return new Date(pickedOn.getTime() - weeksAgo * 7 * 86400000).toISOString();
 }
 
+/** Every planted crop gets a date. A crop added with the default "1-4 wks
+ * ago" pick (onboarding pre-selects it, the Edit Crops catalog assumes it)
+ * had no date at all unless the pill was tapped, so the season check
+ * (seasonFit) had nothing to judge and a zucchini added in November got
+ * summer advice. Fills the best-guess date for that pick once; from then
+ * on it ages like any other date. Returns the same object when nothing
+ * was missing. */
+export function withAssumedPlantedDates(profile: GardenProfile, today: Date = new Date()): GardenProfile {
+  let plantedDates = profile.plantedDates;
+  for (const crop of profile.crops) {
+    if (plantedDates?.[crop]) continue;
+    const date = assumedPlantedDateForBucket(profile.plantedWeeks?.[crop] ?? 'w2', today);
+    if (!date) continue;
+    plantedDates = { ...plantedDates, [crop]: date };
+  }
+  return plantedDates === profile.plantedDates ? profile : { ...profile, plantedDates };
+}
+
 interface SuccessionInfo {
   everyWeeks: number;
   note: string;
