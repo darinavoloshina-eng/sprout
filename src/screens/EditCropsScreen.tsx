@@ -249,10 +249,16 @@ export default function EditCropsScreen({
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const categoryOptions = CATEGORY_OPTIONS.filter((o) => o.key === 'all' || isOfferedCategory(o.key, profile.crops));
   const activeCategoryOption = CATEGORY_OPTIONS.find((o) => o.key === category)!;
-  const [showSuggestions, setShowSuggestions] = useState(false);
+  // With free slots left (and no category asked for), open on what grows
+  // well here right now, like setup does: most people adding a crop
+  // aren't sure what. A full garden opens on its crops, to swap or edit.
+  const openOnSuggestions = (!initialCategory || initialCategory === 'all') && !!profile.frostDates && (profile.isPro || !atFreeLimit);
+  const [showSuggestions, setShowSuggestions] = useState(openOnSuggestions);
   // Computed once per open, so a crop doesn't vanish from the list the
   // moment it's added (it shows as "✓ Added" instead).
-  const [suggestions, setSuggestions] = useState<ReturnType<typeof suggestCrops>>(null);
+  const [suggestions, setSuggestions] = useState<ReturnType<typeof suggestCrops>>(() =>
+    openOnSuggestions ? suggestCrops(profile.frostDates, profile.crops) : null
+  );
   function toggleSuggestions() {
     if (!showSuggestions) setSuggestions(suggestCrops(profile.frostDates, profile.crops));
     setShowSuggestions((v) => !v);
@@ -279,6 +285,16 @@ export default function EditCropsScreen({
     .filter((c) => (category === 'all' || CROP_CATEGORY[c] === category) && isOfferedCrop(c, profile.crops))
     .sort((a, b) => cropLabel(a).localeCompare(cropLabel(b)));
 
+  const suggestToggle = (
+    <TouchableOpacity style={styles.suggestToggle} onPress={toggleSuggestions} accessibilityRole="button">
+      <Text style={styles.suggestIcon}>{showSuggestions ? '🔎' : '🌱'}</Text>
+      <Text style={styles.suggestLabel}>
+        {showSuggestions ? 'Know what you want? Browse all crops' : 'Not sure? See what grows well near you right now'}
+      </Text>
+      <Text style={styles.categoryDropdownChevron}>›</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
@@ -286,20 +302,20 @@ export default function EditCropsScreen({
           <Text style={styles.back}>‹ Back</Text>
         </TouchableOpacity>
         <Text style={styles.title}>Crops</Text>
-        <Text style={styles.sub}>Tap a crop to add it, then set when you planted it.</Text>
+        <Text style={styles.sub}>
+          {showSuggestions && profile.location
+            ? `Here's what grows well near ${profile.location.label} right now. Add one, or browse everything.`
+            : 'Tap a crop to add it, then set when you planted it.'}
+        </Text>
         {!profile.isPro ? (
           <Text style={styles.freeCountText}>
-            {selectedCount} of {FREE_CROP_LIMIT} free crops selected
+            {selectedCount === 0
+              ? `Start with up to ${FREE_CROP_LIMIT}. You can change them anytime.`
+              : `${selectedCount} of ${FREE_CROP_LIMIT} picked · change them anytime`}
           </Text>
         ) : null}
 
-        <TouchableOpacity style={styles.suggestToggle} onPress={toggleSuggestions} accessibilityRole="button">
-          <Text style={styles.suggestIcon}>{showSuggestions ? '‹' : '🌱'}</Text>
-          <Text style={styles.suggestLabel}>
-            {showSuggestions ? 'See all crops' : 'Not sure? See what grows well near you right now'}
-          </Text>
-          {showSuggestions ? null : <Text style={styles.categoryDropdownChevron}>›</Text>}
-        </TouchableOpacity>
+        {!showSuggestions ? suggestToggle : null}
         {showSuggestions ? (
           <View style={styles.suggestPanel}>
             {suggestions ? (
@@ -317,6 +333,7 @@ export default function EditCropsScreen({
             )}
           </View>
         ) : null}
+        {showSuggestions ? suggestToggle : null}
 
         <TouchableOpacity
           style={[styles.categoryDropdown, showSuggestions && styles.hidden]}
