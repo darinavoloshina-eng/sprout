@@ -258,14 +258,14 @@ export default function OnboardingScreen({
 
   function toggleSuggested(c: CropKey) {
     if (!crops.has(c) && !atFreeLimit) setPlantedWeeks((w) => ({ ...w, [c]: 'w0' }));
-    toggleCrop(c);
+    toggleCrop(c, false);
   }
 
   // Free is a count, not a fixed list of named crops — see EditCropsScreen
   // for the same rule applied post-onboarding.
   const atFreeLimit = !existing?.isPro && crops.size >= FREE_CROP_LIMIT;
 
-  function toggleCrop(c: CropKey) {
+  function toggleCrop(c: CropKey, warnIfOutOfSeason = true) {
     if (crops.has(c)) {
       const next = new Set(crops);
       next.delete(c);
@@ -279,6 +279,19 @@ export default function OnboardingScreen({
     const next = new Set(crops);
     next.add(c);
     setCrops(next);
+    if (!warnIfOutOfSeason) return;
+    // Added from the grid, it starts on "1-4 wks ago" without a tap on
+    // that pill, so give the out-of-season heads-up here too.
+    const frost = suggestFrost?.frost ?? existing?.frostDates ?? null;
+    const assumedDate = assumedPlantedDateForBucket('w2');
+    const warning =
+      assumedDate && frost ? plantingWarning({ frostDates: frost } as GardenProfile, c, new Date(assumedDate)) : null;
+    if (warning) {
+      Alert.alert(warning.title, warning.body, [
+        { text: 'Plan it for spring', onPress: () => setPlantedWeeks((w) => ({ ...w, [c]: 'w0' })) },
+        { text: 'Plant it anyway', style: 'cancel' },
+      ]);
+    }
   }
 
   async function useMyLocation() {

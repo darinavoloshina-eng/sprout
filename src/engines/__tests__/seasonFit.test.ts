@@ -1,4 +1,4 @@
-import { plantingWarning, seasonFit, seasonNote } from '../seasonFit';
+import { FROST_TENDER_ANNUALS, plantingWarning, seasonFit, seasonNote } from '../seasonFit';
 import { getTodayTasks, seasonOverTasks, toggleTask, nextFeeding, withAssumedPlantedDates } from '../taskEngine';
 import { GardenProfile } from '../../types';
 
@@ -146,5 +146,28 @@ describe('blueberries added on a default pick', () => {
     const today = new Date(2026, 5, 10);
     const filled = withAssumedPlantedDates(p, today);
     expect(getTodayTasks(filled, today).some((t) => t.id.startsWith('feed-blueberries'))).toBe(true);
+  });
+});
+
+describe('every summer crop, added on the default pick', () => {
+  const crops = [...FROST_TENDER_ANNUALS];
+  const added = (crop: any, today: Date) =>
+    withAssumedPlantedDates({ ...profile(crop, null), plantedWeeks: {}, plantedDates: {} } as GardenProfile, today);
+
+  it.each(crops)('%s added in November is flagged, with a heads-up', (crop) => {
+    const today = new Date(2026, 10, 12);
+    const p = added(crop, today);
+    expect(seasonNote(p, crop, today)).not.toBeNull();
+    expect(plantingWarning(p, crop, new Date(p.plantedDates![crop]!), today)).not.toBeNull();
+  });
+
+  it.each(crops)('%s added in May is fine', (crop) => {
+    const today = new Date(2026, 4, 20);
+    expect(seasonNote(added(crop, today), crop, today)).toBeNull();
+  });
+
+  it.each(crops)('%s added in January (frost season) is flagged', (crop) => {
+    const today = new Date(2027, 0, 15);
+    expect(seasonNote(added(crop, today), crop, today)).not.toBeNull();
   });
 });

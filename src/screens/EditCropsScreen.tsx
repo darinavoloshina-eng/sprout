@@ -183,14 +183,22 @@ export default function EditCropsScreen({
       return;
     }
     // A planted pick gets its best-guess date now, so the season check
-    // (and feeding) can judge it.
+    // (and feeding) can judge it, and a summer crop added out of season
+    // gets the same heads-up as picking a date does.
     const assumed = assumedPlantedDateForBucket(bucket);
-    updateProfile({
-      crops: [...profile.crops, c],
-      plantedWeeks: { ...profile.plantedWeeks, [c]: bucket },
-      ...(assumed ? { plantedDates: { ...profile.plantedDates, [c]: assumed } } : {}),
-    });
-    showToast(`✓ ${cropLabel(c)} added to your garden`);
+    const add = (b: PlantedBackdate, date: string | null) => {
+      updateProfile({
+        crops: [...profile.crops, c],
+        plantedWeeks: { ...profile.plantedWeeks, [c]: b },
+        ...(date ? { plantedDates: { ...profile.plantedDates, [c]: date } } : {}),
+      });
+      showToast(`✓ ${cropLabel(c)} added to your garden`);
+    };
+    if (!assumed) {
+      add(bucket, null);
+      return;
+    }
+    confirmPlanting(profile, c, new Date(assumed), () => add(bucket, assumed), () => add('w0', null));
   }
 
   function planForSpring(c: CropKey) {
