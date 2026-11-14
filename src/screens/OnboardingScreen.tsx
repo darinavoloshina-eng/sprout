@@ -1167,11 +1167,14 @@ const styles = StyleSheet.create({
   starterButton: {
     backgroundColor: colors.pine,
     borderRadius: radius.pill,
-    paddingVertical: 13,
+    minHeight: 48,
     paddingHorizontal: space.lg,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  starterButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onPine },
+  // A fixed line height centers the text: the emoji otherwise makes the
+  // line taller and the words sit low in the button.
+  starterButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.onPine, textAlign: 'center' },
   suggestPanel: { marginBottom: space.lg, gap: space.sm },
   suggestHint: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18, color: colors.ink },
   suggestLoading: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },

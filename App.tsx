@@ -621,7 +621,8 @@ export default function App() {
         <PlantDetailScreen
           {...plantDetailProps(profile, selectedCrop)}
           onBack={() => setScreen('garden')}
-          onAddPhoto={() => handleAddPhoto(selectedCrop)}
+          // Photos track a crop that's growing: none until it's marked planted.
+          onAddPhoto={effectiveBucket(profile, selectedCrop) !== 'w0' ? () => handleAddPhoto(selectedCrop) : undefined}
           onRetakePhoto={() => handleAddPhoto(selectedCrop)}
           onDeletePhoto={() => handleDeletePhoto(selectedCrop)}
           onAddNote={(text) => handleAddNote(selectedCrop, text)}

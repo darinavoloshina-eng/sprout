@@ -317,15 +317,17 @@ export default function PlantDetailScreen({
           ))}
         </View>
 
-        <TouchableOpacity
-          style={styles.cta}
-          onPress={heroPhotoUri ? onRetakePhoto : onAddPhoto}
-          accessibilityRole="button"
-        >
-          <Text style={styles.ctaText}>
-            {heroPhotoUri ? "📷 Retake today's photo" : "📷 Add today's photo"}
-          </Text>
-        </TouchableOpacity>
+        {heroPhotoUri || onAddPhoto ? (
+          <TouchableOpacity
+            style={styles.cta}
+            onPress={heroPhotoUri ? onRetakePhoto : onAddPhoto}
+            accessibilityRole="button"
+          >
+            <Text style={styles.ctaText}>
+              {heroPhotoUri ? "📷 Retake today's photo" : "📷 Add today's photo"}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {onDiagnose ? (
           <TouchableOpacity style={styles.diagnoseRow} onPress={onDiagnose} accessibilityRole="button">

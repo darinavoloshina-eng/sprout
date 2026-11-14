@@ -359,11 +359,16 @@ export default function HomeScreen({
   // pick a different one — fine with one crop, but with several there was
   // no way to photograph anything but whichever one Home happened to
   // feature. Skip the picker when there's nothing to choose between.
+  // Only planted crops can be photographed. "Plant it" (the featured crop
+  // isn't planted yet) opens that crop's page instead of the photo picker.
+  const photoCrops = gardenCrops.filter((c) => effectiveBucket(profile, c, today) !== 'w0');
   function openAddPhoto() {
-    if (gardenCrops.length > 1) {
-      setPhotoPickerOpen(true);
-    } else if (topCrop) {
+    if (topNotPlanted && topCrop) {
       onAddPhotoFor(topCrop);
+    } else if (photoCrops.length > 1) {
+      setPhotoPickerOpen(true);
+    } else if (photoCrops.length === 1) {
+      onAddPhotoFor(photoCrops[0]);
     } else {
       onOpenMyGarden();
     }
@@ -689,7 +694,7 @@ export default function HomeScreen({
           <TouchableOpacity activeOpacity={1} style={styles.pickerSheet} accessible={false}>
             <Text style={styles.pickerTitle}>Add a photo of…</Text>
             <View style={styles.pillRow}>
-              {gardenCrops.map((c) => (
+              {photoCrops.map((c) => (
                 <TouchableOpacity
                   key={c}
                   style={styles.pill}
