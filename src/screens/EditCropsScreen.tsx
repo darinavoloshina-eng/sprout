@@ -298,7 +298,12 @@ export default function EditCropsScreen({
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <TouchableOpacity onPress={onBack} accessibilityRole="button" style={styles.topRow}>
+        {/* Opened on the suggestions and then browsed: Back returns to them first. */}
+        <TouchableOpacity
+          onPress={() => (openOnSuggestions && !showSuggestions ? setShowSuggestions(true) : onBack())}
+          accessibilityRole="button"
+          style={styles.topRow}
+        >
           <Text style={styles.back}>‹ Back</Text>
         </TouchableOpacity>
         <Text style={styles.title}>Crops</Text>

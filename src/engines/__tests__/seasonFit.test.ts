@@ -172,21 +172,29 @@ describe('every summer crop, added on the default pick', () => {
   });
 });
 
-describe('mild-winter fall planting', () => {
+describe('winter daylight and fall planting', () => {
   const { suggestCrops } = require('../suggestions');
-  const sonoma = { lastFrostMonthDay: '02-15', firstFrostMonthDay: '12-06', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
-  const chicago = { lastFrostMonthDay: '04-20', firstFrostMonthDay: '10-25', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
+  const { shortestDayHours } = require('../plantingGuide');
+  const base = { isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
+  const sonoma = { ...base, lastFrostMonthDay: '02-15', firstFrostMonthDay: '12-06', latitude: 38.29 };
+  const houston = { ...base, lastFrostMonthDay: '02-10', firstFrostMonthDay: '12-14', latitude: 29.76 };
+  const outside = (f: any) => suggestCrops(f, [], new Date(2026, 10, 13))!.outside.map((x: any) => x.crop);
 
-  it('keeps cool-season crops plantable in a Sonoma November', () => {
-    const s = suggestCrops(sonoma, [], new Date(2026, 10, 13))!;
-    expect(s.outside.length).toBe(6);
-    const all = [...s.outside, ...s.soon].map((x: any) => x.crop);
-    expect(all).toContain('garlic');
+  it('knows which places keep 10+ hours of winter daylight', () => {
+    expect(shortestDayHours(29.76)).toBeGreaterThan(10); // Houston
+    expect(shortestDayHours(38.29)).toBeLessThan(10); // Sonoma
+    expect(shortestDayHours(-29.76)).toBeCloseTo(shortestDayHours(29.76));
   });
 
-  it('does not stretch fall planting where winters are cold', () => {
-    const s = suggestCrops(chicago, [], new Date(2026, 10, 13))!;
-    expect(s.outside.map((x: any) => x.crop)).not.toContain('lettuce');
+  it('keeps Sonoma on its frost-timed fall list: short days stop growth from mid-November', () => {
+    const list = outside(sonoma);
+    expect(list).not.toContain('lettuce');
+    expect(list).not.toContain('broccoli');
+    expect(list.length).toBeGreaterThan(0);
+  });
+
+  it('keeps cool-season crops plantable through a Gulf Coast winter', () => {
+    expect(outside(houston).length).toBe(6);
   });
 });
 

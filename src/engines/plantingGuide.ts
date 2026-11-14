@@ -878,20 +878,36 @@ const FALL_TIMED_BY_COLD = new Set<CropKey>(['garlic']);
 // Southern guides say to have it in by late November.
 const COLD_TIMED_LATEST = { north: '11-25', south: '05-25' } as const;
 
-// Places with a long frost-free season (Sonoma, Sacramento, Austin,
-// Houston, Charleston, Tucson: 270+ days) get only light frosts that
-// lettuce, kale, peas and the like grow right through, so fall planting
-// runs into November and December. Timing those crops strictly from the
-// first light frost (often early December there) closed their windows by
-// mid-November: a Sonoma garden was offered only dill, spinach and turnips
-// in November, when local guides list a dozen crops to plant. For these
-// climates the cool-season fall window stays open until it would be for a
+// Fall planting ends because winter days get too short, not because of
+// frost: below about 10 hours of daylight, plants essentially stop growing
+// (UC Master Gardeners of Sonoma County put that at Nov 17 to Jan 23
+// there, and list nothing to plant outdoors in November or December). So
+// a cool-season crop has to be well along before then, and the usual
+// frost-timed fall window is right for most of the country, Sonoma and
+// Sacramento included. Only where the shortest day stays at 10 hours or
+// more (the Gulf Coast, south Texas, Florida) do lettuce, kale and the
+// like keep growing all winter. There, and only with a long frost-free
+// season, the cool-season fall window stays open until it would be for a
 // first frost this many weeks later.
 const MILD_WINTER_MIN_FROST_FREE_DAYS = 270;
 const MILD_WINTER_EXTRA_WEEKS = 8;
+const MIN_WINTER_DAYLIGHT_HOURS = 10;
+
+/** Hours of daylight on the shortest day of the year at `latitude`
+ * (standard sunrise/sunset, with refraction). */
+export function shortestDayHours(latitude: number): number {
+  const rad = Math.PI / 180;
+  const phi = Math.abs(latitude) * rad;
+  const decl = -23.44 * rad; // winter solstice, for whichever hemisphere
+  const cosH = (Math.sin(-0.833 * rad) - Math.sin(phi) * Math.sin(decl)) / (Math.cos(phi) * Math.cos(decl));
+  if (cosH <= -1) return 24;
+  if (cosH >= 1) return 0;
+  return (2 * Math.acos(cosH)) / rad / 15;
+}
 
 function hasMildWinters(frostDates: FrostEstimate | null | undefined): boolean {
-  if (!frostDates) return false;
+  if (!frostDates || frostDates.latitude == null) return false;
+  if (shortestDayHours(frostDates.latitude) < MIN_WINTER_DAYLIGHT_HOURS) return false;
   if (!frostDates.firstFrostMonthDay) return true;
   const year = 2021; // any non-leap year: only the gap between the dates matters
   const last = parseMonthDay(frostDates.lastFrostMonthDay, year);

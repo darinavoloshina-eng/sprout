@@ -55,6 +55,11 @@ export interface FrostEstimate {
   isNorthernHemisphere: boolean;
   fetchedAt: string;
   method?: number; // see FROST_METHOD in api/frost.ts
+  /** Where the estimate is for. Sets how short winter days get, which
+   * decides whether cool-season crops keep growing through winter (see
+   * hasMildWinters in plantingGuide.ts). Missing on older estimates until
+   * the profile fills it in from its location (storage.ts). */
+  latitude?: number;
 }
 
 export interface GardenProfile {

@@ -16,10 +16,12 @@ const GROUP_TITLE: Record<'indoors' | 'outside', string> = {
   outside: 'Plant outside now',
 };
 
-/** Only what can go in now: "Coming up" is left out, so the list is a
- * plain answer to "what should I plant?". In the quiet weeks when nothing
- * is plantable right now, the nearest upcoming picks are shown instead
- * (each reason carries its own date) rather than an empty list. */
+/** What can go in now first, so the list is a plain answer to "what
+ * should I plant?". When that's only a few crops (late fall, or once some
+ * are already added), "Coming up" follows with the next ones and their
+ * dates, so a short list doesn't read as all there is. With nothing
+ * plantable now, the upcoming ones are the whole list. */
+const SHORT_LIST = 4;
 export function SuggestionsList({
   suggestions,
   isAdded,
@@ -30,12 +32,16 @@ export function SuggestionsList({
   onToggle: (crop: CropKey) => void;
 }) {
   const nowGroups = (Object.keys(GROUP_TITLE) as ('indoors' | 'outside')[]).filter((g) => suggestions[g].length > 0);
+  const nowCount = nowGroups.reduce((n, g) => n + suggestions[g].length, 0);
   const groups: { title: string; items: Suggestions[SuggestionGroup] }[] =
     nowGroups.length > 0
       ? nowGroups.map((g) => ({ title: GROUP_TITLE[g], items: suggestions[g] }))
       : suggestions.soon.length > 0
         ? [{ title: 'Best to plant next', items: suggestions.soon }]
         : [];
+  if (nowCount > 0 && nowCount < SHORT_LIST && suggestions.soon.length > 0) {
+    groups.push({ title: 'Coming up', items: suggestions.soon });
+  }
   if (groups.length === 0) {
     return (
       <Text style={styles.empty}>

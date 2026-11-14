@@ -269,11 +269,11 @@ export default function OnboardingScreen({
 
   /** "Add 4 easy picks for me": fills the open free slots with the first
    * suggestions (plant-outside-now first, beginner-friendly first within
-   * each list), as not planted yet, like adding them one by one. */
+   * each list, then what's coming up), as not planted yet, like adding
+   * them one by one. */
   function addStarterPicks() {
     if (!suggestions) return;
-    const nowPicks = [...suggestions.outside, ...suggestions.indoors];
-    const pool = (nowPicks.length > 0 ? nowPicks : suggestions.soon).map((x) => x.crop);
+    const pool = [...suggestions.outside, ...suggestions.indoors, ...suggestions.soon].map((x) => x.crop);
     const room = existing?.isPro ? FREE_CROP_LIMIT : FREE_CROP_LIMIT - crops.size;
     const picks = [...new Set(pool)].filter((c) => !crops.has(c)).slice(0, Math.max(0, room));
     if (picks.length === 0) return;
@@ -485,7 +485,12 @@ export default function OnboardingScreen({
                   <Text style={styles.back}>‹ Back to my garden</Text>
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity onPress={() => setStep('location')} accessibilityRole="button">
+                // Browsing all crops came from the suggestions, so Back
+                // returns there first, then to the location step.
+                <TouchableOpacity
+                  onPress={() => (showSuggestions ? setStep('location') : setShowSuggestions(true))}
+                  accessibilityRole="button"
+                >
                   <Text style={styles.back}>‹ Back</Text>
                 </TouchableOpacity>
               )}

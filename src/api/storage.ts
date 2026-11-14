@@ -24,7 +24,7 @@ export async function loadProfile(): Promise<GardenProfile | null> {
     }
     // Gardens saved before every planted crop got a date: fill the
     // best guess once and keep it, so it ages from here.
-    const filled = withAssumedPlantedDates(parsed);
+    const filled = withFrostLatitude(withAssumedPlantedDates(parsed));
     if (filled !== parsed) await saveProfile(filled).catch(() => {});
     return filled;
   } catch (e) {
@@ -34,8 +34,15 @@ export async function loadProfile(): Promise<GardenProfile | null> {
 }
 
 export async function saveProfile(profile: GardenProfile): Promise<void> {
-  const toWrite: GardenProfile = { ...withAssumedPlantedDates(profile), savedAt: new Date().toISOString() };
+  const toWrite: GardenProfile = { ...withFrostLatitude(withAssumedPlantedDates(profile)), savedAt: new Date().toISOString() };
   await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(toWrite));
+}
+
+/** Frost estimates saved before they carried a latitude get it from the
+ * garden's own location (it's where the estimate was made). */
+export function withFrostLatitude(profile: GardenProfile): GardenProfile {
+  if (!profile.frostDates || profile.frostDates.latitude != null || !profile.location) return profile;
+  return { ...profile, frostDates: { ...profile.frostDates, latitude: profile.location.lat } };
 }
 
 export async function clearProfile(): Promise<void> {

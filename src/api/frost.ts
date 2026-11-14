@@ -44,6 +44,7 @@ export interface FrostEstimate {
   isNorthernHemisphere: boolean; // which search windows were used — plantingGuide.ts needs this too, to know which side of the year its own fall-season reference date falls on
   fetchedAt: string;
   method?: number; // FROST_METHOD the estimate was made with; missing means the original 3-year/32°F one
+  latitude?: number; // where it's for; see types.ts
 }
 
 function dayOfYear(dateStr: string): number {
@@ -187,5 +188,6 @@ export async function estimateFrostDates(lat: number, lon: number): Promise<Fros
     isNorthernHemisphere: isNorthern,
     fetchedAt: new Date().toISOString(),
     method: FROST_METHOD,
+    latitude: lat,
   };
 }
