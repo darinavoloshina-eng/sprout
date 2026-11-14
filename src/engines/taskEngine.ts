@@ -164,9 +164,16 @@ function mostRecentWateringDay(sessionsPerWeek: number, today: Date): Date {
   return today; // unreachable given the "at least twice a week" guarantee above
 }
 
-function scheduleFor(profile: GardenProfile): ScheduleResult {
+/** The bed crops that actually need watering: ones in the ground. A crop
+ * still marked "not planted yet" has nothing to water, so a garden that's
+ * all plans gets no "Water the garden" task until something is planted. */
+export function plantedBedCrops(profile: GardenProfile, today: Date = new Date()): CropKey[] {
+  return bedCrops(profile.crops).filter((c) => effectiveBucket(profile, c, today) !== 'w0');
+}
+
+function scheduleFor(profile: GardenProfile, today: Date = new Date()): ScheduleResult {
   return computeSchedule({
-    crops: bedCrops(profile.crops),
+    crops: plantedBedCrops(profile, today),
     sun: profile.sun,
     bedWidthFt: profile.bedWidthFt,
     bedLengthFt: profile.bedLengthFt,
@@ -1022,7 +1029,7 @@ export function seedCollectionWindowsFor(profile: GardenProfile, date: Date): Se
  * those on. */
 export function getTasksForDate(profile: GardenProfile, date: Date, today: Date = new Date()): DailyTask[] {
   const tasks: DailyTask[] = [];
-  const result = scheduleFor(profile);
+  const result = scheduleFor(profile, today);
   const waterId = `water-${dateKey(date)}`;
   if (wateringDaysOfWeek(result.sessionsPerWeek).includes(date.getDay()) && !isTaskComplete(profile, waterId)) {
     tasks.push({
@@ -1543,7 +1550,7 @@ export function mergeWateringTasks(tasks: DailyTask[]): DailyTask[] {
  * soil evenly moist") rather than a one-time box to check. */
 export function getTodayTasks(profile: GardenProfile, today: Date = new Date()): DailyTask[] {
   const tasks: DailyTask[] = [];
-  const result = scheduleFor(profile);
+  const result = scheduleFor(profile, today);
   const waterDate = mostRecentWateringDay(result.sessionsPerWeek, today);
   const waterId = `water-${dateKey(waterDate)}`;
   // sessionsPerWeek is 0 for an all-tree garden (nothing in the bed to

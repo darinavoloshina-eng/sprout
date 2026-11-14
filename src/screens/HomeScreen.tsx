@@ -43,6 +43,7 @@ import {
   seedSeasonCard,
   toggleTask,
   wateringNotes,
+  plantedBedCrops,
 } from '../engines/taskEngine';
 import { useLiveWeather } from '../hooks/useLiveWeather';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -379,7 +380,7 @@ export default function HomeScreen({
   const weatherAlert = useMemo(
     () =>
       computeSchedule({
-        crops: bedCrops(profile.crops),
+        crops: plantedBedCrops(profile),
         sun: profile.sun,
         bedWidthFt: profile.bedWidthFt,
         bedLengthFt: profile.bedLengthFt,

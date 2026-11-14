@@ -878,6 +878,28 @@ const FALL_TIMED_BY_COLD = new Set<CropKey>(['garlic']);
 // Southern guides say to have it in by late November.
 const COLD_TIMED_LATEST = { north: '11-25', south: '05-25' } as const;
 
+// Places with a long frost-free season (Sonoma, Sacramento, Austin,
+// Houston, Charleston, Tucson: 270+ days) get only light frosts that
+// lettuce, kale, peas and the like grow right through, so fall planting
+// runs into November and December. Timing those crops strictly from the
+// first light frost (often early December there) closed their windows by
+// mid-November: a Sonoma garden was offered only dill, spinach and turnips
+// in November, when local guides list a dozen crops to plant. For these
+// climates the cool-season fall window stays open until it would be for a
+// first frost this many weeks later.
+const MILD_WINTER_MIN_FROST_FREE_DAYS = 270;
+const MILD_WINTER_EXTRA_WEEKS = 8;
+
+function hasMildWinters(frostDates: FrostEstimate | null | undefined): boolean {
+  if (!frostDates) return false;
+  if (!frostDates.firstFrostMonthDay) return true;
+  const year = 2021; // any non-leap year: only the gap between the dates matters
+  const last = parseMonthDay(frostDates.lastFrostMonthDay, year);
+  let first = parseMonthDay(frostDates.firstFrostMonthDay, year);
+  if (first.getTime() <= last.getTime()) first = parseMonthDay(frostDates.firstFrostMonthDay, year + 1);
+  return Math.round((first.getTime() - last.getTime()) / 86400000) >= MILD_WINTER_MIN_FROST_FREE_DAYS;
+}
+
 function cappedFirstFrost(frostDates: FrostEstimate | null | undefined): string | null {
   if (!frostDates) return null;
   const isNorthern = frostDates.isNorthernHemisphere !== false;
@@ -941,11 +963,18 @@ function candidatesFor(crop: CropKey, frostDates: FrostEstimate | null | undefin
     }
   }
   const real = coolSeasonFirstFrostMonthDay(frostDates);
-  if (info.fall && real && capped && real !== capped && !FALL_TIMED_BY_COLD.has(crop)) {
+  const mild = hasMildWinters(frostDates);
+  if (info.fall && real && capped && (real !== capped || mild) && !FALL_TIMED_BY_COLD.has(crop)) {
     for (const c of candidates) {
       if (c.season !== 'fall') continue;
       let realFrost = parseMonthDay(real, c.frostDate.getFullYear());
       if (realFrost.getTime() < c.frostDate.getTime()) realFrost = parseMonthDay(real, c.frostDate.getFullYear() + 1);
+      // Mild winters: the first frost is a light one that hardy crops
+      // shrug off, so planting keeps going well past it.
+      if (mild) {
+        const extended = addWeeks(c.frostDate, MILD_WINTER_EXTRA_WEEKS);
+        if (extended.getTime() > realFrost.getTime()) realFrost = extended;
+      }
       const until = addWeeks(realFrost, info.fall.outdoorWeeksFromFrost);
       if (until.getTime() > c.outdoorDate.getTime()) {
         c.until = until;

@@ -171,3 +171,34 @@ describe('every summer crop, added on the default pick', () => {
     expect(seasonNote(added(crop, today), crop, today)).not.toBeNull();
   });
 });
+
+describe('mild-winter fall planting', () => {
+  const { suggestCrops } = require('../suggestions');
+  const sonoma = { lastFrostMonthDay: '02-15', firstFrostMonthDay: '12-06', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
+  const chicago = { lastFrostMonthDay: '04-20', firstFrostMonthDay: '10-25', isNorthernHemisphere: true, fetchedAt: '2026-01-01T00:00:00.000Z', method: 2 };
+
+  it('keeps cool-season crops plantable in a Sonoma November', () => {
+    const s = suggestCrops(sonoma, [], new Date(2026, 10, 13))!;
+    expect(s.outside.length).toBe(6);
+    const all = [...s.outside, ...s.soon].map((x: any) => x.crop);
+    expect(all).toContain('garlic');
+  });
+
+  it('does not stretch fall planting where winters are cold', () => {
+    const s = suggestCrops(chicago, [], new Date(2026, 10, 13))!;
+    expect(s.outside.map((x: any) => x.crop)).not.toContain('lettuce');
+  });
+});
+
+describe('watering waits until something is planted', () => {
+  const hasWater = (p: GardenProfile) => getTodayTasks(p, new Date(2026, 5, 10)).some((t) => t.id.startsWith('water-'));
+
+  it('gives no watering task when every crop is still a plan', () => {
+    const p = { ...profile('lettuce', null), crops: ['lettuce', 'tomatoes'], plantedWeeks: { lettuce: 'w0', tomatoes: 'w0' } } as GardenProfile;
+    expect(hasWater(p)).toBe(false);
+  });
+
+  it('waters once a crop is planted', () => {
+    expect(hasWater(profile('lettuce', new Date(2026, 5, 1)))).toBe(true);
+  });
+});

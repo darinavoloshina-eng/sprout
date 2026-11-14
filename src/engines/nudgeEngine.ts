@@ -23,7 +23,7 @@
 // would only repeat what's on screen.
 
 import { GardenProfile } from '../types';
-import { DailyTask, dateKey, firstSeedSowing, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete } from './taskEngine';
+import { DailyTask, dateKey, firstSeedSowing, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
 import { formatWaterVolume } from '../utils/units';
 import { computeSchedule, wateringDaysOfWeek } from './scheduleEngine';
 import { bedCrops } from '../cropMeta';
@@ -94,7 +94,7 @@ function actionNudge(tasks: DailyTask[], fireAt: Date): PlannedNudge {
 export function weeklyWateringLine(profile: GardenProfile, weekStart: Date): string | null {
   const parts: string[] = [];
   const result = computeSchedule({
-    crops: bedCrops(profile.crops),
+    crops: plantedBedCrops(profile, weekStart),
     sun: profile.sun,
     bedWidthFt: profile.bedWidthFt,
     bedLengthFt: profile.bedLengthFt,
