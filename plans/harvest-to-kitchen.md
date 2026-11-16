@@ -61,6 +61,30 @@ Shown right after a pick is saved, instead of going straight back:
 - I draft all of it; Darina edits it in her voice. Short, practical, no em dashes.
 - Lives in one file (`src/content/kitchen.ts`) so it's easy to edit and review.
 
+## Kitchen reminders (phase 2, right after v1)
+Built on the reminders the app already schedules on the phone (nudgeEngine.ts and
+notifications.ts) and the harvest timing it already estimates (harvestWindowsFor), so no server
+and no push setup are needed.
+
+1. **"Almost ready"**: a few days before a planted crop's harvest window opens.
+   "Your zucchini should be ready this week. First one? Grill it with olive oil and lemon."
+   Tapping opens that crop's kitchen card (store + cook).
+2. **"Too many?"**: two or three days after a big pick, or the second pick of the same crop in a
+   week. "Still have cucumbers? Quick fridge pickles take 10 minutes."
+3. **Not right after a pick**: the "Nice pick!" screen already covers that moment.
+
+Guardrails:
+- At most one kitchen reminder a week, sent Thursday or Saturday morning (when people plan meals
+  and shop).
+- Only for crops the person has marked planted or picked.
+- Its own switch in Settings ("Harvest and recipe ideas"), on by default for people who allowed
+  notifications, so it's easy to turn off without losing watering reminders.
+- Apple only allows marketing notifications with opt-in. These are about the person's own crops,
+  so they count as app content, but the separate switch keeps them clearly optional.
+
+Later, when the weekly email is switched on: a "From your garden to your kitchen" section with the
+same idea plus one longer recipe. The email is also where a seasonal recipe from Darina could go.
+
 ## Free vs Pro
 - All free. This is the feel-good, word-of-mouth feature; it brings people in and back.
 - Pro can later get a "season report" (best crops, value per crop, compared with last year).
