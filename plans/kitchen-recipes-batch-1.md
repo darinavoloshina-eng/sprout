@@ -100,7 +100,7 @@ from tomatoes and fruit, which make them go soft faster.
 
 ---
 
-## 4. Lettuce: Garden lettuce with buttermilk and chive dressing
+## 4. Lettuce: Crisp lettuce with avocado, chili and lime
 10 min · serves 2
 
 Pick in the morning, when leaves are crisp and full of water. Dress it right before eating so the
@@ -108,24 +108,24 @@ leaves stay crunchy.
 
 **You'll need**
 - 1 head of lettuce or a big bowl of leaves *(from your garden)*
-- 1/4 cup buttermilk
-- 2 tablespoons mayonnaise or plain yogurt
-- 1 small garlic clove, grated
-- A small bunch of chives, finely cut
-- Salt and black pepper
+- 1 ripe avocado
+- 1 fresh red chili, thinly sliced
+- 1 lime
+- 3 tablespoons olive oil
+- Flaky salt
 
 **Make it**
 1. Wash the leaves in cold water and dry them well. Wet leaves water down the dressing.
-2. Whisk the buttermilk, mayonnaise, garlic and most of the chives with a pinch of salt.
-3. Toss the leaves with just enough dressing to coat, then top with the rest of the chives and
-   black pepper.
+2. Whisk the juice of the lime with the olive oil and a pinch of salt.
+3. Tear the leaves into a wide bowl, add the sliced avocado and chili, and toss gently with the
+   dressing just before serving.
 
 **Keep it:** Wash, dry well, and keep in the fridge in a container lined with a paper towel. Best
 within 5 days.
 
-**Reminder:** Your lettuce is ready to pick / Crisp leaves in a creamy buttermilk and chive dressing. Salad's almost ready. Read full recipe...
+**Reminder:** Your lettuce is ready to pick / Crisp, cool leaves with creamy avocado and a little chili. Salad's almost ready. Read full recipe...
 
-**Photo:** A tall pile of leaves in a wide bowl, dressing drizzled on top, chives scattered.
+**Photo:** lettuce.jpg (Pexels)
 
 ---
 
@@ -184,36 +184,34 @@ before the seeds bulge.
 
 **Reminder:** Your green beans are almost ready / Blistered, nutty green beans with golden garlic. Read full recipe...
 
-**Photo:** A tangle of blistered beans in a dark pan or on a plate, garlic slices visible.
+**Photo:** green-beans.jpg (Unsplash)
 
 ---
 
-## 7. Peppers: Charred sweet peppers on ricotta toast
+## 7. Peppers: Blistered sweet peppers with garlic and olive oil
 25 min · serves 2
 
-Charring the skins makes peppers soft and smoky-sweet. Let them sit covered for a few minutes after
-cooking; the steam finishes them.
+Roasting whole peppers until the skins blister makes them soft, sweet and a little smoky. Small
+sweet peppers are perfect for this; no need to cut them.
 
 **You'll need**
-- 3 sweet peppers *(from your garden)*
+- 1 lb small sweet peppers *(from your garden)*
 - 2 tablespoons olive oil
+- 2 garlic cloves, thinly sliced
 - 1 teaspoon red wine vinegar
-- 1/2 cup ricotta
-- 2 slices of good bread
-- Salt
+- Flaky salt
 
 **Make it**
-1. Slice the peppers into thick strips. Cook in 1 tablespoon of oil over medium-high heat, turning
-   now and then, until soft and charred at the edges, about 12 minutes.
-2. Tip them into a bowl, cover with a plate, and let them steam 5 minutes. Toss with the vinegar,
-   the rest of the oil and a pinch of salt.
-3. Toast the bread, spread thickly with ricotta, and pile the peppers on top with their juices.
+1. Heat the oven to 450°F. Toss the whole peppers with the oil and a pinch of salt on a tray.
+2. Roast 15 to 20 minutes, turning once, until the skins blister and slump.
+3. Scatter over the garlic for the last 3 minutes, just until golden.
+4. Finish with the vinegar and flaky salt. Eat warm, stems and all as handles.
 
 **Keep it:** In the fridge, unwashed, in a bag. Best within a week.
 
-**Reminder:** Your peppers are almost ready / Sweet, smoky peppers on creamy ricotta toast. Read full recipe...
+**Reminder:** Your peppers are almost ready / Sweet, blistered peppers, soft and a little smoky. Read full recipe...
 
-**Photo:** Two toasts on a board, glossy red and yellow peppers over white ricotta.
+**Photo:** peppers.jpg (Unsplash)
 
 ---
 
@@ -299,7 +297,7 @@ the fridge. Best within a week.
 
 **Reminder:** Your radishes are ready to pull / Crisp, peppery radishes with soft butter and flaky salt. Read full recipe...
 
-**Photo:** Halved radishes on a board, a swoosh of butter, a small dish of flaky salt.
+**Photo:** radishes.jpg (Unsplash)
 
 ---
 
@@ -334,31 +332,29 @@ beautiful and tells everyone they're homegrown.
 
 ---
 
-## 12. Peas: Smashed peas with mint on toast
-10 min · serves 2
+## 12. Peas: Snap peas with lemon and flaky salt
+5 min · serves 2
 
-Fresh peas start turning to starch the moment they're picked, so cook them the same day. A quick
-boil keeps them bright green and sweet.
+Sugar snap peas start turning starchy the moment they're picked, so eat them the same day. Cook them
+just long enough to turn bright green; they should still snap.
 
 **You'll need**
-- 1 cup shelled peas, about 1 lb in pods *(from your garden)*
-- 2 tablespoons olive oil or butter
-- A handful of mint leaves
+- 1/2 lb sugar snap peas, strings pulled *(from your garden)*
+- 1 tablespoon olive oil or butter
 - 1/2 lemon
-- 2 slices of good bread
+- A few mint leaves, optional
 - Flaky salt
 
 **Make it**
-1. Boil the peas in salted water for 2 minutes, then drain.
-2. Roughly smash them with a fork, the oil, most of the mint, a squeeze of lemon and a pinch of salt.
-   Leave some whole for texture.
-3. Pile onto toast and finish with the rest of the mint and flaky salt.
+1. Heat the oil in a pan over high heat.
+2. Add the peas and toss for 1 to 2 minutes, until bright green and glossy.
+3. Off the heat, add a squeeze of lemon, the mint and flaky salt. Eat right away.
 
-**Keep it:** In their pods in the fridge, and eat within 2 days. They lose sweetness every day.
+**Keep it:** In a bag in the fridge, and eat within 2 or 3 days. They lose sweetness every day.
 
-**Reminder:** Your peas are almost ready / Sweet spring peas smashed with mint on warm toast. Read full recipe...
+**Reminder:** Your peas are almost ready / Sweet, snappy peas with lemon and flaky salt. Read full recipe...
 
-**Photo:** Bright green toast on a board, a few open pods beside it.
+**Photo:** peas.jpg (Unsplash)
 
 ---
 
@@ -388,36 +384,36 @@ months.
 
 **Reminder:** Your garlic is almost ready / Spaghetti glossy with golden garlic and olive oil. Dinner's almost ready. Read full recipe...
 
-**Photo:** A nest of spaghetti in a bowl, golden garlic slices on top, a whole bulb beside it.
+**Photo:** garlic.jpg (Unsplash)
 
 ---
 
-## 14. Potatoes: Crispy smashed potatoes
+## 14. Potatoes: Herby roasted potato wedges
 45 min · serves 2
 
-Boiling first, then smashing and roasting, gives a fluffy inside and lots of crispy edges. Small new
-potatoes are perfect for this.
+Freshly dug potatoes have thin skins, so there's no need to peel. Give the wedges space on the tray
+and leave them alone; that's how they get crisp edges.
 
 **You'll need**
-- 1 lb small potatoes *(from your garden)*
+- 1 1/2 lb potatoes *(from your garden)*
 - 3 tablespoons olive oil
+- 2 garlic cloves, finely chopped
+- A small handful of parsley, chopped
 - Flaky salt
-- A few sprigs of rosemary or thyme
 
 **Make it**
-1. Boil the potatoes in salted water until a knife slides in easily, 15 to 20 minutes. Drain and let
-   them steam dry for a few minutes.
-2. Heat the oven to 450°F. Put the potatoes on an oiled tray and press each one flat with the
-   bottom of a glass.
-3. Drizzle with the rest of the oil, scatter with salt and herbs, and roast 25 to 30 minutes, until
-   deep golden and crisp.
+1. Heat the oven to 425°F. Scrub the potatoes and cut into wedges.
+2. Toss with the oil and a good pinch of salt. Spread on a tray, cut side down, with space between
+   them.
+3. Roast 35 to 40 minutes, turning once, until golden and crisp at the edges.
+4. Toss with the garlic and parsley while hot; the heat takes the raw edge off the garlic.
 
 **Keep it:** Unwashed, in a cool, dark place, not the fridge. Light turns them green. They keep for
 weeks.
 
-**Reminder:** Your potatoes are ready to dig / Fluffy inside, crispy at every edge. Read full recipe...
+**Reminder:** Your potatoes are ready to dig / Golden, crispy wedges tossed with garlic and parsley. Read full recipe...
 
-**Photo:** A tray of golden smashed potatoes, crispy edges, herbs scattered.
+**Photo:** potatoes.jpg (Unsplash)
 
 ---
 
@@ -445,7 +441,7 @@ The colorful stems are delicious too; they just need a few minutes' head start o
 
 **Reminder:** Your chard is ready to pick / Silky, garlicky chard with its rainbow stems. Read full recipe...
 
-**Photo:** A pan or plate showing the rainbow stems among dark green leaves.
+**Photo:** chard.jpg (Unsplash). Raw chard; a finished-dish photo later.
 
 ---
 
