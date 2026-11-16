@@ -471,6 +471,5 @@ plate. Simple backgrounds. Full size from your phone is fine.
 
 ## Photo sources
 The first seven photos are from Unsplash (free for commercial use, including in an app; credit is
-not required but appreciated). The plan is a small "Photo: Name, Unsplash" line on each recipe
-screen, and replacing them with Darina's own photos over time, since stock photos also appear on
-other sites.
+not required). Decision: no photo credit line in the app. Photographers are noted here for our own
+records. Replace with Darina's own photos over time, since stock photos also appear on other sites.
