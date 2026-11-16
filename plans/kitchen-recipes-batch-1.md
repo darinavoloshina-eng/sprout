@@ -8,64 +8,68 @@ Photo file names in `recipe-photos/` match the crop: `tomatoes.jpg`, `zucchini.j
 
 ---
 
-## 1. Tomatoes: Salted tomatoes on garlic toast
-10 min · serves 2
+## 1. Tomatoes: Cherry tomatoes on goat cheese toast
+15 min · serves 2
 
-Salting the slices a few minutes ahead pulls out juice and concentrates the flavor. Use your ripest
-tomatoes for this.
+Salting the tomatoes a few minutes ahead pulls out their juice, and that juice is what soaks into
+the tangy goat cheese. Use your sweetest, ripest cherry tomatoes.
 
 **You'll need**
-- 2 large ripe tomatoes *(from your garden)*
-- 2 thick slices of good bread
+- 2 cups cherry tomatoes, quartered *(from your garden)*
+- 4 oz soft goat cheese, at room temperature
+- 4 slices of good bread
 - 1 garlic clove, halved
-- Flaky salt
+- A handful of basil leaves
 - Your best olive oil
+- Flaky salt, and a lemon wedge
 
 **Make it**
-1. Slice the tomatoes thick and lay them on a plate. Salt them and let them sit 5 minutes.
-2. Toast the bread until crisp at the edges. Rub the cut garlic over the warm toast.
-3. Pile on the tomatoes, pour over any juice from the plate, and finish with olive oil.
+1. Toss the tomatoes with a pinch of salt and a spoonful of olive oil. Let them sit 5 minutes.
+2. Toast the bread until crisp at the edges, then rub with the cut garlic.
+3. Spread thickly with goat cheese. Spoon the tomatoes and their juices on top.
+4. Finish with torn basil, a squeeze of lemon and a drizzle of olive oil.
 
-**Keep it:** On the counter, stem side down, out of the sun. Ripe ones are best within 2 or 3 days.
-The fridge dulls their flavor, so keep them out unless they're cut.
+**Keep it:** On the counter, out of the sun. Ripe ones are best within 2 or 3 days. The fridge dulls
+their flavor, so keep them out unless they're cut.
 
-**Reminder:** Your tomatoes are almost ready / Juicy, salty tomatoes piled on warm garlic toast. Lunch is almost ready. Read full recipe...
+**Reminder:** Your tomatoes are almost ready / Sweet cherry tomatoes on creamy goat cheese toast. Lunch is almost ready. Read full recipe...
 
-**Photo:** One toast on a board, tomato juice on the plate, a torn corner showing the crumb.
+**Photo:** tomatoes.jpg (Calum Lewis, Unsplash)
 
 ---
 
-## 2. Zucchini: Charred zucchini with mint, chili and lemon
+## 2. Zucchini: Golden zucchini with chili-garlic oil and basil
 20 min · serves 2 as a side
 
-Pick them small; they're sweeter and hold their shape. A hot pan does the work: leave them alone
-until the cut side is deep brown. Moving them early is what makes zucchini soggy.
+Pick them small; they're sweeter and hold their shape. Brown the rounds in a hot pan and leave them
+alone until golden. Moving them early is what makes zucchini soggy.
 
 **You'll need**
 - 2 small zucchini, about 1 lb *(from your garden)*
-- 2 tablespoons olive oil
+- 4 tablespoons olive oil
+- 2 garlic cloves, finely chopped
+- 1 teaspoon chili flakes
+- 1/2 teaspoon smoked paprika
+- A handful of basil leaves
 - Flaky salt
-- 1 lemon
-- A handful of mint leaves
-- A pinch of chili flakes
 
 **Make it**
-1. Halve lengthwise and score the cut sides in a crosshatch. Salt them, let them sit 10 minutes,
-   then pat dry. Salt draws out water, so they brown instead of steaming.
-2. Heat the oil in a heavy pan over high heat until it shimmers.
-3. Lay them cut side down and leave them alone for 5 to 6 minutes. They're ready to flip when the
-   cut side is deep brown and releases easily. Cook 2 minutes more.
-4. Zest and squeeze the lemon over the top, then scatter the mint, chili and a little flaky salt.
+1. Slice the zucchini into thick rounds. Heat 1 tablespoon of oil in a wide pan over medium-high heat.
+2. Lay the rounds flat in one layer and cook 2 to 3 minutes a side, until golden. Work in batches so
+   they brown instead of steam. Move to a plate and salt them.
+3. Lower the heat. Add the rest of the oil, the garlic, chili and paprika, and cook about 1 minute,
+   just until the garlic turns golden and the oil goes red.
+4. Spoon the warm chili oil over the zucchini and scatter with basil.
 
 **Keep it:** In the fridge, dry, in an open bag. Best within a week. Wash just before cooking.
 
-**Reminder:** Your zucchini is almost ready / Golden, smoky zucchini with chili and fresh mint. Dinner's almost ready. Read full recipe...
+**Reminder:** Your zucchini is almost ready / Golden, smoky zucchini with chili and fresh basil. Dinner's almost ready. Read full recipe...
 
-**Photo:** From above, charred sides up on a plain plate, mint scattered, a lemon half beside.
+**Photo:** zucchini.jpg (Filipp Romanovski, Unsplash)
 
 ---
 
-## 3. Cucumbers: Smashed cucumbers with rice vinegar and sesame
+## 3. Cucumbers: Smashed cucumbers with sesame and chili
 10 min · serves 2
 
 Smashing instead of slicing makes rough edges that soak up the dressing. Crisp, just-picked
@@ -78,20 +82,21 @@ cucumbers are best here.
 - 1 teaspoon soy sauce
 - 1 teaspoon toasted sesame oil
 - 1 small garlic clove, grated
+- 1 fresh red chili, thinly sliced
 - Toasted sesame seeds
 
 **Make it**
-1. Lay a cucumber on the board and press down with the flat of a knife until it cracks. Tear into
+1. Lay a cucumber on the board and press down with the flat of a knife until it cracks. Cut into
    bite-size pieces.
 2. Toss with the salt and let sit 5 minutes, then pour off the water that collects.
-3. Toss with the vinegar, soy sauce, sesame oil and garlic. Top with sesame seeds.
+3. Toss with the vinegar, soy sauce, sesame oil and garlic. Top with the chili and sesame seeds.
 
 **Keep it:** In the fridge, wrapped in a towel inside a bag. Best within 4 or 5 days. Keep them away
 from tomatoes and fruit, which make them go soft faster.
 
-**Reminder:** Your cucumbers are almost ready / Cool, crunchy cucumbers in a tangy sesame dressing. Read full recipe...
+**Reminder:** Your cucumbers are almost ready / Cool, crunchy cucumbers with sesame and a little chili heat. Read full recipe...
 
-**Photo:** A shallow bowl, glossy pieces, sesame seeds visible, chopsticks resting on the rim.
+**Photo:** cucumbers.jpg (Alex Bayev, Unsplash)
 
 ---
 
@@ -124,33 +129,35 @@ within 5 days.
 
 ---
 
-## 5. Basil: Ten-minute basil pasta
+## 5. Basil: Fresh basil pesto spaghetti
 15 min · serves 2
 
-A no-cook sauce that tastes like summer. Blend it while the pasta boils, and add a splash of the
-pasta water so it turns silky.
+Pesto made from just-picked basil tastes nothing like the jar. Pulse it rather than blending smooth,
+and loosen it with a splash of pasta water so it clings to every strand.
 
 **You'll need**
 - 2 big handfuls of basil leaves *(from your garden)*
-- 8 oz pasta
+- 8 oz spaghetti
 - 1/3 cup olive oil
+- 2 tablespoons pine nuts, toasted
 - 1 garlic clove
-- 1/2 cup grated parmesan
-- 1/2 lemon
+- 1/2 cup grated parmesan, plus shavings to finish
 - Salt
 
 **Make it**
-1. Boil the pasta in well-salted water.
-2. Blend the basil, olive oil, garlic, parmesan and a squeeze of lemon until smooth.
-3. Drain the pasta, saving a cup of the water. Toss the pasta with the sauce and a splash of the
-   water until glossy. Finish with more parmesan and a few whole leaves.
+1. Boil the spaghetti in well-salted water.
+2. Pulse the basil, pine nuts, garlic and a pinch of salt in a food processor until finely chopped.
+   Stir in the olive oil and grated parmesan.
+3. Drain the pasta, saving a cup of the water. Toss the pasta with the pesto and a splash of the
+   water until glossy.
+4. Top with parmesan shavings and a few whole basil leaves.
 
 **Keep it:** Like flowers: stems in a glass of water on the counter, out of direct sun. Never the
 fridge; cold turns basil black.
 
-**Reminder:** Your basil is ready to pick / Bright green basil pasta, silky and fragrant, in 15 minutes. Read full recipe...
+**Reminder:** Your basil is ready to pick / Fresh basil pesto twirled through spaghetti. Dinner's almost ready. Read full recipe...
 
-**Photo:** A twirl of bright green pasta in a bowl, a few whole basil leaves on top.
+**Photo:** basil.jpg (Shibani Mishra, Unsplash)
 
 ---
 
@@ -232,37 +239,40 @@ Wash just before eating; water makes them go soft.
 
 **Reminder:** Your strawberries are ripening / Juicy strawberries with honey and a crack of black pepper. Dessert's almost ready. Read full recipe...
 
-**Photo:** A small bowl of glossy berries over white yogurt, cracked pepper visible.
+**Photo:** strawberries.jpg (Karina Cretu, Unsplash). Shows the cut berries; works as is.
 
 ---
 
-## 9. Kale: Massaged kale with lemon and toasted breadcrumbs
-15 min · serves 2
+## 9. Kale: Creamy kale salad with crispy chickpeas
+30 min · serves 2
 
-Rubbing raw kale with lemon and salt softens the leaves and takes away the bitterness. A minute of
-massaging is all it takes.
+Rubbing raw kale with the dressing softens the leaves and takes away the bitterness. Crispy
+chickpeas add the crunch a good salad needs.
 
 **You'll need**
 - 1 big bunch of kale, stems stripped *(from your garden)*
-- 1 lemon
+- 1 can chickpeas, drained and patted dry
 - 3 tablespoons olive oil
-- 1/2 cup breadcrumbs
+- 3 tablespoons plain yogurt or mayonnaise
 - 1/4 cup grated parmesan
+- 1 lemon
+- 1 small garlic clove, grated
 - Salt
 
 **Make it**
-1. Tear the kale into bite-size pieces. Add the juice of the lemon, 2 tablespoons of oil and a pinch
-   of salt.
-2. Squeeze and rub the leaves with your hands for about a minute, until they darken and soften.
-3. Toast the breadcrumbs in the rest of the oil until golden. Scatter over the kale with the
-   parmesan.
+1. Heat the oven to 425°F. Toss the chickpeas with 1 tablespoon of oil and a pinch of salt, and roast
+   20 to 25 minutes, until crisp.
+2. Whisk the yogurt, parmesan, garlic, the juice of the lemon and the rest of the oil.
+3. Tear the kale into bite-size pieces, add the dressing, and squeeze and rub with your hands for
+   about a minute, until the leaves darken and soften.
+4. Top with the warm chickpeas.
 
 **Keep it:** In the fridge, unwashed, in a bag. Best within a week. Kale picked after a frost tastes
 sweeter.
 
-**Reminder:** Your kale is ready to pick / Tender, lemony kale with crispy golden crumbs. Read full recipe...
+**Reminder:** Your kale is ready to pick / Creamy, lemony kale with warm crispy chickpeas. Read full recipe...
 
-**Photo:** A wide bowl of dark green kale, golden crumbs and parmesan on top.
+**Photo:** kale.jpg (Deryn Macey, Unsplash)
 
 ---
 
@@ -293,31 +303,34 @@ the fridge. Best within a week.
 
 ---
 
-## 11. Carrots: Honey-roasted carrots with thyme
+## 11. Carrots: Honey-roasted carrots with feta and pistachios
 35 min · serves 2
 
-Roasting brings out the natural sugar in fresh carrots. Leave a little of the green top on; it looks
+Roasting brings out the natural sugar in fresh carrots. Roast them whole; a mix of colors looks
 beautiful and tells everyone they're homegrown.
 
 **You'll need**
 - 1 lb carrots, scrubbed, not peeled *(from your garden)*
 - 2 tablespoons olive oil
 - 1 tablespoon honey
-- A few sprigs of thyme
+- 2 oz feta, crumbled
+- 2 tablespoons pistachios, roughly chopped
+- A small handful of parsley leaves
 - Salt
 
 **Make it**
 1. Heat the oven to 425°F. Halve any thick carrots lengthwise so they cook evenly.
-2. Toss with the oil, a good pinch of salt and the thyme. Spread on a tray with space between them;
-   crowded carrots steam instead of browning.
+2. Toss with the oil and a good pinch of salt. Spread on a tray with space between them; crowded
+   carrots steam instead of browning.
 3. Roast 20 minutes, drizzle with honey, and roast 5 to 10 minutes more, until tender and caramelized
    at the edges.
+4. Pile on a plate and scatter with feta, pistachios and parsley.
 
 **Keep it:** Twist off the green tops, then keep carrots in a bag in the fridge. They keep for weeks.
 
-**Reminder:** Your carrots are almost ready / Sweet, honey-roasted carrots with caramelized edges. Read full recipe...
+**Reminder:** Your carrots are almost ready / Sweet roasted carrots with salty feta and pistachios. Read full recipe...
 
-**Photo:** Carrots on a tray or platter, caramelized edges, a few green tops left on.
+**Photo:** carrots.jpg (Anna Przepiórka, Unsplash)
 
 ---
 
@@ -455,3 +468,9 @@ plate. Simple backgrounds. Full size from your phone is fine.
 13. garlic.jpg
 14. potatoes.jpg
 15. chard.jpg
+
+## Photo sources
+The first seven photos are from Unsplash (free for commercial use, including in an app; credit is
+not required but appreciated). The plan is a small "Photo: Name, Unsplash" line on each recipe
+screen, and replacing them with Darina's own photos over time, since stock photos also appear on
+other sites.
