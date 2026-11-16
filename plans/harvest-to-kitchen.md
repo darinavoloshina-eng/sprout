@@ -113,3 +113,15 @@ same idea plus one longer recipe. The email is also where a seasonal recipe from
 6. Share card.
 
 Rough size: 2 to 3 sessions for the app work; the writing and editing pass is the longest part.
+
+## Decisions (2026-11-15)
+- Regular grocery prices; count-based logging yes; season resets January 1.
+- Voice: the app's existing calm grower voice (short instructions, a sensory cue, one short why).
+  Notifications are the exception: playful hooks that tease the recipe and give a reason to tap
+  ("Zucchini are sneaking up on you" / "A few are almost ready. Char the first one with mint, chili
+  and lemon."). No cooking time in notifications.
+- Money wording: "You grew $84 of food" with "what it would cost to buy at the store". Never
+  "saved" (seeds cost money) and nothing that sounds like resale value.
+- One star recipe per crop to start. No second quick idea; "Too many?" tips later.
+- Real photos from Darina for every star recipe. Emoji icons stay for now.
+- Mockups: https://claude.ai/artifact/4cTh7BqpYSe2iXGCnvee9k
