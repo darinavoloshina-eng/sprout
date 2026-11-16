@@ -332,27 +332,32 @@ beautiful and tells everyone they're homegrown.
 
 ---
 
-## 12. Peas: Snap peas with lemon and flaky salt
-5 min · serves 2
+## 12. Peas: Smashed peas and beets on rye toast
+15 min · serves 2
 
-Sugar snap peas start turning starchy the moment they're picked, so eat them the same day. Cook them
-just long enough to turn bright green; they should still snap.
+Fresh peas start turning to starch the moment they're picked, so cook them the same day. A quick boil
+keeps them bright green and sweet, and a bright pink layer of beet makes this as pretty as it is good.
 
 **You'll need**
-- 1/2 lb sugar snap peas, strings pulled *(from your garden)*
-- 1 tablespoon olive oil or butter
+- 1 cup shelled peas, about 1 lb in pods *(from your garden)*
+- 1 small cooked beet
+- 2 tablespoons olive oil
 - 1/2 lemon
-- A few mint leaves, optional
-- Flaky salt
+- A few mint leaves
+- 2 slices of rye or seeded bread
+- Flaky salt, and sesame or other seeds to finish
 
 **Make it**
-1. Heat the oil in a pan over high heat.
-2. Add the peas and toss for 1 to 2 minutes, until bright green and glossy.
-3. Off the heat, add a squeeze of lemon, the mint and flaky salt. Eat right away.
+1. Boil the peas in salted water for 2 minutes, then drain.
+2. Roughly smash them with a fork, the oil, most of the mint, a squeeze of lemon and a pinch of salt.
+   Leave some whole for texture.
+3. Grate or mash the beet with a pinch of salt.
+4. Toast the bread, spread with the beet, pile the peas on top, and finish with seeds, mint and
+   flaky salt.
 
-**Keep it:** In a bag in the fridge, and eat within 2 or 3 days. They lose sweetness every day.
+**Keep it:** In their pods in the fridge, and eat within 2 days. They lose sweetness every day.
 
-**Reminder:** Your peas are almost ready / Sweet, snappy peas with lemon and flaky salt. Read full recipe...
+**Reminder:** Your peas are almost ready / Sweet smashed peas and bright beets on warm rye toast. Read full recipe...
 
 **Photo:** peas.jpg (Unsplash)
 

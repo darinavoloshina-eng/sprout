@@ -206,37 +206,49 @@ the fridge. They keep for weeks.
 
 ---
 
-## 23. Beets: Roasted beets with goat cheese and walnuts
-1 hr · serves 2
+## 23. Beets: Ukrainian borscht
+1 hr 15 min · serves 6
 
-Roasting whole beets in foil concentrates their earthy sweetness, and the skins slip right off
-afterward. Leave an inch of stem on when you pick them so they don't bleed.
+The garden in a pot: beets, cabbage, potatoes and carrots. Cooking the beets separately with a
+splash of vinegar is what keeps borscht that deep ruby red. Let it rest before serving; it's even
+better the next day.
 
 **You'll need**
-- 4 medium beets, scrubbed *(from your garden)*
-- 2 tablespoons olive oil
-- 1 tablespoon red wine vinegar
-- 2 oz soft goat cheese
-- A small handful of walnuts, toasted
-- Flaky salt
+- 3 medium beets, peeled and cut into matchsticks *(from your garden)*
+- A handful of beet greens and stems, chopped *(from your garden)*
+- 8 cups water, or vegetable, chicken or beef broth
+- 3 medium potatoes, cubed
+- 1/4 head of cabbage, finely shredded
+- 1 onion and 1 carrot, finely chopped or grated
+- 2 tablespoons tomato paste
+- 1 tablespoon vinegar or lemon juice
+- 3 garlic cloves, grated
+- A handful of dill, chopped
+- 2 tablespoons oil, salt, and a pinch of sugar
+- Sour cream, to serve
 
 **Make it**
-1. Heat the oven to 400°F. Wrap the beets in foil and roast 45 to 60 minutes, until a knife slides
-   in easily.
-2. Let them cool enough to handle, then rub off the skins with a paper towel.
-3. Slice or cut into wedges. Toss with the oil, vinegar and a pinch of salt.
-4. Top with crumbled goat cheese and walnuts.
+1. Bring the water or broth to a boil with a good pinch of salt. Add the potatoes and simmer
+   10 minutes.
+2. Meanwhile, cook the onion and carrot in the oil over medium heat until soft, about 5 minutes. Add
+   the beets, tomato paste and vinegar, and cook 10 minutes more, stirring now and then.
+3. Add the cabbage to the pot and simmer 5 minutes, then stir in the beet mixture and simmer
+   10 minutes, until everything is tender.
+4. Add the beet greens, garlic, most of the dill, a pinch of sugar, and salt to taste. Simmer
+   2 minutes, then turn off the heat, cover, and let it rest 15 minutes.
+5. Serve hot with a big spoonful of sour cream, more dill, and good bread.
 
 **Keep it:** Cut the greens off, leaving an inch of stem, and keep beets in a bag in the fridge. They
-keep for weeks. The greens cook just like chard.
+keep for weeks. The greens keep a few days and cook just like chard. Borscht keeps 4 or 5 days in
+the fridge and freezes well.
 
-**Reminder:** Your beets are almost ready / Sweet, earthy beets with tangy goat cheese and walnuts. Read full recipe...
+**Reminder:** Your beets are almost ready / Deep ruby borscht with sour cream and dill. Dinner's almost ready. Read full recipe...
 
-**Photo:** Needed. The current beets.jpg looks like a turnip; look for deep red roasted beets.
+**Photo:** beets.jpg (Unsplash)
 
 ---
 
 ## Photo file names
 spinach.jpg, broccoli.jpg, brussels-sprouts.jpg, arugula.jpg, bok-choy.jpg, lemons.jpg,
-turnips.jpg, beets.jpg (to replace). When the photos go into the app, I'll rename them to match;
+turnips.jpg, beets.jpg. When the photos go into the app, I'll rename them to match;
 the names in the Desktop folder don't need to change.
