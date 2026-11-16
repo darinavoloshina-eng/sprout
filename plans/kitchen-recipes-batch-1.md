@@ -1,8 +1,8 @@
 # GardenWise kitchen: star recipes, batch 1
 
 Draft for Darina to edit. One star recipe per crop: few ingredients, the crop is the hero.
-Voice: the app's calm grower voice (a sensory cue, one short why). Reminders follow Darina's
-pattern: "Your ___ is almost ready" / "Make ___. Read full recipe..."
+Voice: the app's calm grower voice (a sensory cue, one short why). Reminders: "Your ___ is almost ready", then a line that leads with flavor and texture,
+ending "Read full recipe...".
 
 Photo file names in `recipe-photos/` match the crop: `tomatoes.jpg`, `zucchini.jpg`, and so on.
 
@@ -29,7 +29,7 @@ tomatoes for this.
 **Keep it:** On the counter, stem side down, out of the sun. Ripe ones are best within 2 or 3 days.
 The fridge dulls their flavor, so keep them out unless they're cut.
 
-**Reminder:** Your tomatoes are almost ready / Make salted tomatoes on garlic toast. Read full recipe...
+**Reminder:** Your tomatoes are almost ready / Juicy, salty tomatoes piled on warm garlic toast. Lunch is almost ready. Read full recipe...
 
 **Photo:** One toast on a board, tomato juice on the plate, a torn corner showing the crumb.
 
@@ -59,7 +59,7 @@ until the cut side is deep brown. Moving them early is what makes zucchini soggy
 
 **Keep it:** In the fridge, dry, in an open bag. Best within a week. Wash just before cooking.
 
-**Reminder:** Your zucchini is almost ready / Make charred zucchini, chili and mint dish. Read full recipe...
+**Reminder:** Your zucchini is almost ready / Golden, smoky zucchini with chili and fresh mint. Dinner's almost ready. Read full recipe...
 
 **Photo:** From above, charred sides up on a plain plate, mint scattered, a lemon half beside.
 
@@ -89,7 +89,7 @@ cucumbers are best here.
 **Keep it:** In the fridge, wrapped in a towel inside a bag. Best within 4 or 5 days. Keep them away
 from tomatoes and fruit, which make them go soft faster.
 
-**Reminder:** Your cucumbers are almost ready / Make smashed cucumbers with sesame. Read full recipe...
+**Reminder:** Your cucumbers are almost ready / Cool, crunchy cucumbers in a tangy sesame dressing. Read full recipe...
 
 **Photo:** A shallow bowl, glossy pieces, sesame seeds visible, chopsticks resting on the rim.
 
@@ -118,7 +118,7 @@ leaves stay crunchy.
 **Keep it:** Wash, dry well, and keep in the fridge in a container lined with a paper towel. Best
 within 5 days.
 
-**Reminder:** Your lettuce is ready to pick / Make lettuce with buttermilk and chives. Read full recipe...
+**Reminder:** Your lettuce is ready to pick / Crisp leaves in a creamy buttermilk and chive dressing. Salad's almost ready. Read full recipe...
 
 **Photo:** A tall pile of leaves in a wide bowl, dressing drizzled on top, chives scattered.
 
@@ -148,7 +148,7 @@ pasta water so it turns silky.
 **Keep it:** Like flowers: stems in a glass of water on the counter, out of direct sun. Never the
 fridge; cold turns basil black.
 
-**Reminder:** Your basil is ready to pick / Make ten-minute basil pasta. Read full recipe...
+**Reminder:** Your basil is ready to pick / Bright green basil pasta, silky and fragrant, in 15 minutes. Read full recipe...
 
 **Photo:** A twirl of bright green pasta in a bowl, a few whole basil leaves on top.
 
@@ -175,7 +175,7 @@ before the seeds bulge.
 
 **Keep it:** In the fridge, unwashed, in a bag. Best within 5 days.
 
-**Reminder:** Your green beans are almost ready / Make blistered green beans with garlic. Read full recipe...
+**Reminder:** Your green beans are almost ready / Blistered, nutty green beans with golden garlic. Read full recipe...
 
 **Photo:** A tangle of blistered beans in a dark pan or on a plate, garlic slices visible.
 
@@ -204,7 +204,7 @@ cooking; the steam finishes them.
 
 **Keep it:** In the fridge, unwashed, in a bag. Best within a week.
 
-**Reminder:** Your peppers are almost ready / Make charred peppers on ricotta toast. Read full recipe...
+**Reminder:** Your peppers are almost ready / Sweet, smoky peppers on creamy ricotta toast. Read full recipe...
 
 **Photo:** Two toasts on a board, glossy red and yellow peppers over white ricotta.
 
@@ -230,7 +230,7 @@ Eat them the day you pick them, at room temperature.
 **Keep it:** Unwashed, in a single layer on a paper towel in the fridge. Best within 2 or 3 days.
 Wash just before eating; water makes them go soft.
 
-**Reminder:** Your strawberries are ripening / Make strawberries with honey and pepper. Read full recipe...
+**Reminder:** Your strawberries are ripening / Juicy strawberries with honey and a crack of black pepper. Dessert's almost ready. Read full recipe...
 
 **Photo:** A small bowl of glossy berries over white yogurt, cracked pepper visible.
 
@@ -260,7 +260,7 @@ massaging is all it takes.
 **Keep it:** In the fridge, unwashed, in a bag. Best within a week. Kale picked after a frost tastes
 sweeter.
 
-**Reminder:** Your kale is ready to pick / Make lemony kale with crispy crumbs. Read full recipe...
+**Reminder:** Your kale is ready to pick / Tender, lemony kale with crispy golden crumbs. Read full recipe...
 
 **Photo:** A wide bowl of dark green kale, golden crumbs and parmesan on top.
 
@@ -287,7 +287,7 @@ whole point.
 **Keep it:** Cut the leaves off (they pull moisture from the roots) and keep the radishes in a bag in
 the fridge. Best within a week.
 
-**Reminder:** Your radishes are ready to pull / Make radishes with butter and salt. Read full recipe...
+**Reminder:** Your radishes are ready to pull / Crisp, peppery radishes with soft butter and flaky salt. Read full recipe...
 
 **Photo:** Halved radishes on a board, a swoosh of butter, a small dish of flaky salt.
 
@@ -315,7 +315,7 @@ beautiful and tells everyone they're homegrown.
 
 **Keep it:** Twist off the green tops, then keep carrots in a bag in the fridge. They keep for weeks.
 
-**Reminder:** Your carrots are almost ready / Make honey-roasted carrots. Read full recipe...
+**Reminder:** Your carrots are almost ready / Sweet, honey-roasted carrots with caramelized edges. Read full recipe...
 
 **Photo:** Carrots on a tray or platter, caramelized edges, a few green tops left on.
 
@@ -343,7 +343,7 @@ boil keeps them bright green and sweet.
 
 **Keep it:** In their pods in the fridge, and eat within 2 days. They lose sweetness every day.
 
-**Reminder:** Your peas are almost ready / Make smashed peas on toast. Read full recipe...
+**Reminder:** Your peas are almost ready / Sweet spring peas smashed with mint on warm toast. Read full recipe...
 
 **Photo:** Bright green toast on a board, a few open pods beside it.
 
@@ -373,7 +373,7 @@ gold; browned garlic turns bitter.
 **Keep it:** Once cured, in a cool, dark, airy spot, never the fridge. Most kinds keep 4 to 6
 months.
 
-**Reminder:** Your garlic is almost ready / Make spaghetti with garlic and olive oil. Read full recipe...
+**Reminder:** Your garlic is almost ready / Spaghetti glossy with golden garlic and olive oil. Dinner's almost ready. Read full recipe...
 
 **Photo:** A nest of spaghetti in a bowl, golden garlic slices on top, a whole bulb beside it.
 
@@ -402,7 +402,7 @@ potatoes are perfect for this.
 **Keep it:** Unwashed, in a cool, dark place, not the fridge. Light turns them green. They keep for
 weeks.
 
-**Reminder:** Your potatoes are ready to dig / Make crispy smashed potatoes. Read full recipe...
+**Reminder:** Your potatoes are ready to dig / Fluffy inside, crispy at every edge. Read full recipe...
 
 **Photo:** A tray of golden smashed potatoes, crispy edges, herbs scattered.
 
@@ -430,7 +430,7 @@ The colorful stems are delicious too; they just need a few minutes' head start o
 
 **Keep it:** Unwashed, wrapped in a damp towel in the fridge. Best within 4 or 5 days.
 
-**Reminder:** Your chard is ready to pick / Make garlicky chard, stems and all. Read full recipe...
+**Reminder:** Your chard is ready to pick / Silky, garlicky chard with its rainbow stems. Read full recipe...
 
 **Photo:** A pan or plate showing the rainbow stems among dark green leaves.
 
