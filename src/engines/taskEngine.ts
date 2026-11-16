@@ -7,7 +7,7 @@
 // against that id. This keeps tasks always in sync with the live schedule
 // instead of drifting out of date the way a stored, editable list would.
 
-import { formatHandWater } from '../utils/units';
+import { formatHandWater, formatRain } from '../utils/units';
 import { CropKey, ScheduleResult, TimeOfDay, computeSchedule, wateringDaysOfWeek } from './scheduleEngine';
 import { CARE_BUCKET_FOR, GardenAlert, getAlerts, PlantedBackdate, PlantedBucket } from './alertsEngine';
 import { addWeeks, coolSeasonFirstFrostMonthDay, effectiveFirstFrostMonthDay, parseMonthDay, plantingGuidanceFor, SeedStartPlan, seedStartPlan } from './plantingGuide';
@@ -169,6 +169,18 @@ function mostRecentWateringDay(sessionsPerWeek: number, today: Date): Date {
  * all plans gets no "Water the garden" task until something is planted. */
 export function plantedBedCrops(profile: GardenProfile, today: Date = new Date()): CropKey[] {
   return bedCrops(profile.crops).filter((c) => effectiveBucket(profile, c, today) !== 'w0');
+}
+
+/** Why there's no watering today, for Home's watering card, or null when
+ * rain isn't the reason. Only for a garden with something planted. */
+export function rainSkipText(profile: GardenProfile, today: Date = new Date()): string | null {
+  if (plantedBedCrops(profile, today).length === 0) return null;
+  const skip = scheduleFor(profile, today).rainSkip;
+  if (!skip) return null;
+  const rain = formatRain(skip.inches, profile.units ?? 'imperial');
+  if (skip.kind === 'soaked') return `About ${rain} of rain in the last few days. The soil is still wet, so skip watering today.`;
+  if (skip.kind === 'coming') return `About ${rain} of rain is on the way in the next two days. Let the rain do the watering.`;
+  return `About ${rain} of rain this week, which covers what your garden needs.`;
 }
 
 function scheduleFor(profile: GardenProfile, today: Date = new Date()): ScheduleResult {
@@ -1031,7 +1043,9 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
   const tasks: DailyTask[] = [];
   const result = scheduleFor(profile, today);
   const waterId = `water-${dateKey(date)}`;
-  if (wateringDaysOfWeek(result.sessionsPerWeek).includes(date.getDay()) && !isTaskComplete(profile, waterId)) {
+  // Rain only tells us about today, so a skip applies to today's cell only.
+  const skippedForRain = !!result.rainSkip && sameDay(date, today);
+  if (!skippedForRain && wateringDaysOfWeek(result.sessionsPerWeek).includes(date.getDay()) && !isTaskComplete(profile, waterId)) {
     tasks.push({
       id: waterId,
       icon: '💧',
@@ -1041,7 +1055,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
       category: 'tend',
     });
   }
-  for (const t of getTreeWateringReminders(profile, date)) {
+  for (const t of skippedForRain && result.rainSkip!.kind !== 'enough' ? [] : getTreeWateringReminders(profile, date)) {
     if (!isTaskComplete(profile, t.id)) tasks.push(t);
   }
   for (const r of profile.scheduledReminders) {
@@ -1557,7 +1571,9 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
   // water) — see computeSchedule in scheduleEngine.ts. mostRecentWateringDay
   // has no "no watering day" of its own to return, so this is checked here
   // instead of trusting it to come back empty.
-  if (result.sessionsPerWeek > 0 && !isTaskComplete(profile, waterId)) {
+  // A soaking rain, one on the way, or a week's rain that already covers
+  // the garden: no watering today (Home explains why; see rainSkipText).
+  if (result.sessionsPerWeek > 0 && !result.rainSkip && !isTaskComplete(profile, waterId)) {
     tasks.push({
       id: waterId,
       icon: '💧',
@@ -1567,7 +1583,9 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
       category: 'tend',
     });
   }
-  tasks.push(...getTreeWateringReminders(profile, today));
+  // Trees are deep-rooted, so a soaking (or one coming) covers them too;
+  // a week of light rain doesn't.
+  if (!result.rainSkip || result.rainSkip.kind === 'enough') tasks.push(...getTreeWateringReminders(profile, today));
   tasks.push(...seedStepsForToday(profile, today));
   {
     const alerts = getAlerts(profile.crops, resolvedPlantedWeeks(profile, today), profile.weather, profile.frostDates);

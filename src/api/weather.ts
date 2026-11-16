@@ -22,34 +22,40 @@ async function getJson(url: string, init?: RequestInit): Promise<any> {
 }
 
 /**
- * Two days of history plus three days of forecast, which is what the schedule
- * and alert engines expect: recent rain trims the weekly target, upcoming rain
- * and heat drive the forward-looking alerts.
+ * A week of history plus three days of forecast. The week's rain is what
+ * decides watering (see rainSkipFor in scheduleEngine.ts): a soaking in the
+ * last few days, or one on the way, means skip; lighter rain counts toward
+ * the week's water. Two days back still feed recentRainIn for the alerts.
  */
 export async function fetchWeather(lat: number, lon: number): Promise<WeatherSnapshot> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,precipitation,weather_code&daily=precipitation_sum,temperature_2m_max,temperature_2m_min` +
-    `&past_days=2&forecast_days=3&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=auto`;
+    `&past_days=7&forecast_days=3&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=auto`;
 
   const data = await getJson(url);
 
   const precipArr: (number | null)[] = data?.daily?.precipitation_sum ?? [];
   const tempMaxArr: (number | null)[] = data?.daily?.temperature_2m_max ?? [];
   const tempMinArr: (number | null)[] = data?.daily?.temperature_2m_min ?? [];
-  // past_days=2 puts the 2 history days at indices 0-1, so index 2 is today.
-  const TODAY_INDEX = 2;
+  // past_days=7 puts the 7 history days at indices 0-6, so index 7 is today.
+  const TODAY_INDEX = 7;
+  const sum = (from: number, to: number) => precipArr.slice(from, to).reduce<number>((a, b) => a + (b ?? 0), 0);
+  const round = (n: number) => Number(n.toFixed(2));
 
-  const recentRainIn = precipArr.slice(0, 2).reduce<number>((a, b) => a + (b ?? 0), 0);
-  const upcomingRainIn = precipArr.slice(2).reduce<number>((a, b) => a + (b ?? 0), 0);
-  const upcomingTemps = tempMaxArr.slice(2).filter((v): v is number => v !== null && v !== undefined);
+  const recentRainIn = sum(TODAY_INDEX - 2, TODAY_INDEX);
+  const upcomingRainIn = sum(TODAY_INDEX, TODAY_INDEX + 3);
+  const upcomingTemps = tempMaxArr.slice(TODAY_INDEX).filter((v): v is number => v !== null && v !== undefined);
   const todayHigh = tempMaxArr[TODAY_INDEX];
   const todayLow = tempMinArr[TODAY_INDEX];
   const tonightLow = tempMinArr[TODAY_INDEX + 1];
 
   return {
-    recentRainIn: Number(recentRainIn.toFixed(2)),
-    upcomingRainIn: Number(upcomingRainIn.toFixed(2)),
+    recentRainIn: round(recentRainIn),
+    upcomingRainIn: round(upcomingRainIn),
+    rainLast3DaysIn: round(sum(TODAY_INDEX - 2, TODAY_INDEX + 1)),
+    rainWeekIn: round(sum(TODAY_INDEX - 6, TODAY_INDEX + 1)),
+    rainNext2DaysIn: round(sum(TODAY_INDEX + 1, TODAY_INDEX + 3)),
     tempF: data?.current ? Math.round(data.current.temperature_2m) : null,
     forecastMaxTempF: upcomingTemps.length ? Math.round(Math.max(...upcomingTemps)) : null,
     todayHighF: todayHigh != null ? Math.round(todayHigh) : null,

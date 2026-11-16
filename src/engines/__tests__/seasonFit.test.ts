@@ -210,3 +210,48 @@ describe('watering waits until something is planted', () => {
     expect(hasWater(profile('lettuce', new Date(2026, 5, 1)))).toBe(true);
   });
 });
+
+describe('rain and watering', () => {
+  const { rainSkipText } = require('../taskEngine');
+  const day = new Date(2026, 10, 15);
+  const weather = (w: object) => ({ recentRainIn: 0, upcomingRainIn: 0, tempF: 55, forecastMaxTempF: 60, todayHighF: 60, todayLowF: 45, weatherCode: 61, rainLast3DaysIn: 0, rainWeekIn: 0, rainNext2DaysIn: 0, ...w });
+  const garden = (w: object | null) => profile('lettuce', new Date(2026, 9, 20), { weather: w as any });
+  const watering = (p: GardenProfile) => getTodayTasks(p, day).some((t) => t.id.startsWith('water-'));
+
+  it('skips watering after a rainy weekend (Santa Rosa, Nov 13-15, 2026)', () => {
+    const p = garden(weather({ recentRainIn: 1.05, rainLast3DaysIn: 1.82, rainWeekIn: 1.82, upcomingRainIn: 0.8, rainNext2DaysIn: 0.04 }));
+    expect(watering(p)).toBe(false);
+    expect(rainSkipText(p, day)).toBe('About 1.8 in of rain in the last few days. The soil is still wet, so skip watering today.');
+  });
+
+  it('skips when a soaking is on the way', () => {
+    const p = garden(weather({ rainNext2DaysIn: 2.1 }));
+    expect(watering(p)).toBe(false);
+    expect(rainSkipText(p, day)).toContain('on the way');
+  });
+
+  it('still waters ahead of a storm in a heat wave', () => {
+    expect(watering(garden(weather({ rainNext2DaysIn: 2.1, forecastMaxTempF: 95 })))).toBe(true);
+  });
+
+  it('skips when the week of light rain already covers the need', () => {
+    const p = garden(weather({ rainLast3DaysIn: 0.3, rainWeekIn: 1.2 }));
+    expect(watering(p)).toBe(false);
+    expect(rainSkipText(p, day)).toContain('this week');
+  });
+
+  it('waters as usual after a sprinkle', () => {
+    const p = garden(weather({ rainLast3DaysIn: 0.1, rainWeekIn: 0.1 }));
+    expect(watering(p)).toBe(true);
+    expect(rainSkipText(p, day)).toBeNull();
+  });
+
+  it('keeps the old behavior for a weather snapshot saved before the update', () => {
+    expect(watering(garden({ recentRainIn: 1.2, upcomingRainIn: 0, tempF: 55, forecastMaxTempF: 60, todayHighF: 60, todayLowF: 45, weatherCode: 61 }))).toBe(true);
+  });
+
+  it('says nothing about rain when nothing is planted', () => {
+    const p = { ...garden(weather({ rainLast3DaysIn: 1.8, rainWeekIn: 1.8 })), plantedWeeks: { lettuce: 'w0' }, plantedDates: {} } as GardenProfile;
+    expect(rainSkipText(p, day)).toBeNull();
+  });
+});

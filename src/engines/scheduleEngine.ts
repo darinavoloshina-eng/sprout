@@ -95,6 +95,11 @@ export interface WeatherSnapshot {
   // saved before this existed don't have it.
   tonightLowF?: number | null;
   weatherCode: number | null; // current WMO weather interpretation code
+  // Optional: snapshots saved before these existed don't have them, and
+  // then only recentRainIn trims the amount, as before.
+  rainLast3DaysIn?: number; // the two days before today, plus today
+  rainWeekIn?: number; // the last 7 days, today included
+  rainNext2DaysIn?: number; // tomorrow and the day after
 }
 
 export interface GardenSetup {
@@ -122,6 +127,34 @@ export interface ScheduleResult {
   gallonsPerSession: number;
   timeOfDay: TimeOfDay;
   weatherAlert: string | null;
+  /** Set when rain means today's watering should be skipped. */
+  rainSkip: RainSkip | null;
+}
+
+export interface RainSkip {
+  /** soaked: a soaking in the last 3 days. coming: one forecast in the
+   * next 2. enough: the week's rain covers the week's need. */
+  kind: 'soaked' | 'coming' | 'enough';
+  inches: number;
+}
+
+// Half an inch soaks a garden bed well past the root zone of most
+// vegetables; the soil stays moist for days in cool weather.
+const SOAKING_RAIN_IN = 0.5;
+// Below this, a session isn't worth doing.
+const MIN_SESSION_IN = 0.1;
+// Hot enough that a coming storm isn't a reason to let plants go dry first.
+const HOT_DAY_F = 90;
+
+/** Whether rain takes care of today's watering. Needs a snapshot with the
+ * week's rain (older ones return null, so nothing changes for them). */
+export function rainSkipFor(weather: WeatherSnapshot | null | undefined, weeklyNeedIn: number): RainSkip | null {
+  if (!weather || weather.rainWeekIn == null || weather.rainLast3DaysIn == null) return null;
+  if (weather.rainLast3DaysIn >= SOAKING_RAIN_IN) return { kind: 'soaked', inches: weather.rainLast3DaysIn };
+  const coming = weather.rainNext2DaysIn ?? 0;
+  if (coming >= SOAKING_RAIN_IN && (weather.forecastMaxTempF ?? 0) < HOT_DAY_F) return { kind: 'coming', inches: coming };
+  if (weather.rainWeekIn > 0 && weeklyNeedIn - weather.rainWeekIn < MIN_SESSION_IN) return { kind: 'enough', inches: weather.rainWeekIn };
+  return null;
 }
 
 const CROP_WEEKLY_NEED_IN: Record<CropKey, number> = {
@@ -340,7 +373,7 @@ export function computeSchedule(setup: GardenSetup): ScheduleResult {
   // its initial value (1.0) and produce a fully-formed, entirely made-up
   // bed watering schedule for a bed that isn't actually growing anything.
   if (setup.crops.length === 0) {
-    return { areaSqFt, targetInchesPerWeek: 0, sessionsPerWeek: 0, minutesPerSession: 0, gallonsPerSession: 0, timeOfDay: 'morning', weatherAlert: null };
+    return { areaSqFt, targetInchesPerWeek: 0, sessionsPerWeek: 0, minutesPerSession: 0, gallonsPerSession: 0, timeOfDay: 'morning', weatherAlert: null, rainSkip: null };
   }
 
   const baseTarget = setup.crops.reduce(
@@ -351,8 +384,13 @@ export function computeSchedule(setup: GardenSetup): ScheduleResult {
   const sunInfo = SUN_ADJUSTMENT[setup.sun];
   let targetInchesPerWeek = baseTarget * sunInfo.factor;
 
-  const rainOffset = setup.weather?.recentRainIn ?? 0;
-  targetInchesPerWeek = Math.max(0.25, targetInchesPerWeek - rainOffset);
+  const weeklyNeed = targetInchesPerWeek;
+  const rainSkip = rainSkipFor(setup.weather, weeklyNeed);
+  // The whole week's rain counts toward the week's water when we have it;
+  // older snapshots only know the last two days.
+  const hasWeek = setup.weather?.rainWeekIn != null;
+  const rainOffset = (hasWeek ? setup.weather!.rainWeekIn : setup.weather?.recentRainIn) ?? 0;
+  targetInchesPerWeek = Math.max(hasWeek ? MIN_SESSION_IN : 0.25, targetInchesPerWeek - rainOffset);
 
   const sessionsPerWeek = sunInfo.sessionsPerWeek;
   const inchesPerSession = targetInchesPerWeek / sessionsPerWeek;
@@ -394,7 +432,9 @@ export function computeSchedule(setup: GardenSetup): ScheduleResult {
   const gallonsPerSession = (inchesPerSession / wateringsPerSession) * areaSqFt * 0.623;
 
   let weatherAlert: string | null = null;
-  if (setup.weather) {
+  // When rain skips today outright, Home says so in the watering card
+  // itself (see rainSkipText), so no second, softer note.
+  if (setup.weather && !rainSkip) {
     if (setup.weather.upcomingRainIn > 0.1) {
       weatherAlert = 'rain expected soon, you may be able to skip a session';
     } else if (rainOffset > 0.05) {
@@ -410,6 +450,7 @@ export function computeSchedule(setup: GardenSetup): ScheduleResult {
     gallonsPerSession,
     timeOfDay,
     weatherAlert,
+    rainSkip,
   };
 }
 

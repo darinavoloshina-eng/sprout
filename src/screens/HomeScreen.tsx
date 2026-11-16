@@ -44,6 +44,7 @@ import {
   toggleTask,
   wateringNotes,
   plantedBedCrops,
+  rainSkipText,
 } from '../engines/taskEngine';
 import { useLiveWeather } from '../hooks/useLiveWeather';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -243,8 +244,11 @@ export default function HomeScreen({
   );
   const waterNotes = useMemo(() => wateringNotes(profile, today), [profile, today]);
   const waterDone = waterTasks.length > 0 && waterTasks.every((t) => isTaskComplete(profile, t.id));
-  // Only on a day with watering to do: a quiet day stays quiet.
-  const showWaterCard = waterTasks.length > 0;
+  // Rain covered today's watering: the card says so instead of vanishing,
+  // so it doesn't look like the app forgot.
+  const rainNote = useMemo(() => (anythingInBed ? rainSkipText(profile, today) : null), [profile, today, anythingInBed]);
+  // Only on a day with watering to do (or skipped for rain): a quiet day stays quiet.
+  const showWaterCard = waterTasks.length > 0 || !!rainNote;
   const jobTasks = tasks.filter((t) => !isWateringTask(t.id));
   const careTasks = jobTasks.filter((t) => !isSeedStartTask(t.id));
   const waterItems = waterTasks.length > 0 ? 1 : 0;
@@ -265,6 +269,7 @@ export default function HomeScreen({
   const waterCard = showWaterCard ? (
     <WateringCard
       waterTasks={waterTasks}
+      rainNote={rainNote}
       notes={waterNotes}
       done={waterDone}
       onToggle={toggleWatering}
@@ -754,11 +759,13 @@ function lowerFirst(s: string): string {
  * lot. Shown only on a day with watering to do. */
 function WateringCard({
   waterTasks,
+  rainNote,
   notes,
   done,
   onToggle,
 }: {
   waterTasks: DailyTask[];
+  rainNote: string | null;
   notes: WateringNote[];
   done: boolean;
   onToggle: () => void;
@@ -766,18 +773,19 @@ function WateringCard({
   const bed = waterTasks.find((t) => t.id.startsWith('water-'));
   const trees = waterTasks.filter((t) => t.id.startsWith('treewater-'));
   const due = waterTasks.length > 0;
-  const title = bed ? 'Water the garden' : trees.length > 0 ? 'Check your trees' : 'No watering today';
-  const sub = bed ? bed.detail : null;
+  const title = bed ? 'Water the garden' : rainNote ? 'Skip watering today' : trees.length > 0 ? 'Check your trees' : 'No watering today';
+  const sub = bed ? bed.detail : rainNote;
   const lines = [
     ...trees.map((t) => `${t.title.replace(/^Water /, '')}: check the soil, water if dry`),
-    ...notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`),
+    // Per-crop "water more" advice doesn't apply on a day the rain covers.
+    ...(rainNote ? [] : notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`)),
   ];
   // The notes run the card's full width, starting under the 💧, so they
   // don't wrap in a narrow column beside it.
   const body = (
     <>
       <View style={styles.waterHead}>
-        <Text style={styles.waterIcon}>💧</Text>
+        <Text style={styles.waterIcon}>{!bed && rainNote ? '🌧️' : '💧'}</Text>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.waterEyebrow}>Today's watering</Text>
           <Text style={[styles.waterTitle, done && styles.taskTitleDone]}>{title}</Text>

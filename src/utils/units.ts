@@ -78,3 +78,9 @@ export function weightLbsToInput(lbs: number, units: UnitSystem): string {
   const value = units === 'imperial' ? lbs : lbs * KG_PER_LB;
   return `${Math.round(value * 100) / 100}`;
 }
+
+/** Rain, e.g. "1.8 in" / "46 mm". */
+export function formatRain(inches: number, units: UnitSystem): string {
+  if (units === 'metric') return `${Math.max(1, Math.round(inches * 25.4))} mm`;
+  return `${inches.toFixed(1)} in`;
+}
