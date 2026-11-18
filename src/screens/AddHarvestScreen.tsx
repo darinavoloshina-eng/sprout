@@ -54,7 +54,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <TouchableOpacity onPress={onCancel} accessibilityRole="button">
-          <Text style={styles.back}>‹ Back to log</Text>
+          <Text style={styles.back}>‹ Back to harvest</Text>
         </TouchableOpacity>
 
         <Text style={styles.title}>{existing ? 'Edit pick' : 'Log a pick'}</Text>

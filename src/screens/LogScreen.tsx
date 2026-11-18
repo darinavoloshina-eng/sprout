@@ -164,7 +164,7 @@ export default function LogScreen({
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.eyebrow}>{year} season</Text>
-            <Text style={styles.title}>Harvest log</Text>
+            <Text style={styles.title}>Your harvest</Text>
           </View>
           <TouchableOpacity style={styles.addButton} onPress={onAddHarvest} accessibilityRole="button">
             <Text style={styles.addButtonText}>+</Text>

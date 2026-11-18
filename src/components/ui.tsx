@@ -42,7 +42,7 @@ const TABS: { key: TabKey; icon: string; label: string }[] = [
   { key: 'home', icon: '🏡', label: 'Home' },
   { key: 'garden', icon: '🌿', label: 'My Garden' },
   { key: 'calendar', icon: '🗓', label: 'Calendar' },
-  { key: 'log', icon: '🧺', label: 'Log' },
+  { key: 'log', icon: '🧺', label: 'Harvest' },
   { key: 'settings', icon: '⚙️', label: 'Settings' },
 ];
 

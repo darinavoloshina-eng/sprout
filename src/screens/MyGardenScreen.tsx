@@ -158,7 +158,7 @@ export default function MyGardenScreen({
   function confirmRemoveCrop(crop: CropKey) {
     Alert.alert(
       `Remove ${cropLabel(crop)}?`,
-      "It'll come off My Garden and stop generating tasks. Photos and harvest history for it stay in your log.",
+      "It'll come off My Garden and stop generating tasks. Its photos and harvest history are kept.",
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Remove', style: 'destructive', onPress: () => onRemoveCrop(crop) },
