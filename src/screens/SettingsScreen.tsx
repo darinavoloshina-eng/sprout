@@ -96,6 +96,15 @@ export default function SettingsScreen({
     saveProfile(updated).catch(() => {});
   }
 
+  // "Harvest and recipe ideas": missing means on (see types.ts). Only
+  // meaningful while garden reminders are on, since it rides on them.
+  const kitchenOn = profile.kitchenRemindersEnabled !== false;
+  function toggleKitchenReminders() {
+    const updated: GardenProfile = { ...profile, kitchenRemindersEnabled: !kitchenOn };
+    onProfileChange(updated);
+    saveProfile(updated).catch(() => {});
+  }
+
   function updateWatering(patch: Partial<GardenProfile>) {
     const updated: GardenProfile = { ...profile, ...patch };
     onProfileChange(updated);
@@ -372,6 +381,22 @@ export default function SettingsScreen({
               <View style={[styles.knob, profile.notificationsEnabled && styles.knobOn]} />
             </View>
           </TouchableOpacity>
+          {profile.notificationsEnabled ? (
+            <TouchableOpacity
+              style={[styles.row, styles.rowBordered]}
+              onPress={toggleKitchenReminders}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: kitchenOn }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowLabel}>Harvest and recipe ideas</Text>
+                <Text style={styles.rowSub}>When something's almost ready to pick, a recipe to cook it. At most once a week.</Text>
+              </View>
+              <View style={[styles.switch, kitchenOn && styles.switchOn]}>
+                <View style={[styles.knob, kitchenOn && styles.knobOn]} />
+              </View>
+            </TouchableOpacity>
+          ) : null}
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowLabel}>Grow-more tips</Text>
@@ -430,7 +455,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: 'rgba(217,166,46,0.22)',
+    backgroundColor: 'rgba(241,177,59,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -449,7 +474,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     overflow: 'hidden',
   },
   row: {

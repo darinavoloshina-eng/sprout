@@ -13,6 +13,7 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'r
 import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
 import { colors, fonts, radius, space } from '../theme';
+import { cropPhoto } from '../cropPhotos';
 import {
   CATEGORY_COLOR,
   CATEGORY_LABEL,
@@ -22,9 +23,9 @@ import {
   mergeWateringTasks,
   seedCollectionWindowsFor,
 } from '../engines/taskEngine';
-import { cropIcon, cropLabel } from '../cropMeta';
+import { cropLabel } from '../cropMeta';
 import { NEXT_ACTION } from '../plantStageContent';
-import { TabBar, TabKey } from '../components/ui';
+import { CropIcon, TabBar, TabKey } from '../components/ui';
 import { useToday } from '../hooks/useToday';
 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -219,7 +220,7 @@ export default function CalendarScreen({
               <View style={styles.harvestWindowCard}>
                 {selectedHarvestWindows.map((w) => (
                   <View key={w.crop} style={styles.harvestWindowRow}>
-                    <Text style={styles.harvestWindowIcon}>{cropIcon(w.crop)}</Text>
+                    <CropIcon crop={w.crop} size={18} />
                     <Text style={styles.harvestWindowText}>
                       {cropLabel(w.crop)} may be ready to harvest around now
                     </Text>
@@ -231,7 +232,7 @@ export default function CalendarScreen({
               <View style={styles.seedWindowCard}>
                 {selectedSeedWindows.map((w) => (
                   <View key={w.harvestId} style={styles.harvestWindowRow}>
-                    <Text style={styles.harvestWindowIcon}>{cropIcon(w.crop)}</Text>
+                    <CropIcon crop={w.crop} size={18} />
                     <Text style={styles.seedWindowText}>
                       {cropLabel(w.crop)} seeds may be ready to collect around now
                     </Text>
@@ -247,9 +248,13 @@ export default function CalendarScreen({
               <View style={{ gap: space.sm }}>
                 {selectedTasks.map((t, i) => (
                   <View key={i} style={styles.taskRow}>
-                    <View style={[styles.taskIconWrap, { backgroundColor: t.iconBg }]}>
-                      <Text style={styles.taskIconText}>{t.icon}</Text>
-                    </View>
+                    {t.crop && cropPhoto(t.crop) ? (
+                      <CropIcon crop={t.crop} size={26} />
+                    ) : (
+                      <View style={[styles.taskIconWrap, { backgroundColor: t.iconBg }]}>
+                        <Text style={styles.taskIconText}>{t.icon}</Text>
+                      </View>
+                    )}
                     <View style={{ flex: 1 }}>
                       <Text style={styles.taskTitle}>{t.title}</Text>
                       <Text style={styles.taskDetail}>{t.detail}</Text>
@@ -300,7 +305,7 @@ const styles = StyleSheet.create({
   monthNavBtn: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 20,
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
@@ -339,8 +344,8 @@ const styles = StyleSheet.create({
   },
   daysGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 4, gap: 2 },
-  dayCellHarvestWindow: { backgroundColor: colors.sevFyiBg, borderRadius: 10 },
-  dayCellSeedWindow: { backgroundColor: colors.seedBrownBg, borderRadius: 10 },
+  dayCellHarvestWindow: { backgroundColor: colors.sevFyiBg, borderRadius: 4 },
+  dayCellSeedWindow: { backgroundColor: colors.seedBrownBg, borderRadius: 4 },
   dayNumber: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.ink },
   dayNumberSelected: { color: colors.mossGreen, fontFamily: fonts.bodyBold },
   todayCircle: {
@@ -371,7 +376,7 @@ const styles = StyleSheet.create({
   legendHint: { fontFamily: fonts.body, fontSize: 10, color: colors.inkSoft },
   harvestWindowCard: {
     backgroundColor: colors.sevFyiBg,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     gap: 8,
   },
@@ -380,7 +385,7 @@ const styles = StyleSheet.create({
   harvestWindowText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.sevFyiText },
   seedWindowCard: {
     backgroundColor: colors.seedBrownBg,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     gap: 8,
   },
@@ -407,14 +412,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 12,
     paddingHorizontal: 14,
   },
   taskIconWrap: {
     width: 34,
     height: 34,
-    borderRadius: 11,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },

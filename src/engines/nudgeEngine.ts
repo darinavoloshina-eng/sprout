@@ -23,10 +23,12 @@
 // would only repeat what's on screen.
 
 import { GardenProfile } from '../types';
-import { DailyTask, dateKey, firstSeedSowing, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
+import { DailyTask, dateKey, effectiveBucket, firstSeedSowing, harvestWindowStart, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
 import { formatWaterVolume } from '../utils/units';
 import { computeSchedule, wateringDaysOfWeek } from './scheduleEngine';
 import { bedCrops } from '../cropMeta';
+import { CropKey } from './scheduleEngine';
+import { RECIPE_REMINDERS } from '../content/recipeReminders';
 
 export const HORIZON_DAYS = 21;
 export const MORNING_HOUR = 8;
@@ -45,7 +47,16 @@ export interface PlannedNudge {
   fireAt: Date;
   title: string;
   body: string;
+  /** Opens a crop's recipe when tapped (kitchen reminders). */
+  recipeCrop?: CropKey;
 }
+
+// Kitchen reminders (plans/harvest-to-kitchen.md, phase 2): Thursday or
+// Saturday morning, when people plan meals and shop.
+export const KITCHEN_HOUR = 9;
+const KITCHEN_DAYS = [4, 6];
+// "Almost ready" means the harvest window opens within this many days.
+const ALMOST_READY_DAYS = 6;
 
 function isNudgeWorthy(profile: GardenProfile, task: DailyTask): boolean {
   return NUDGE_PREFIXES.some((p) => task.id.startsWith(p));
@@ -195,7 +206,46 @@ export function planNudges(profile: GardenProfile, now: Date = new Date()): Plan
       });
     }
   }
-  return nudges;
+  const taken = new Set(nudges.map((n) => dateKey(n.fireAt)));
+  return [...nudges, ...planKitchenNudges(profile, now, taken)].sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
+}
+
+/** "Your tomatoes are almost ready" with the crop's star recipe, a few days
+ * before a planted crop's harvest window opens. Guardrails: at most one a
+ * week, only Thursday or Saturday morning, never on a day that already has
+ * a garden notification (`takenDays`), each crop once, and only for crops
+ * actually planted. Off when the person turns off "Harvest and recipe
+ * ideas" in Settings. */
+export function planKitchenNudges(profile: GardenProfile, now: Date, takenDays: Set<string> = new Set()): PlannedNudge[] {
+  if (profile.kitchenRemindersEnabled === false) return [];
+  const upcoming = profile.crops
+    .filter((c): c is CropKey => c !== 'other' && !!RECIPE_REMINDERS[c as CropKey] && effectiveBucket(profile, c as CropKey, now) !== 'w0')
+    .map((crop) => ({ crop, start: harvestWindowStart(profile, crop, now) }))
+    .filter((x): x is { crop: CropKey; start: Date } => !!x.start && x.start.getTime() > now.getTime());
+  if (upcoming.length === 0) return [];
+
+  const out: PlannedNudge[] = [];
+  const usedCrops = new Set<CropKey>();
+  const usedWeeks = new Set<string>();
+  for (let offset = 1; offset <= HORIZON_DAYS; offset++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, KITCHEN_HOUR, 0, 0, 0);
+    if (!KITCHEN_DAYS.includes(day.getDay())) continue;
+    const key = dateKey(day);
+    if (takenDays.has(key)) continue;
+    const weekStart = dateKey(new Date(day.getFullYear(), day.getMonth(), day.getDate() - day.getDay()));
+    if (usedWeeks.has(weekStart)) continue;
+    const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    const pick = upcoming
+      .filter((x) => !usedCrops.has(x.crop))
+      .filter((x) => x.start.getTime() >= dayStart && x.start.getTime() - dayStart <= ALMOST_READY_DAYS * 86400000)
+      .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
+    if (!pick) continue;
+    const text = RECIPE_REMINDERS[pick.crop]!;
+    out.push({ id: `nudge-kitchen-${key}`, fireAt: day, title: text.title, body: text.body, recipeCrop: pick.crop });
+    usedCrops.add(pick.crop);
+    usedWeeks.add(weekStart);
+  }
+  return out;
 }
 
 function nextDay(d: Date): Date {

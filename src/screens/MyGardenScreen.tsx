@@ -23,6 +23,8 @@ import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
 import { colors, fonts, radius, space } from '../theme';
+import { LineIcon } from '../components/icons';
+import { cropPhoto } from '../cropPhotos';
 import { CROP_CATEGORY, CropCategory, cropIconBg, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { PlantedBackdate } from '../engines/alertsEngine';
 import { BUCKET_LABEL, NEXT_ACTION, nextActionIcon, SEASON_SHAPE, STAGE_HEADLINE } from '../plantStageContent';
@@ -344,7 +346,7 @@ export default function MyGardenScreen({
 
               <View style={styles.cropHeadRow}>
                 <View style={[styles.cropIconWrap, { backgroundColor: cropIconBg(crop) }]}>
-                  <CropIcon crop={crop} size={20} />
+                  <CropIcon crop={crop} size={cropPhoto(crop) ? 32 : 20} />
                 </View>
                 <View style={styles.cropHeadText}>
                   <Text style={styles.cropName}>{cropLabel(crop)}</Text>
@@ -444,7 +446,7 @@ export default function MyGardenScreen({
 
         <TouchableOpacity style={styles.logRow} onPress={onOpenLog} accessibilityRole="button">
           <View style={styles.logIconWrap}>
-            <Text style={styles.logIconText}>🧺</Text>
+            <LineIcon name="basket" size={19} color={colors.ink} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.logTitle}>Harvest log</Text>
@@ -501,7 +503,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     overflow: 'hidden',
   },
   categoryMenuItem: {
@@ -524,7 +526,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 14,
   },
   categoryEmptyText: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft },
@@ -556,7 +558,7 @@ const styles = StyleSheet.create({
   cropIconWrap: {
     width: 42,
     height: 42,
-    borderRadius: 13,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -632,7 +634,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
     borderStyle: 'dashed',
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
   },
   addIconWrap: {
@@ -652,15 +654,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 12,
     marginBottom: 4,
   },
   logIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    backgroundColor: colors.sevFyiBg,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.mustard,
     alignItems: 'center',
     justifyContent: 'center',
   },

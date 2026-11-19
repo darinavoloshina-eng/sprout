@@ -60,6 +60,9 @@ export interface DailyTask {
   // Set on seed-starting tasks — the task row links to the Seed starting
   // 101 guide (SeedStartingGuideScreen) for the how-to.
   guide?: boolean;
+  // The crop this task is about, when it's about one: the task row shows
+  // that crop's photo (icon stays the emoji fallback for anything else).
+  crop?: CropKey;
 }
 
 /** A generic, unaffiliated Amazon search for an organic fertilizer for
@@ -470,6 +473,7 @@ export function getSuccessionReminders(profile: GardenProfile, today: Date = new
     tasks.push({
       id: `succession-${crop}-${cycle}`,
       icon: cropIcon(crop),
+      crop: crop,
       iconBg: cropIconBg(crop),
       title: `Sow more ${cropLabel(crop)}`,
       detail: info.note,
@@ -719,6 +723,7 @@ export function getFeedReminders(profile: GardenProfile, date: Date, today: Date
     const task = (id: string): DailyTask => ({
       id,
       icon: cropIcon(crop),
+      crop: crop,
       iconBg: cropIconBg(crop),
       title: `Fertilize ${cropLabel(crop)}`,
       detail: feedDetail(crop, info.note),
@@ -770,6 +775,7 @@ export function getNettingReminders(profile: GardenProfile, date: Date): DailyTa
     tasks.push({
       id: `net-${crop}-${date.getFullYear()}`,
       icon: cropIcon(crop),
+      crop: crop,
       iconBg: cropIconBg(crop),
       title: `Net your ${cropLabel(crop).toLowerCase()} against birds`,
       detail: 'Birds find ripening fruit fast, often the day before you would pick it. Drape bird netting over the plants now, before the fruit colors up, and pin the edges down so birds cannot get underneath.',
@@ -852,6 +858,7 @@ export function getTreeWateringReminders(profile: GardenProfile, date: Date): Da
     tasks.push({
       id: `treewater-${crop}-${dateKey(date)}`,
       icon: cropIcon(crop),
+      crop: crop,
       iconBg: cropIconBg(crop),
       title: `Water ${cropLabel(crop)}`,
       detail: info.note,
@@ -911,6 +918,7 @@ export function getSeedCollectionReminders(profile: GardenProfile, date: Date): 
     tasks.push({
       id: `seeds-${h.id}`,
       icon: cropIcon(h.crop),
+      crop: h.crop,
       iconBg: cropIconBg(h.crop),
       title: `Collect seeds from ${cropLabel(h.crop)}`,
       detail: 'Let seed pods or fruit dry fully before collecting, then store them somewhere cool and dry for next season.',
@@ -981,6 +989,22 @@ export function harvestWindowsFor(profile: GardenProfile, date: Date): HarvestWi
     }
   }
   return windows;
+}
+
+/** When a planted crop's harvest window is estimated to open: the same
+ * projection harvestWindowsFor uses (SEASON_SHAPE applied to the planted
+ * date). Null for a crop with no planted date, no season shape, or one
+ * whose season is already over. The kitchen "almost ready" reminder uses
+ * this to say a crop is close a few days ahead. */
+export function harvestWindowStart(profile: GardenProfile, crop: CropKey, today: Date = new Date()): Date | null {
+  if (crop === 'other') return null;
+  const shape = SEASON_SHAPE[crop];
+  const plantedDateStr = profile.plantedDates?.[crop];
+  if (!shape || !plantedDateStr) return null;
+  if (isSeasonOver(profile, crop, today)) return null;
+  const planted = new Date(plantedDateStr);
+  const harvestStartDay = (shape.weeks * 7 * (shape.sow + shape.grow)) / 100;
+  return new Date(planted.getTime() + harvestStartDay * 86400000);
 }
 
 export interface SeedWindow {
@@ -1064,6 +1088,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
       tasks.push({
         id: `reminder-${r.id}`,
         icon: crop ? cropIcon(crop) : '🌱',
+        crop: crop ? (crop as CropKey) : undefined,
         iconBg: cropIconBg((crop ?? 'other') as CropKey),
         title: r.title,
         detail: r.body,
@@ -1082,6 +1107,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
     tasks.push({
       id: `harvested-${h.id}`,
       icon: cropIcon(h.crop),
+      crop: h.crop,
       iconBg: cropIconBg(h.crop),
       title: `Picked ${cropLabel(h.crop)}`,
       detail: h.note.trim() || `${h.weightLbs} lb${h.weightLbs === 1 ? '' : 's'} picked`,
@@ -1112,6 +1138,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
       tasks.push({
         id,
         icon: cropIcon(a.crop),
+        crop: a.crop,
         iconBg: cropIconBg(a.crop),
         title: a.headline,
         detail: a.detail,
@@ -1145,6 +1172,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
           tasks.push({
             id: `plant-${crop}-${dateKey(date)}`,
             icon: cropIcon(crop),
+            crop: crop,
             iconBg: cropIconBg(crop),
             title: guidance.headline,
             detail: guidance.detail,
@@ -1165,6 +1193,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
       tasks.push({
         id,
         icon: cropIcon(crop),
+        crop: crop,
         iconBg: cropIconBg(crop),
         title: `Sow more ${cropLabel(crop)}`,
         detail: info.note,
@@ -1230,6 +1259,7 @@ export function seasonOverTasks(profile: GardenProfile, today: Date): DailyTask[
     tasks.push({
       id: `seasonover-${crop}-${dateKey(fit.seasonEnd)}`,
       icon: cropIcon(crop),
+      crop: crop,
       iconBg: cropIconBg(crop),
       title: `Clear out ${cropLabel(crop)}`,
       detail: `Cold weather ends the season for ${cropLabel(crop)}. Harvest anything left, then pull the plants and compost them.${next}`,
@@ -1351,7 +1381,7 @@ export type SeedStep = 'start' | 'harden' | 'transplant';
 export function seedStepTask(crop: CropKey, plan: SeedStartPlan, step: SeedStep): DailyTask {
   const label = cropLabel(crop);
   const key = dateKey(plan.transplant);
-  const base = { icon: cropIcon(crop), iconBg: cropIconBg(crop), category: 'tend' as const };
+  const base = { icon: cropIcon(crop), iconBg: cropIconBg(crop), crop, category: 'tend' as const };
   if (step === 'start') {
     return {
       ...base,
@@ -1600,6 +1630,7 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
       tasks.push({
         id: `alert-${a.crop}-${a.headline}-${dateKey(today)}`,
         icon: cropIcon(a.crop),
+        crop: a.crop,
         iconBg: cropIconBg(a.crop),
         title: a.headline,
         detail: a.detail,

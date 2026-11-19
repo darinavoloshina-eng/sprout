@@ -15,7 +15,9 @@ import { GardenProfile, HarvestEntry } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { CropIcon } from '../components/ui';
-import { parseWeightToLbs, UnitSystem, weightLbsToInput } from '../utils/units';
+import { formatWeightLbs, parseWeightToLbs, UnitSystem, weightLbsToInput } from '../utils/units';
+import { countNote, CountInput, estimateLbs, formatDollars, measureFor, pickValue, SCOOP_LABEL } from '../engines/kitchenEngine';
+import { Scoop } from '../content/kitchen';
 
 export interface AddHarvestScreenProps {
   profile: GardenProfile;
@@ -35,16 +37,37 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
   const [note, setNote] = useState(existing?.note ?? '');
   const [isFinalHarvest, setIsFinalHarvest] = useState(existing?.isFinalHarvest ?? false);
 
+  // Most beginners don't own a kitchen scale, so a new pick is logged by
+  // count ("4 cucumbers") or by the handful, turned into an estimated
+  // weight. Editing an existing pick keeps the exact weight it was saved
+  // with, so it opens on weight.
+  const measure = crop ? measureFor(crop) : null;
+  const [mode, setMode] = useState<'count' | 'weight'>(existing ? 'weight' : 'count');
+  const useCount = mode === 'count' && !!measure;
+  const [countText, setCountText] = useState('');
+  const [scoop, setScoop] = useState<Scoop | null>(null);
+  const countInput: CountInput | null = !measure
+    ? null
+    : measure.kind === 'each'
+      ? parseInt(countText, 10) > 0
+        ? { count: parseInt(countText, 10) }
+        : null
+      : scoop
+        ? { scoop }
+        : null;
+  const estimate = useCount && crop && countInput ? estimateLbs(crop, countInput) : null;
+
   const weight = parseFloat(weightText);
-  const canSave = !!crop && !Number.isNaN(weight) && weight > 0;
+  const weightLbs = useCount ? estimate : !Number.isNaN(weight) && weight > 0 ? parseWeightToLbs(weight, units) : null;
+  const canSave = !!crop && weightLbs != null && weightLbs > 0;
 
   function save() {
-    if (!crop || !canSave) return;
+    if (!crop || !canSave || weightLbs == null) return;
     onSave({
       id: existing?.id ?? `${Date.now()}`,
       crop,
-      weightLbs: parseWeightToLbs(weight, units),
-      note: note.trim(),
+      weightLbs,
+      note: note.trim() || (useCount && countInput ? countNote(crop, countInput) : ''),
       dateISO: existing?.dateISO ?? new Date().toISOString(),
       isFinalHarvest,
     });
@@ -77,23 +100,75 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
           ))}
         </View>
 
-        <Text style={styles.fieldLabel}>Weight ({units === 'imperial' ? 'lbs' : 'kg'})</Text>
-        <TextInput
-          style={styles.input}
-          value={weightText}
-          onChangeText={setWeightText}
-          placeholder="0"
-          placeholderTextColor={colors.inkSoft}
-          keyboardType="decimal-pad"
-          accessibilityLabel={units === 'imperial' ? 'Weight in pounds' : 'Weight in kilograms'}
-        />
+        <Text style={styles.fieldLabel}>How much?</Text>
+        {measure ? (
+          <View style={[styles.pillRow, { marginBottom: space.sm }]}>
+            {(['count', 'weight'] as const).map((m) => (
+              <TouchableOpacity
+                key={m}
+                style={[styles.pill, mode === m && styles.pillSelected]}
+                onPress={() => setMode(m)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: mode === m }}
+              >
+                <Text style={mode === m ? styles.pillTextSelected : styles.pillText}>
+                  {m === 'count' ? (measure.kind === 'each' ? 'Count them' : 'By the handful') : 'I weighed it'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+
+        {useCount && measure?.kind === 'each' ? (
+          <View style={styles.countRow}>
+            <TextInput
+              style={[styles.input, styles.countInput]}
+              value={countText}
+              onChangeText={(t) => setCountText(t.replace(/[^0-9]/g, ''))}
+              placeholder="0"
+              placeholderTextColor={colors.inkSoft}
+              keyboardType="number-pad"
+              accessibilityLabel={`How many ${measure.many}`}
+            />
+            <Text style={styles.countUnit}>{parseInt(countText, 10) === 1 ? measure.one : measure.many}</Text>
+          </View>
+        ) : useCount && measure?.kind === 'scoop' ? (
+          <View style={styles.pillRow}>
+            {(['handful', 'bowl', 'bigBowl'] as Scoop[]).map((sc) => (
+              <TouchableOpacity
+                key={sc}
+                style={[styles.pill, scoop === sc && styles.pillSelected]}
+                onPress={() => setScoop(sc)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: scoop === sc }}
+              >
+                <Text style={scoop === sc ? styles.pillTextSelected : styles.pillText}>{SCOOP_LABEL[sc]}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : (
+          <TextInput
+            style={styles.input}
+            value={weightText}
+            onChangeText={setWeightText}
+            placeholder={`0 ${units === 'imperial' ? 'lbs' : 'kg'}`}
+            placeholderTextColor={colors.inkSoft}
+            keyboardType="decimal-pad"
+            accessibilityLabel={units === 'imperial' ? 'Weight in pounds' : 'Weight in kilograms'}
+          />
+        )}
+        {crop && weightLbs != null && weightLbs > 0 ? (
+          <Text style={styles.estimate}>
+            {useCount ? `About ${formatWeightLbs(weightLbs, units)} · ` : ''}about {formatDollars(pickValue({ crop, weightLbs }))} at the store
+          </Text>
+        ) : null}
 
         <Text style={styles.fieldLabel}>Note (optional)</Text>
         <TextInput
           style={styles.input}
           value={note}
           onChangeText={setNote}
-          placeholder="e.g. 4 cucumbers"
+          placeholder={useCount ? 'Anything to remember?' : 'e.g. 4 cucumbers'}
           placeholderTextColor={colors.inkSoft}
           accessibilityLabel="Note"
         />
@@ -215,4 +290,8 @@ const styles = StyleSheet.create({
   },
   saveButtonDisabled: { backgroundColor: colors.disabled },
   saveButtonText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
+  countRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  countInput: { width: 96, fontSize: 18, textAlign: 'center' },
+  countUnit: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.ink },
+  estimate: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: space.sm },
 });

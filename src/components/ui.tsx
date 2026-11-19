@@ -5,6 +5,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,12 +15,28 @@ import {
 import { colors, fonts, radius, space } from '../theme';
 import { CropKey } from '../engines/scheduleEngine';
 import { CROP_BADGE, cropIcon } from '../cropMeta';
+import { cropPhoto } from '../cropPhotos';
+import { IconName, LineIcon } from './icons';
 
 /** A crop's visual identity, wherever it's more than decorative (grids,
- * cards, pickers). Most crops just render their real emoji; the handful
- * with no real emoji of their own (see CROP_BADGE in cropMeta.ts) get a
- * colored two-letter monogram instead of a generic, indistinguishable dot. */
+ * cards, pickers). Every food crop shows its close-up photo in a circle
+ * (see cropPhotos.ts). Anything without a photo (hidden flowers,
+ * "Something else") falls back to its emoji, or, for the few with no real
+ * emoji of their own (see CROP_BADGE in cropMeta.ts), a colored two-letter
+ * monogram. The circle is the same size the monogram badge always was, so
+ * swapping an emoji for a photo doesn't shift a layout. */
 export function CropIcon({ crop, size = 22 }: { crop: CropKey | string; size?: number }) {
+  const photo = cropPhoto(crop);
+  const d = Math.round(size * 1.3);
+  if (photo) {
+    return (
+      <Image
+        source={photo}
+        style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: colors.line }}
+        accessibilityIgnoresInvertColors
+      />
+    );
+  }
   const badge = CROP_BADGE[crop as CropKey];
   if (!badge) {
     return <Text style={{ fontSize: size }}>{cropIcon(crop)}</Text>;
@@ -28,7 +45,7 @@ export function CropIcon({ crop, size = 22 }: { crop: CropKey | string; size?: n
     <View
       style={[
         styles.cropBadge,
-        { width: size * 1.3, height: size * 1.3, borderRadius: (size * 1.3) / 2, backgroundColor: badge.color },
+        { width: d, height: d, borderRadius: d / 2, backgroundColor: badge.color },
       ]}
     >
       <Text style={[styles.cropBadgeText, { fontSize: size * 0.4 }]}>{badge.letters}</Text>
@@ -38,12 +55,12 @@ export function CropIcon({ crop, size = 22 }: { crop: CropKey | string; size?: n
 
 export type TabKey = 'home' | 'garden' | 'calendar' | 'log' | 'settings';
 
-const TABS: { key: TabKey; icon: string; label: string }[] = [
-  { key: 'home', icon: '🏡', label: 'Home' },
-  { key: 'garden', icon: '🌿', label: 'My Garden' },
-  { key: 'calendar', icon: '🗓', label: 'Calendar' },
-  { key: 'log', icon: '🧺', label: 'Harvest' },
-  { key: 'settings', icon: '⚙️', label: 'Settings' },
+const TABS: { key: TabKey; icon: IconName; label: string }[] = [
+  { key: 'home', icon: 'home', label: 'Home' },
+  { key: 'garden', icon: 'sprout', label: 'My Garden' },
+  { key: 'calendar', icon: 'calendar', label: 'Calendar' },
+  { key: 'log', icon: 'basket', label: 'Harvest' },
+  { key: 'settings', icon: 'settings', label: 'Settings' },
 ];
 
 export function TabBar({
@@ -65,7 +82,7 @@ export function TabBar({
             accessibilityRole="button"
             accessibilityState={{ selected }}
           >
-            <Text style={styles.tabIcon}>{tab.icon}</Text>
+            <LineIcon name={tab.icon} size={22} color={selected ? colors.pine : colors.inkSoft} />
             <Text style={selected ? styles.tabLabelActive : styles.tabLabel}>{tab.label}</Text>
           </TouchableOpacity>
         );
@@ -261,7 +278,6 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
   },
   tabItem: { flex: 1, alignItems: 'center', gap: 4 },
-  tabIcon: { fontSize: 18 },
   tabLabel: { fontFamily: fonts.bodySemiBold, fontSize: 10, color: colors.inkSoft },
   tabLabelActive: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.pine },
   cropBadge: { alignItems: 'center', justifyContent: 'center' },

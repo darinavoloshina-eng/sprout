@@ -21,7 +21,7 @@
 // react-native-svg rather than a bundled image asset so it stays crisp at
 // any device scale with nothing extra to ship.
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, space } from '../theme';
 import { OwlMark } from '../components/OwlMark';
@@ -29,16 +29,29 @@ import { OwlMark } from '../components/OwlMark';
 // The tagline is fully in by ~1s; this leaves a beat to read it.
 const MIN_DISPLAY_MS = 1750;
 
+// If the fonts somehow never load, start anyway rather than hang here.
+const FONT_WAIT_MAX_MS = 800;
+
 export interface SplashScreenProps {
   onFinish: () => void;
+  /** The brand fonts (App.tsx's useFonts). The wordmark waits for them so
+   * it never flashes in the system font first. */
+  fontsLoaded?: boolean;
 }
 
-export default function SplashScreen({ onFinish }: SplashScreenProps) {
+export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScreenProps) {
+  const [fontWaitOver, setFontWaitOver] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setFontWaitOver(true), FONT_WAIT_MAX_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const ready = fontsLoaded || fontWaitOver;
   const markOpacity = useRef(new Animated.Value(0)).current;
   const markRise = useRef(new Animated.Value(14)).current;
   const taglineOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (!ready) return;
     Animated.sequence([
       Animated.parallel([
         Animated.timing(markOpacity, {
@@ -66,9 +79,10 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
     return () => clearTimeout(timer);
     // onFinish is passed a fresh inline callback from App.tsx on every
     // render; keying this off it would restart the timer, so it's
-    // deliberately excluded — this effect is meant to run exactly once.
+    // deliberately excluded — this effect is meant to run exactly once,
+    // as soon as the fonts are ready.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
   return (
     <View style={styles.screen}>
@@ -92,7 +106,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.iconCream,
+    backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -106,7 +120,7 @@ const styles = StyleSheet.create({
   // for either font sidesteps the reflow entirely.
   wordmark: {
     fontFamily: fonts.heading,
-    fontSize: 30,
+    fontSize: 36,
     color: colors.pine,
     marginTop: space.md,
     width: 280,
@@ -121,8 +135,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     textAlign: 'center',
-    fontFamily: fonts.body,
-    fontSize: 13,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 15,
     color: colors.inkSoft,
   },
 });

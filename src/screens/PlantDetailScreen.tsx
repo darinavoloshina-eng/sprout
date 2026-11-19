@@ -8,7 +8,11 @@
 import React, { useState } from 'react';
 import { Alert, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, radius, space } from '../theme';
-import { TabBar, TabKey } from '../components/ui';
+import { CropIcon, TabBar, TabKey } from '../components/ui';
+import { LineIcon } from '../components/icons';
+import { Recipe } from '../content/recipes';
+import { recipePhoto } from '../content/recipePhotos';
+import { CropKey } from '../engines/scheduleEngine';
 import { COMMISSION_NOTE } from '../affiliate';
 
 export interface PhotoTile {
@@ -26,6 +30,12 @@ export interface NoteTile {
 export interface PlantDetailScreenProps {
   cropName?: string;
   cropIcon?: string;
+  /** The crop itself, so the header can show its photo (cropIcon is the
+   * emoji fallback for crops without one). */
+  crop?: CropKey;
+  /** This crop's star recipe, if it has one: a "From the kitchen" card. */
+  recipe?: Recipe | null;
+  onOpenRecipe?: () => void;
   dayNumber?: number;
   weekNumber?: number;
   stageLabel?: string;
@@ -88,6 +98,9 @@ const DEFAULT_STATS = [
 export default function PlantDetailScreen({
   cropName = 'Tomatoes',
   cropIcon = '🍅',
+  crop,
+  recipe,
+  onOpenRecipe,
   dayNumber = 111,
   weekNumber = 11,
   stageLabel = 'FRUITING',
@@ -178,7 +191,7 @@ export default function PlantDetailScreen({
               {metaLine ?? `DAY ${dayNumber} · WEEK ${weekNumber} · ${stageLabel}`}
             </Text>
           </View>
-          <Text style={styles.headerIcon}>{cropIcon}</Text>
+          {crop ? <CropIcon crop={crop} size={34} /> : <Text style={styles.headerIcon}>{cropIcon}</Text>}
         </View>
 
         <View style={styles.hero}>
@@ -196,7 +209,7 @@ export default function PlantDetailScreen({
             </>
           ) : (
             <TouchableOpacity style={styles.heroEmpty} onPress={onAddPhoto} accessibilityRole="button">
-              <Text style={styles.heroIcon}>🌿</Text>
+              <LineIcon name="camera" size={30} color={colors.pine} />
               <Text style={styles.heroTitle}>Today's photo</Text>
               <Text style={styles.heroSub}>Tap to add</Text>
             </TouchableOpacity>
@@ -308,6 +321,27 @@ export default function PlantDetailScreen({
         ) : null}
         {fertilizer ? <Text style={styles.feedNote}>{COMMISSION_NOTE}</Text> : null}
 
+        {recipe && onOpenRecipe ? (
+          <TouchableOpacity
+            style={styles.recipeCard}
+            onPress={onOpenRecipe}
+            accessibilityRole="button"
+            accessibilityLabel={`From the kitchen: ${recipe.title}, ${recipe.time}`}
+          >
+            {recipePhoto(recipe.crop) ? (
+              <Image source={recipePhoto(recipe.crop)!} style={styles.recipeThumb} accessibilityIgnoresInvertColors />
+            ) : null}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.recipeEyebrow}>From the kitchen</Text>
+              <Text style={styles.recipeTitle} numberOfLines={3}>
+                {recipe.title}
+              </Text>
+              <Text style={styles.recipeMeta}>{recipe.time} · {recipe.serves}</Text>
+            </View>
+            <Text style={styles.recipeChevron}>›</Text>
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.statsRow}>
           {stats.map((s) => (
             <View key={s.label} style={styles.statTile}>
@@ -323,16 +357,17 @@ export default function PlantDetailScreen({
             onPress={heroPhotoUri ? onRetakePhoto : onAddPhoto}
             accessibilityRole="button"
           >
-            <Text style={styles.ctaText}>
-              {heroPhotoUri ? "📷 Retake today's photo" : "📷 Add today's photo"}
-            </Text>
+            <View style={styles.ctaInner}>
+              <LineIcon name="camera" size={19} color={colors.ink} />
+              <Text style={styles.ctaText}>{heroPhotoUri ? "Retake today's photo" : "Add today's photo"}</Text>
+            </View>
           </TouchableOpacity>
         ) : null}
 
         {onDiagnose ? (
           <TouchableOpacity style={styles.diagnoseRow} onPress={onDiagnose} accessibilityRole="button">
             <View style={styles.diagnoseIconWrap}>
-              <Text style={styles.diagnoseIconText}>🔍</Text>
+              <LineIcon name="search" size={20} color={colors.pine} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.diagnoseTitle}>Diagnose this plant</Text>
@@ -439,7 +474,7 @@ const styles = StyleSheet.create({
   backCircle: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: 20,
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
@@ -483,7 +518,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   heroActionBtn: {
-    backgroundColor: 'rgba(31,61,43,0.86)',
+    backgroundColor: 'rgba(20,80,63,0.86)',
     borderRadius: 10,
     paddingVertical: 7,
     paddingHorizontal: 12,
@@ -497,7 +532,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 11,
     left: 12,
-    backgroundColor: 'rgba(31,61,43,0.86)',
+    backgroundColor: 'rgba(20,80,63,0.86)',
     borderRadius: 8,
     paddingVertical: 4,
     paddingHorizontal: 8,
@@ -613,7 +648,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.selectedBg,
-    borderRadius: 13,
+    borderRadius: 20,
     padding: 11,
     paddingHorizontal: 12,
     marginTop: 2,
@@ -643,12 +678,12 @@ const styles = StyleSheet.create({
   statLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft, marginTop: 4 },
   cta: {
     backgroundColor: colors.mustard,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 14,
     alignItems: 'center',
     marginBottom: 4,
   },
-  ctaText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine },
+  ctaText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
   // Same card as Home's "Diagnose a plant" row, so the two read as one feature.
   diagnoseRow: {
     flexDirection: 'row',
@@ -657,7 +692,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     paddingHorizontal: 14,
   },
@@ -721,4 +756,25 @@ const styles = StyleSheet.create({
   },
   noteSaveButtonDisabled: { backgroundColor: colors.disabled },
   noteSaveButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
+  ctaInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  recipeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.pea,
+    borderRadius: 24,
+    padding: 10,
+    paddingRight: 14,
+  },
+  recipeThumb: { width: 70, height: 82, borderTopLeftRadius: 35, borderTopRightRadius: 35, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.line },
+  recipeEyebrow: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 11.5,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: colors.peaInk,
+  },
+  recipeTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 23, color: colors.ink, marginTop: 2 },
+  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 3 },
+  recipeChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
 });

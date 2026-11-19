@@ -21,8 +21,8 @@ import { ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { GardenProfile } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { cropLabel } from '../cropMeta';
-import { computeLongestStreak } from '../engines/taskEngine';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
+import { formatDollars, seasonTotals } from '../engines/kitchenEngine';
 
 export interface SeasonRecapScreenProps {
   profile: GardenProfile;
@@ -34,6 +34,8 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
   const harvests = profile.harvests ?? [];
   const totalLbs = harvests.reduce((sum, h) => sum + h.weightLbs, 0);
   const units: UnitSystem = profile.units ?? 'imperial';
+  const season = seasonTotals(profile, year);
+  const dollars = season.dollars;
 
   const byCrop = new Map<string, number>();
   for (const h of harvests) byCrop.set(h.crop, (byCrop.get(h.crop) ?? 0) + h.weightLbs);
@@ -42,7 +44,6 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
     .slice(0, 2);
 
   const taskCount = Object.keys(profile.taskCompletions ?? {}).length;
-  const longestStreak = computeLongestStreak(profile);
 
   const daysLogging = harvests.length
     ? Math.max(
@@ -54,9 +55,13 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
     : null;
 
   const summaryLines = [
-    totalLbs > 0 ? `I grew ${formatWeightLbs(totalLbs, units)} of food this year with GardenWise.` : null,
+    dollars > 0
+      ? `I grew ${formatDollars(dollars)} of food this year with GardenWise.`
+      : totalLbs > 0
+        ? `I grew ${formatWeightLbs(totalLbs, units)} of food this year with GardenWise.`
+        : null,
     taskCount > 0
-      ? `${taskCount} garden ${taskCount === 1 ? 'task' : 'tasks'} done, longest streak ${longestStreak} ${longestStreak === 1 ? 'day' : 'days'}.`
+      ? `${taskCount} garden ${taskCount === 1 ? 'task' : 'tasks'} done.`
       : null,
   ].filter(Boolean);
 
@@ -95,17 +100,24 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
           </View>
 
           <Text style={styles.headline}>
-            {totalLbs > 0
-              ? `I grew ${formatWeightLbs(totalLbs, units)}\nof food this year`
-              : 'My garden,\nthis year'}
+            {dollars > 0
+              ? `I grew ${formatDollars(dollars)}\nof food this year`
+              : totalLbs > 0
+                ? `I grew ${formatWeightLbs(totalLbs, units)}\nof food this year`
+                : 'My garden,\nthis year'}
           </Text>
+          {dollars > 0 ? (
+            <Text style={styles.valueNote}>
+              {formatWeightLbs(season.lbs, units)} picked · what it would cost at the store
+            </Text>
+          ) : null}
 
           {topCrops.length > 0 ? (
             <View style={styles.statTileRow}>
               {topCrops.map(([crop, lbs]) => (
                 <View key={crop} style={styles.statTile}>
                   <Text style={styles.statTileValue}>{formatWeightLbs(lbs, units)}</Text>
-                  <Text style={styles.statTileLabel}>{cropLabel(crop).toLowerCase()}</Text>
+                  <Text style={styles.statTileLabel}>{/^(Swiss|Brussels)\b/.test(cropLabel(crop)) ? cropLabel(crop) : cropLabel(crop).toLowerCase()}</Text>
                 </View>
               ))}
             </View>
@@ -122,7 +134,7 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
               <View style={styles.numberRow}>
                 <Text style={styles.numberValue}>{taskCount}</Text>
                 <Text style={styles.numberLabel}>
-                  {taskCount === 1 ? 'task' : 'tasks'} finished{longestStreak > 0 ? `, longest streak ${longestStreak} ${longestStreak === 1 ? 'day' : 'days'}` : ''}
+                  {taskCount === 1 ? 'task' : 'tasks'} finished
                 </Text>
               </View>
             ) : null}
@@ -161,7 +173,7 @@ const styles = StyleSheet.create({
   closeCircle: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -185,7 +197,7 @@ const styles = StyleSheet.create({
   cardMark: { fontFamily: fonts.monoSemiBold, fontSize: 10, color: colors.inkSoft },
   headline: { fontFamily: fonts.heading, fontSize: 27, lineHeight: 31, color: colors.ink, marginBottom: 16 },
   statTileRow: { flexDirection: 'row', gap: 9, marginBottom: 16 },
-  statTile: { flex: 1, backgroundColor: colors.paper, borderRadius: 15, padding: 13, paddingHorizontal: 12 },
+  statTile: { flex: 1, backgroundColor: colors.paper, borderRadius: 20, padding: 13, paddingHorizontal: 12 },
   statTileValue: { fontFamily: fonts.monoSemiBold, fontSize: 20, color: colors.pine },
   statTileLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft, marginTop: 3 },
   numberRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
@@ -212,6 +224,7 @@ const styles = StyleSheet.create({
     marginTop: space.xl,
   },
   actionRow: { flexDirection: 'row', gap: 9, marginBottom: 14 },
-  shareButton: { flex: 1, backgroundColor: colors.mustard, borderRadius: 15, padding: 15, alignItems: 'center' },
-  shareButtonText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine },
+  shareButton: { flex: 1, backgroundColor: colors.mustard, borderRadius: 20, padding: 15, alignItems: 'center' },
+  shareButtonText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
+  valueNote: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: -6, marginBottom: 14 },
 });

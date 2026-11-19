@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     paddingHorizontal: 14,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },

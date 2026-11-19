@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as StoreReview from 'expo-store-review';
+import * as Notifications from 'expo-notifications';
 import { isReviewMoment } from './src/reviewPrompt';
 import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
-import { useFonts, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
-import {
-  WorkSans_400Regular,
-  WorkSans_500Medium,
-  WorkSans_600SemiBold,
-  WorkSans_700Bold,
-} from '@expo-google-fonts/work-sans';
-import { IBMPlexMono_500Medium, IBMPlexMono_600SemiBold } from '@expo-google-fonts/ibm-plex-mono';
+import { useFonts } from 'expo-font';
+import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display';
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import SplashScreen from './src/screens/SplashScreen';
+import RecipeScreen from './src/screens/RecipeScreen';
+import { formatDollars, pickValue } from './src/engines/kitchenEngine';
+import NicePickScreen from './src/screens/NicePickScreen';
+import { recipeFor } from './src/content/recipes';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import TriageScreen from './src/screens/TriageScreen';
@@ -75,7 +75,9 @@ type Screen =
   | 'log'
   | 'addHarvest'
   | 'seedGuide'
-  | 'calendar';
+  | 'calendar'
+  | 'recipe'
+  | 'nicePick';
 
 function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -125,6 +127,10 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
   const cropLbs = (profile.harvests ?? [])
     .filter((h) => h.crop === crop)
     .reduce((sum, h) => sum + h.weightLbs, 0);
+  // What this crop's picks would cost at the store (kitchenEngine).
+  const cropValue = (profile.harvests ?? [])
+    .filter((h) => h.crop === crop)
+    .reduce((sum, h) => sum + pickValue(h), 0);
   // A task's id is always scoped with the crop it's for (alert-<crop>-...,
   // succession-<crop>-..., feed-<crop>-..., plant-<crop>-...) — no CropKey
   // contains a hyphen, so this substring match can't cross-match another
@@ -170,6 +176,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
   return {
     cropName: cropLabel(crop),
     cropIcon: getCropIcon(crop),
+    crop,
     metaLine: notPlanted ? stage.toUpperCase() : `${bucketLabel} · ${stage.toUpperCase()}`,
     instructionTitle: stage,
     instructionDetail: seedStep ? seedStep.task.detail : notPlanted ? guidance!.detail : season?.detail ?? NEXT_ACTION[crop]?.[bucket] ?? '',
@@ -191,7 +198,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     stats: [
       {
         value: cropLbs > 0 ? formatWeightLbs(cropLbs, units).split(' ')[0] : '0',
-        label: units === 'metric' ? 'kg picked' : 'lbs picked',
+        label: `${units === 'metric' ? 'kg picked' : 'lbs picked'}${cropValue > 0 ? `, about ${formatDollars(cropValue)}` : ''}`,
       },
       { value: `${cropTaskCount}`, label: 'tasks done' },
       { value: `~${SEASON_SHAPE[crop]?.weeks ?? '–'}`, label: 'wk season' },
@@ -232,6 +239,37 @@ export default function App() {
   // PlantDetailScreen's onDiagnose), so it starts on that crop and Back
   // returns there; null means it was opened from Home.
   const [triageCrop, setTriageCrop] = useState<CropKey | null>(null);
+  // The recipe page's crop, and where it was opened from so Back returns there.
+  const [recipeCrop, setRecipeCrop] = useState<CropKey | null>(null);
+  const [recipeFrom, setRecipeFrom] = useState<'home' | 'plant' | 'nicePick'>('home');
+  // The pick just saved, for the "Nice pick!" screen.
+  const [nicePickId, setNicePickId] = useState<string | null>(null);
+  function openRecipe(crop: CropKey, from: 'home' | 'plant' | 'nicePick') {
+    setRecipeCrop(crop);
+    setRecipeFrom(from);
+    setScreen('recipe');
+  }
+  // A tapped "almost ready" reminder opens its recipe once the app is past
+  // the splash (and onboarding). The launch response is cleared once read,
+  // so it doesn't reopen the recipe on every later cold start.
+  const [pendingRecipe, setPendingRecipe] = useState<CropKey | null>(null);
+  useEffect(() => {
+    const handle = (r: Notifications.NotificationResponse | null) => {
+      const c = r?.notification.request.content.data?.recipeCrop;
+      if (typeof c === 'string' && recipeFor(c)) setPendingRecipe(c as CropKey);
+    };
+    Notifications.getLastNotificationResponseAsync()
+      .then((r) => {
+        handle(r);
+        if (r) Notifications.clearLastNotificationResponseAsync().catch(() => {});
+      })
+      .catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
+      handle(r);
+      Notifications.clearLastNotificationResponseAsync().catch(() => {});
+    });
+    return () => sub.remove();
+  }, []);
   // Where Seed starting 101 was opened from, so Back returns there.
   const [seedGuideFrom, setSeedGuideFrom] = useState<'home' | 'calendar' | 'plant'>('home');
   function openSeedGuide(from: 'home' | 'calendar' | 'plant') {
@@ -275,13 +313,11 @@ export default function App() {
   const [recapOpen, setRecapOpen] = useState(false);
 
   const [fontsLoaded] = useFonts({
-    Fraunces_600SemiBold,
-    WorkSans_400Regular,
-    WorkSans_500Medium,
-    WorkSans_600SemiBold,
-    WorkSans_700Bold,
-    IBMPlexMono_500Medium,
-    IBMPlexMono_600SemiBold,
+    DMSerifDisplay_400Regular,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
   });
 
   useEffect(() => {
@@ -297,6 +333,13 @@ export default function App() {
       setScreen(profile ? 'home' : 'onboarding');
     }
   }, [profileLoaded, fontsLoaded, splashDone, screen, profile]);
+
+  useEffect(() => {
+    if (pendingRecipe && profile && screen !== 'splash' && screen !== 'onboarding') {
+      openRecipe(pendingRecipe, 'home');
+      setPendingRecipe(null);
+    }
+  }, [pendingRecipe, profile, screen]);
 
   const handleProfileChange = useCallback((p: GardenProfile) => setProfile(p), []);
 
@@ -509,7 +552,7 @@ export default function App() {
     return (
       <>
         <StatusBar barStyle="dark-content" />
-        <SplashScreen onFinish={() => setSplashDone(true)} />
+        <SplashScreen onFinish={() => setSplashDone(true)} fontsLoaded={fontsLoaded} />
       </>
     );
   }
@@ -547,6 +590,7 @@ export default function App() {
             setSelectedCrop(crop);
             setScreen('plant');
           }}
+          onOpenRecipe={(crop) => openRecipe(crop, 'home')}
           activeTab="home"
           onTabPress={handleTabPress}
         />
@@ -634,7 +678,27 @@ export default function App() {
           }}
           onToggleIndoorStart={() => toggleIndoorStart(selectedCrop)}
           onOpenSeedGuide={() => openSeedGuide('plant')}
+          recipe={recipeFor(selectedCrop)}
+          onOpenRecipe={() => openRecipe(selectedCrop, 'plant')}
           activeTab="garden"
+          onTabPress={handleTabPress}
+        />
+      )}
+
+      {screen === 'recipe' && recipeCrop && recipeFor(recipeCrop) && (
+        <RecipeScreen
+          recipe={recipeFor(recipeCrop)!}
+          backLabel={
+            recipeFrom === 'plant' && selectedCrop
+              ? `Back to ${cropLabel(selectedCrop)}`
+              : recipeFrom === 'nicePick'
+                ? 'Back'
+                : 'Back to today'
+          }
+          onBack={() =>
+            setScreen(recipeFrom === 'plant' && selectedCrop ? 'plant' : recipeFrom === 'nicePick' && nicePickId ? 'nicePick' : 'home')
+          }
+          activeTab={recipeFrom === 'plant' ? 'garden' : recipeFrom === 'nicePick' ? 'log' : 'home'}
           onTabPress={handleTabPress}
         />
       )}
@@ -704,9 +768,28 @@ export default function App() {
                 ? harvests.map((h) => (h.id === entry.id ? entry : h))
                 : [...harvests, entry],
             };
+            const isNew = !harvests.some((h) => h.id === entry.id);
             setProfile(updated);
             saveProfile(updated).catch(() => {});
-            setScreen('log');
+            // A new pick gets the "Nice pick!" moment; an edit goes straight back.
+            if (isNew) {
+              setNicePickId(entry.id);
+              setScreen('nicePick');
+            } else {
+              setScreen('log');
+            }
+          }}
+        />
+      )}
+
+      {screen === 'nicePick' && profile && nicePickId && (profile.harvests ?? []).some((h) => h.id === nicePickId) && (
+        <NicePickScreen
+          profile={profile}
+          entry={(profile.harvests ?? []).find((h) => h.id === nicePickId)!}
+          onDone={() => setScreen('log')}
+          onOpenRecipe={() => {
+            const pick = (profile.harvests ?? []).find((h) => h.id === nicePickId);
+            if (pick) openRecipe(pick.crop, 'nicePick');
           }}
         />
       )}

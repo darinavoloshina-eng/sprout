@@ -2,7 +2,7 @@
 // Screens 4a (active day) and 4b (quiet day) from the design handoff —
 // replaces the old watering-schedule dashboard entirely, per the README:
 // "a task list personalized by crop is a commodity." Task completion,
-// streaks, and today's task list are all real (see taskEngine.ts).
+// and today's task list are all real (see taskEngine.ts).
 //
 // 5e (offline) is real too: this app is already local-storage-first, so
 // task completion, harvest logging, and photo capture all keep working
@@ -22,7 +22,7 @@
 // pings the app doesn't send would be worse than not mentioning it.
 
 import React, { useMemo, useState } from 'react';
-import { Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import { CropKey, computeSchedule } from '../engines/scheduleEngine';
@@ -30,8 +30,6 @@ import { PlantedBucket } from '../engines/alertsEngine';
 import {
   DailyTask,
   WateringNote,
-  computeLongestStreak,
-  computeStreak,
   effectiveBucket,
   getTodayTasks,
   isSeedStartTask,
@@ -56,6 +54,10 @@ import { bedCrops, cropLabel } from '../cropMeta';
 import { NEXT_ACTION, STAGE_HEADLINE, BUCKET_LABEL } from '../plantStageContent';
 import { plantingGuidanceFor } from '../engines/plantingGuide';
 import { CropIcon, TabBar, TabKey } from '../components/ui';
+import { IconName, LineIcon } from '../components/icons';
+import { cropPhoto } from '../cropPhotos';
+import { dailyRecipe } from '../engines/recipeEngine';
+import { recipePhoto } from '../content/recipePhotos';
 import { OwlMark } from '../components/OwlMark';
 import { useToday } from '../hooks/useToday';
 import { isOutOfSeason, isSeasonOver, seasonNote } from '../engines/seasonFit';
@@ -129,12 +131,12 @@ function ProgressRing({ fraction }: { fraction: number }) {
   const clamped = Math.max(0, Math.min(1, fraction));
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: [{ rotate: '-90deg' }] }}>
-      <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.15)" strokeWidth={strokeWidth} fill="none" />
+      <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(42,24,16,0.12)" strokeWidth={strokeWidth} fill="none" />
       <Circle
         cx={size / 2}
         cy={size / 2}
         r={r}
-        stroke={colors.mustard}
+        stroke={colors.pine}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeDasharray={`${c} ${c}`}
@@ -154,6 +156,7 @@ export default function HomeScreen({
   onOpenLog,
   onOpenAddHarvest,
   onAddPhotoFor,
+  onOpenRecipe,
   activeTab = 'home',
   onTabPress,
 }: {
@@ -166,6 +169,8 @@ export default function HomeScreen({
   onOpenLog: () => void;
   onOpenAddHarvest: () => void;
   onAddPhotoFor: (crop: CropKey) => void;
+  /** Opens a crop's star recipe (the "Cook from your garden" card). */
+  onOpenRecipe?: (crop: CropKey) => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }) {
@@ -193,8 +198,6 @@ export default function HomeScreen({
     );
     return [...list, ...kept];
   }, [profile, today, keptDone]);
-  const streak = computeStreak(profile, today);
-  const longestStreak = computeLongestStreak(profile);
 
   function handleToggle(taskId: string) {
     const task = tasks.find((t) => t.id === taskId);
@@ -336,6 +339,15 @@ export default function HomeScreen({
         ? 'All done for today'
         : `${leftCount} ${leftCount === 1 ? 'thing' : 'things'} left`;
 
+  // The new look drops the "N things left" count headline (the list and
+  // the progress card already show it); the other headlines still say
+  // something the list doesn't, so they stay.
+  const isCountTitle = isColdStart ? coldLeft > 0 : totalCount > 0 && leftCount > 0;
+
+  // "Cook from your garden": today's star recipe (same all day, new each day).
+  const todaysRecipe = useMemo(() => dailyRecipe(profile, today), [profile, today]);
+  const todaysRecipePhoto = todaysRecipe ? recipePhoto(todaysRecipe.crop) : null;
+
   const totalLbs = (profile.harvests ?? []).reduce((sum, h) => sum + h.weightLbs, 0);
   const units: UnitSystem = profile.units ?? 'imperial';
 
@@ -415,13 +427,8 @@ export default function HomeScreen({
         <View style={styles.headerRow}>
           <View style={styles.headerText}>
             <Text style={styles.eyebrow}>{dateLabel}</Text>
-            <Text style={styles.title}>{title}</Text>
+            {!isCountTitle ? <Text style={styles.title}>{title}</Text> : null}
           </View>
-          {streak > 0 ? (
-            <View style={styles.streakPill}>
-              <Text style={styles.streakText}>🔥 {streak} {streak === 1 ? 'day' : 'days'}</Text>
-            </View>
-          ) : null}
         </View>
 
         {profile.weather ? (
@@ -468,11 +475,12 @@ export default function HomeScreen({
             {careTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>In your garden</Text>
-                <View style={{ gap: space.sm }}>
-                  {careTasks.map((t) => (
+                <View style={styles.taskGroup}>
+                  {careTasks.map((t, i) => (
                     <TaskRow
                       key={t.id}
                       task={t}
+                      first={i === 0}
                       completedAt={isTaskComplete(profile, t.id)}
                       onToggle={() => handleToggle(t.id)}
                       onOpenGuide={() => onOpenSeedGuide()}
@@ -485,11 +493,12 @@ export default function HomeScreen({
             {seedTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Seed starting</Text>
-                <View style={{ gap: space.sm }}>
-                  {seedTasks.map((t) => (
+                <View style={styles.taskGroup}>
+                  {seedTasks.map((t, i) => (
                     <TaskRow
                       key={t.id}
                       task={t}
+                      first={i === 0}
                       completedAt={isTaskComplete(profile, t.id)}
                       onToggle={() => handleToggle(t.id)}
                       onOpenGuide={() => onOpenSeedGuide()}
@@ -515,11 +524,12 @@ export default function HomeScreen({
             {coldStartTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Get ready</Text>
-                <View style={{ gap: space.sm }}>
-                  {coldStartTasks.map((t) => (
+                <View style={styles.taskGroup}>
+                  {coldStartTasks.map((t, i) => (
                     <TaskRow
                       key={t.id}
                       task={t}
+                      first={i === 0}
                       completedAt={isTaskComplete(profile, t.id)}
                       onToggle={() => handleToggle(t.id)}
                       onOpenGuide={() => onOpenSeedGuide()}
@@ -540,11 +550,8 @@ export default function HomeScreen({
               <ProgressRing fraction={totalCount ? doneCount / totalCount : 0} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.progressTitle}>
-                  {leftCount === 0 ? "Nice, everything's done" : 'Finish today to keep your streak'}
+                  {leftCount === 0 ? "Nice, everything's done" : `${doneCount} of ${totalCount} done today`}
                 </Text>
-                {longestStreak > 0 ? (
-                  <Text style={styles.progressSub}>Your longest run is {longestStreak} days.</Text>
-                ) : null}
               </View>
             </View>
 
@@ -553,11 +560,12 @@ export default function HomeScreen({
             {jobTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Today</Text>
-                <View style={{ gap: space.sm }}>
-                  {jobTasks.map((t) => (
+                <View style={styles.taskGroup}>
+                  {jobTasks.map((t, i) => (
                     <TaskRow
                       key={t.id}
                       task={t}
+                      first={i === 0}
                       completedAt={isTaskComplete(profile, t.id)}
                       onToggle={() => handleToggle(t.id)}
                       onOpenGuide={() => onOpenSeedGuide()}
@@ -603,7 +611,7 @@ export default function HomeScreen({
                 onPress={openAddPhoto}
                 accessibilityRole="button"
               >
-                <Text style={styles.shortcutIcon}>{topNotPlanted ? '🌱' : '📷'}</Text>
+                <LineIcon name={topNotPlanted ? 'sprout' : 'camera'} size={24} color={colors.pine} />
                 <Text style={styles.shortcutLabel}>{topNotPlanted ? 'Plant it' : 'Add a photo'}</Text>
                 {topNotPlanted ? (
                   <Text style={styles.shortcutSub}>{topGuidance!.headline}</Text>
@@ -612,7 +620,7 @@ export default function HomeScreen({
                 ) : null}
               </TouchableOpacity>
               <TouchableOpacity style={styles.shortcut} onPress={onOpenAddHarvest} accessibilityRole="button">
-                <Text style={styles.shortcutIcon}>🧺</Text>
+                <LineIcon name="basket" size={24} color={colors.pine} />
                 <Text style={styles.shortcutLabel}>Log a pick</Text>
                 <Text style={styles.shortcutSub}>
                   {totalLbs > 0 ? `${formatWeightLbs(totalLbs, units)} so far` : 'Nothing yet'}
@@ -623,11 +631,14 @@ export default function HomeScreen({
             {readyToPick.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Ready to pick right now</Text>
-                <View style={{ gap: space.sm }}>
-                  {readyToPick.map((c) => (
-                    <View key={c} style={styles.pickRow}>
-                      <Text style={styles.pickTitle}>{cropLabel(c)}</Text>
-                      <Text style={styles.pickSub}>{STAGE_HEADLINE[c]?.w8 ?? ''}</Text>
+                <View style={styles.taskGroup}>
+                  {readyToPick.map((c, i) => (
+                    <View key={c} style={[styles.pickRow, i > 0 && styles.groupDivider]}>
+                      <CropIcon crop={c} size={31} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.pickTitle}>{cropLabel(c)}</Text>
+                        <Text style={styles.pickSub}>{STAGE_HEADLINE[c]?.w8 ?? ''}</Text>
+                      </View>
                     </View>
                   ))}
                 </View>
@@ -651,28 +662,51 @@ export default function HomeScreen({
           </>
         )}
 
+        {todaysRecipe && onOpenRecipe ? (
+          <TouchableOpacity
+            style={styles.recipeCard}
+            onPress={() => onOpenRecipe(todaysRecipe.crop)}
+            accessibilityRole="button"
+            accessibilityLabel={`Cook from your garden: ${todaysRecipe.title}, ${todaysRecipe.time}`}
+          >
+            {todaysRecipePhoto ? (
+              <Image source={todaysRecipePhoto} style={styles.recipeThumb} accessibilityIgnoresInvertColors />
+            ) : null}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.recipeEyebrow}>Cook from your garden</Text>
+              <Text style={styles.recipeTitle} numberOfLines={3}>
+                {todaysRecipe.title}
+              </Text>
+              <Text style={styles.recipeMeta}>
+                {todaysRecipe.time} · {cropLabel(todaysRecipe.crop)}
+              </Text>
+            </View>
+            <Text style={styles.recipeChevron}>›</Text>
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.spacer} />
 
         {isColdStart || totalCount > 0 ? (
           <View style={styles.shortcutRow}>
             <TouchableOpacity
-              style={styles.shortcut}
+              style={styles.pillButton}
               onPress={openAddPhoto}
               accessibilityRole="button"
             >
-              <Text style={styles.shortcutIcon}>{topNotPlanted ? '🌱' : '📷'}</Text>
-              <Text style={styles.shortcutLabel}>{topNotPlanted ? 'Plant it' : 'Add a photo'}</Text>
+              <LineIcon name={topNotPlanted ? 'sprout' : 'camera'} size={19} color={colors.ink} />
+              <Text style={styles.pillButtonText}>{topNotPlanted ? 'Plant it' : 'Add a photo'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.shortcut} onPress={onOpenAddHarvest} accessibilityRole="button">
-              <Text style={styles.shortcutIcon}>🧺</Text>
-              <Text style={styles.shortcutLabel}>Log a pick</Text>
+            <TouchableOpacity style={styles.pillButton} onPress={onOpenAddHarvest} accessibilityRole="button">
+              <LineIcon name="basket" size={19} color={colors.ink} />
+              <Text style={styles.pillButtonText}>Log a pick</Text>
             </TouchableOpacity>
           </View>
         ) : null}
 
         <TouchableOpacity style={styles.diagnoseRow} onPress={onOpenTriage} accessibilityRole="button">
           <View style={styles.diagnoseIconWrap}>
-            <Text style={styles.diagnoseIconText}>🔍</Text>
+            <LineIcon name="search" size={20} color={colors.pine} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.diagnoseTitle}>Diagnose a plant</Text>
@@ -785,15 +819,17 @@ function WateringCard({
   const body = (
     <>
       <View style={styles.waterHead}>
-        <Text style={styles.waterIcon}>{!bed && rainNote ? '🌧️' : '💧'}</Text>
+        <View style={styles.waterIconWrap}>
+          <LineIcon name={!bed && rainNote ? 'rain' : 'can'} size={26} color={colors.pine} />
+        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.waterEyebrow}>Today's watering</Text>
-          <Text style={[styles.waterTitle, done && styles.taskTitleDone]}>{title}</Text>
+          <Text style={[styles.waterTitle, done && styles.waterTitleDone]}>{title}</Text>
           {sub ? <Text style={styles.waterSub}>{sub}</Text> : null}
         </View>
         {due ? (
-          <View style={[styles.checkCircle, done && styles.checkCircleDone]}>
-            {done ? <Text style={styles.checkMark}>✓</Text> : null}
+          <View style={[styles.waterCheck, done && styles.waterCheckDone]}>
+            {done ? <Text style={styles.waterCheckMark}>✓</Text> : null}
           </View>
         ) : null}
       </View>
@@ -806,7 +842,7 @@ function WateringCard({
   );
   return due ? (
     <TouchableOpacity
-      style={[styles.waterCard, done && styles.taskRowDone]}
+      style={[styles.waterCard, done && styles.waterCardDone]}
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
@@ -819,28 +855,46 @@ function WateringCard({
   );
 }
 
+// Crop tasks show the crop's photo. Anything else keeps its emoji on a
+// soft tile, except the few chores that have a drawn icon.
+const TASK_LINE_ICON: Record<string, IconName> = { '💧': 'can', '🌱': 'sprout' };
+
+function TaskThumb({ task }: { task: DailyTask }) {
+  const photo = task.crop ? cropPhoto(task.crop) : null;
+  if (photo) {
+    return <Image source={photo} style={styles.taskThumb} accessibilityIgnoresInvertColors />;
+  }
+  const line = TASK_LINE_ICON[task.icon];
+  return (
+    <View style={[styles.taskThumb, styles.taskThumbTile]}>
+      {line ? <LineIcon name={line} size={22} color={colors.pine} /> : <Text style={styles.taskIcon}>{task.icon}</Text>}
+    </View>
+  );
+}
+
 function TaskRow({
   task,
   completedAt,
   onToggle,
   onOpenGuide,
+  first = true,
 }: {
   task: DailyTask;
   completedAt: string | null;
   onToggle: () => void;
   onOpenGuide?: () => void;
+  /** First row in its group: no divider above it. */
+  first?: boolean;
 }) {
   const done = !!completedAt;
   return (
     <TouchableOpacity
-      style={[styles.taskRow, done && styles.taskRowDone]}
+      style={[styles.taskRow, !first && styles.groupDivider, done && styles.taskRowDone]}
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
     >
-      <View style={[styles.checkCircle, done && styles.checkCircleDone]}>
-        {done ? <Text style={styles.checkMark}>✓</Text> : null}
-      </View>
+      <TaskThumb task={task} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{task.title}</Text>
         {done ? (
@@ -874,7 +928,9 @@ function TaskRow({
           </TouchableOpacity>
         ) : null}
       </View>
-      {!done ? <Text style={styles.taskIcon}>{task.icon}</Text> : null}
+      <View style={[styles.checkCircle, done && styles.checkCircleDone]}>
+        {done ? <Text style={styles.checkMark}>✓</Text> : null}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -909,25 +965,22 @@ const styles = StyleSheet.create({
   buyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
   waterCard: {
-    backgroundColor: colors.selectedBg,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    padding: 14,
+    backgroundColor: colors.pine,
+    borderRadius: 24,
+    padding: 16,
   },
-  waterHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  waterIcon: { fontSize: 22, marginTop: 2 },
+  waterHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   waterEyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 1,
+    fontFamily: fonts.bodyBold,
+    fontSize: 11.5,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
-    color: colors.mossGreen,
-    marginBottom: 3,
+    color: colors.pineTag,
+    marginBottom: 2,
   },
-  waterTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  waterSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
-  waterLine: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.ink, marginTop: 6 },
+  waterTitle: { fontFamily: fonts.heading, fontSize: 23, lineHeight: 27, color: colors.onPine },
+  waterSub: { fontFamily: fonts.body, fontSize: 13.5, color: colors.pineFoot, marginTop: 2 },
+  waterLine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.onPine, marginTop: 8 },
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
   content: {
@@ -937,27 +990,15 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   // The title can run to two lines ("Nothing to do today..."): it wraps
-  // and the streak pill keeps its size instead of being pushed off-screen.
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
   headerText: { flex: 1, minWidth: 0 },
   eyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-    marginBottom: 6,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13.5,
+    color: colors.pine,
+    marginBottom: 4,
   },
-  title: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 30, color: colors.pine },
-  streakPill: {
-    flexShrink: 0,
-    marginTop: 14,
-    backgroundColor: colors.sevFyiBg,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: 11,
-  },
-  streakText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.sevFyiText },
+  title: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 33, color: colors.ink },
   currentWeatherRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   currentWeatherIcon: { fontSize: 13 },
   currentWeatherTemp: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
@@ -968,7 +1009,7 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'flex-start',
     backgroundColor: colors.sevFyiBg,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 12,
     paddingHorizontal: 14,
   },
@@ -977,52 +1018,48 @@ const styles = StyleSheet.create({
   progressCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.pine,
+    gap: 12,
+    backgroundColor: colors.sevFyiBg,
     borderRadius: radius.xl,
     padding: 14,
   },
-  progressTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onPine },
-  progressSub: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.pineFoot, marginTop: 3 },
+  progressTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
+  progressSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sevFyiText, marginTop: 2 },
   sectionLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
+    marginBottom: -4,
   },
   taskRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 15,
-    padding: 13,
-    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
-  taskRowDone: { backgroundColor: colors.paper, borderColor: colors.seasonTrack },
+  taskRowDone: { opacity: 0.6 },
   checkCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.mossGreen,
+    width: 26,
+    height: 26,
+    borderRadius: 20,
+    borderWidth: 2.5,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkCircleDone: { backgroundColor: colors.mossGreen, borderColor: colors.mossGreen },
-  checkMark: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 12 },
-  taskTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
+  checkCircleDone: { backgroundColor: colors.pine, borderColor: colors.pine },
+  checkMark: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 13 },
+  taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   taskTitleDone: {
     fontFamily: fonts.bodySemiBold,
     color: colors.inkSoft,
     textDecorationLine: 'line-through',
   },
-  taskDetail: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
-  taskDone: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 },
-  taskIcon: { fontSize: 16 },
+  taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
+  taskDone: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
+  taskIcon: { fontSize: 19 },
   buyNowPill: {
     marginTop: 8,
     alignSelf: 'flex-start',
@@ -1048,100 +1085,82 @@ const styles = StyleSheet.create({
     gap: 11,
     alignItems: 'flex-start',
     backgroundColor: colors.sevSoonBg,
-    borderRadius: 15,
-    padding: 12,
+    borderRadius: radius.xl,
+    padding: 13,
     paddingHorizontal: 14,
   },
   weatherIcon: { fontSize: 15 },
-  weatherTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.clay },
-  weatherBody: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft, marginTop: 2 },
-  frostCard: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: 17,
-    alignItems: 'center',
-  },
-  frostCountdown: { fontFamily: fonts.monoSemiBold, fontSize: 30, color: colors.onPine },
-  frostSub: { fontFamily: fonts.body, fontSize: 12, color: colors.pineFoot, marginTop: 4, textAlign: 'center' },
+  weatherTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.clay },
+  weatherBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.ink, marginTop: 2 },
+  frostCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 18, alignItems: 'center' },
+  frostCountdown: { fontFamily: fonts.heading, fontSize: 36, color: colors.onPine },
+  frostSub: { fontFamily: fonts.body, fontSize: 13.5, color: colors.pineFoot, marginTop: 4, textAlign: 'center' },
   frostFootnote: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.inkSoft },
-  reasonCard: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: 17,
-  },
-  reasonTitle: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 22, color: colors.onPine, marginBottom: 7 },
-  reasonBody: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.pineFoot },
+  reasonCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 18 },
+  reasonTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 26, color: colors.onPine, marginBottom: 6 },
+  reasonBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.pineFoot },
   shortcutRow: { flexDirection: 'row', gap: space.sm },
   shortcut: {
     flex: 1,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: radius.xl,
     paddingVertical: 15,
     paddingHorizontal: 12,
     alignItems: 'center',
     gap: 6,
   },
-  shortcutHighlight: { borderColor: colors.mossGreen },
-  shortcutIcon: { fontSize: 21 },
-  shortcutLabel: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  shortcutSub: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft },
+  shortcutHighlight: { borderWidth: 2, borderColor: colors.pine },
+  shortcutLabel: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
+  shortcutSub: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, textAlign: 'center' },
   pickRow: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 15,
-    padding: 13,
-    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 11,
   },
-  pickTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  pickSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 },
+  pickTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
   nextUpCard: {
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     borderRadius: radius.xl,
     padding: 14,
   },
   nextUpHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   nextUpLabel: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
-    color: colors.mossGreen,
+    color: colors.pine,
   },
   nextUpDate: { fontFamily: fonts.monoSemiBold, fontSize: 11, color: colors.inkSoft },
-  nextUpTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  nextUpBody: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft, marginTop: 3 },
+  nextUpTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  nextUpBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 3 },
   spacer: { height: space.sm },
   diagnoseRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: radius.xl,
     padding: 13,
     paddingHorizontal: 14,
   },
   diagnoseIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: colors.selectedBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   diagnoseIconText: { fontSize: 17 },
-  diagnoseTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  diagnoseSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 },
-  chevron: { fontFamily: fonts.body, fontSize: 15, color: colors.inkSoft },
+  diagnoseTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  diagnoseSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
+  chevron: { fontFamily: fonts.body, fontSize: 20, color: colors.inkSoft },
   pickerBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(31,41,33,0.45)',
+    backgroundColor: 'rgba(42,24,16,0.45)',
     justifyContent: 'flex-end',
   },
   pickerSheet: {
@@ -1170,4 +1189,62 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   pillText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.ink },
+  waterIconWrap: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: colors.onPine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  waterTitleDone: { textDecorationLine: 'line-through' },
+  waterCardDone: { opacity: 0.75 },
+  waterCheck: {
+    width: 30,
+    height: 30,
+    borderRadius: 20,
+    borderWidth: 2.5,
+    borderColor: colors.onPine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  waterCheckDone: { backgroundColor: colors.onPine },
+  waterCheckMark: { color: colors.pine, fontFamily: fonts.bodyBold, fontSize: 14 },
+  taskGroup: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 14, paddingVertical: 3 },
+  groupDivider: { borderTopWidth: 1, borderTopColor: colors.line },
+  taskThumb: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.line },
+  taskThumbTile: { backgroundColor: colors.sevLowBg, alignItems: 'center', justifyContent: 'center' },
+  recipeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.pea,
+    borderRadius: 24,
+    padding: 10,
+    paddingRight: 14,
+  },
+  recipeThumb: { width: 70, height: 82, borderTopLeftRadius: 35, borderTopRightRadius: 35, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.line },
+  recipeEyebrow: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 11.5,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: colors.peaInk,
+  },
+  recipeTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 23, color: colors.ink, marginTop: 2 },
+  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 3 },
+  recipeChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
+  pillButton: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+  },
+  pillButtonText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
 });

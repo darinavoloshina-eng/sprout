@@ -1,0 +1,127 @@
+import { dailyRecipe, recipePool } from '../recipeEngine';
+import { RECIPES, recipeFor } from '../../content/recipes';
+import { GardenProfile } from '../../types';
+import { CROP_META, CROP_CATEGORY } from '../../cropMeta';
+import { CropKey } from '../scheduleEngine';
+
+function makeProfile(overrides: Partial<GardenProfile> = {}): GardenProfile {
+  return {
+    schemaVersion: 1,
+    crops: [],
+    plantedWeeks: {},
+    sun: 'full',
+    bedWidthFt: 4,
+    bedLengthFt: 4,
+    method: 'drip',
+    lineSpacingIn: 12,
+    emitterSpacingIn: 12,
+    emitterGph: 0.5,
+    location: null,
+    weather: null,
+    weatherFetchedAt: null,
+    scheduledReminders: [],
+    notificationsEnabled: true,
+    savedAt: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+const NOV_19 = new Date(2026, 10, 19);
+
+describe('recipe content', () => {
+  it('has one recipe per crop, each for a real, non-flower crop', () => {
+    const crops = RECIPES.map((r) => r.crop);
+    expect(new Set(crops).size).toBe(crops.length);
+    for (const c of crops) {
+      expect(CROP_META[c]).toBeDefined();
+      expect(CROP_CATEGORY[c]).not.toBe('flower');
+    }
+  });
+
+  it('every recipe is complete', () => {
+    for (const r of RECIPES) {
+      expect(r.title.length).toBeGreaterThan(3);
+      expect(r.time).toMatch(/min|hr/);
+      expect(r.serves.length).toBeGreaterThan(3);
+      expect(r.intro.length).toBeGreaterThan(0);
+      expect(r.ingredients.length).toBeGreaterThan(2);
+      expect(r.ingredients.some((i) => i.from)).toBe(true);
+      expect(r.steps.length).toBeGreaterThan(2);
+      expect(r.keep.length).toBeGreaterThan(10);
+      expect(r.harvestMonths.length).toBeGreaterThan(0);
+      for (const m of r.harvestMonths) expect(m >= 1 && m <= 12).toBe(true);
+    }
+  });
+
+  it('never uses em dashes or leftover markdown', () => {
+    for (const r of RECIPES) {
+      const all = [r.title, r.keep, ...r.intro, ...r.steps, ...r.ingredients.map((i) => i.text)].join(' ');
+      expect(all).not.toMatch(/[—*#]/);
+    }
+  });
+
+  it('recipeFor finds by crop', () => {
+    expect(recipeFor('tomatoes')?.title).toBe('Cherry tomatoes on goat cheese toast');
+    expect(recipeFor('marigold')).toBeNull();
+    expect(recipeFor('other')).toBeNull();
+  });
+});
+
+describe('dailyRecipe', () => {
+  it('prefers a crop that is ready to pick', () => {
+    const p = makeProfile({ crops: ['kale', 'tomatoes'], plantedWeeks: { kale: 'w8', tomatoes: 'w0' } });
+    const pool = recipePool(p, NOV_19).map((r) => r.crop);
+    expect(pool[0]).toBe('kale');
+  });
+
+  it('rotates between at least two recipes, so one ready crop does not repeat daily', () => {
+    const p = makeProfile({ crops: ['kale'], plantedWeeks: { kale: 'w8' } });
+    const pool = recipePool(p, NOV_19);
+    expect(pool.length).toBeGreaterThanOrEqual(2);
+    expect(pool[0].crop).toBe('kale');
+  });
+
+  it('is the same all day and never the same two days in a row', () => {
+    const p = makeProfile({ crops: ['kale', 'spinach', 'garlic'], plantedWeeks: { kale: 'w8', spinach: 'w4', garlic: 'w2' } });
+    const morning = new Date(2026, 10, 19, 7, 0);
+    const night = new Date(2026, 10, 19, 23, 30);
+    expect(dailyRecipe(p, morning)?.crop).toBe(dailyRecipe(p, night)?.crop);
+    let prev: CropKey | undefined;
+    for (let d = 1; d <= 60; d++) {
+      const day = new Date(2026, 9, d);
+      const r = dailyRecipe(p, day)!;
+      expect(r).not.toBeNull();
+      if (prev) expect(r.crop).not.toBe(prev);
+      prev = r.crop;
+    }
+  });
+
+  it('uses crops picked this season before the rest of the garden', () => {
+    const p = makeProfile({
+      crops: ['tomatoes', 'garlic'],
+      plantedWeeks: { tomatoes: 'w2', garlic: 'w2' },
+      harvests: [
+        { id: 'h1', crop: 'beets', weightLbs: 1, note: '', dateISO: new Date(2026, 5, 1).toISOString() },
+        { id: 'h2', crop: 'peas', weightLbs: 1, note: '', dateISO: new Date(2025, 5, 1).toISOString() },
+      ],
+    });
+    const pool = recipePool(p, NOV_19).map((r) => r.crop);
+    expect(pool[0]).toBe('beets');
+    expect(pool).not.toContain('peas'); // last year's pick doesn't count
+  });
+
+  it('with nothing in the garden, shows what is in season (and flips for the southern hemisphere)', () => {
+    const north = recipePool(makeProfile(), NOV_19).map((r) => r.crop);
+    expect(north).not.toContain('strawberries');
+    expect(north.every((c) => recipeFor(c)!.harvestMonths.includes(11))).toBe(true);
+    const south = recipePool(makeProfile({ location: { lat: -33.9, lon: 151.2, label: 'Sydney' } }), NOV_19).map((r) => r.crop);
+    expect(south.every((c) => recipeFor(c)!.harvestMonths.includes(5))).toBe(true);
+  });
+
+  it('ignores crops without a recipe and "other"', () => {
+    const p = makeProfile({ crops: ['other', 'marigold'], plantedWeeks: { marigold: 'w8' } });
+    const r = dailyRecipe(p, NOV_19);
+    expect(r).not.toBeNull();
+    expect(['other', 'marigold']).not.toContain(r!.crop);
+  });
+});

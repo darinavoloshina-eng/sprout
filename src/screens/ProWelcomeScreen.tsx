@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ctaButtonDisabled: { opacity: 0.5 },
-  ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.pine },
+  ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   notNow: { alignItems: 'center', paddingVertical: 14 },
   notNowText: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: colors.pineFoot },
   finePrint: { textAlign: 'center', fontFamily: fonts.body, fontSize: 11, color: colors.pineFoot, opacity: 0.8 },

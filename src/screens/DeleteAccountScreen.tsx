@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   backCircle: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: 20,
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     paddingVertical: 13,
     paddingHorizontal: 14,
     fontFamily: fonts.monoSemiBold,

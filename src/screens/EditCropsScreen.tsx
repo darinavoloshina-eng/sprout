@@ -30,6 +30,7 @@ import { CropKey } from '../engines/scheduleEngine';
 import { PlantedBackdate } from '../engines/alertsEngine';
 import { GardenProfile } from '../types';
 import { colors, fonts, radius, space } from '../theme';
+import { LineIcon } from '../components/icons';
 import { CROP_CATEGORY, CropCategory, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { saveProfile } from '../api/storage';
 import { assumedPlantedDateForBucket, effectiveBackdate, effectiveBucket, markPlanted } from '../engines/taskEngine';
@@ -452,7 +453,7 @@ export default function EditCropsScreen({
         {!profile.isPro ? (
           <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
             <View style={styles.proBannerIconWrap}>
-              <Text style={styles.proBannerIcon}>🔒</Text>
+              <LineIcon name="lock" size={19} color={colors.ink} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
@@ -548,7 +549,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     marginTop: -4,
     marginBottom: 10,
     overflow: 'hidden',
@@ -574,7 +575,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     paddingVertical: 14,
     paddingHorizontal: 12,
     alignItems: 'center',
@@ -587,7 +588,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.selectedBg,
     borderWidth: 1.5,
     borderColor: colors.mossGreen,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     gap: 10,
   },
@@ -634,23 +635,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.pine,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 14,
     marginTop: 20,
   },
   proBannerIconWrap: {
     width: 34,
     height: 34,
-    borderRadius: 11,
-    backgroundColor: 'rgba(217,166,46,0.22)',
+    borderRadius: 17,
+    backgroundColor: colors.mustard,
     alignItems: 'center',
     justifyContent: 'center',
   },
   proBannerIcon: { fontSize: 16 },
   proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   proBannerSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.pineFoot, marginTop: 2 },
-  proBannerCta: { backgroundColor: colors.mustard, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 12 },
-  proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.pine },
+  proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
+  proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.ink },
   doneBar: {
     paddingHorizontal: space.xl,
     paddingTop: 10,

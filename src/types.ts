@@ -157,6 +157,10 @@ export interface GardenProfile {
   isLifetime?: boolean;
   /** When we last asked for an App Store rating (see reviewPrompt.ts). */
   reviewAskedAt?: string;
+  /** "Harvest and recipe ideas" in Settings: the weekly "almost ready"
+   * recipe reminder (nudgeEngine's planKitchenNudges). Missing means on, for
+   * anyone who allowed notifications. */
+  kitchenRemindersEnabled?: boolean;
 }
 
 export const CURRENT_SCHEMA_VERSION = 1;

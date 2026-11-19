@@ -16,9 +16,12 @@ import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View 
 import { CropKey } from '../engines/scheduleEngine';
 import { CropNote, GardenProfile, HarvestEntry } from '../types';
 import { colors, fonts, radius, space } from '../theme';
+import { cropPhoto } from '../cropPhotos';
 import { cropIconBg, cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
 import { CropIcon, TabBar, TabKey } from '../components/ui';
+import { formatDollars, seasonTotals } from '../engines/kitchenEngine';
+import HarvestShareSheet from '../components/HarvestShareSheet';
 
 const SPLIT_COLORS = [colors.mustard, colors.pineTag, colors.sevFyiBg, colors.selectedBg];
 
@@ -157,6 +160,8 @@ export default function LogScreen({
   );
   const year = new Date().getFullYear();
   const compare = compareToLastSeason(harvests, new Date());
+  const season = seasonTotals(profile, year);
+  const [shareOpen, setShareOpen] = useState(false);
 
   return (
     <View style={styles.screen}>
@@ -176,6 +181,16 @@ export default function LogScreen({
             <Text style={styles.summaryNumber}>{formatWeightLbs(totalLbs, units)}</Text>
             <Text style={styles.summaryUnit}>picked so far</Text>
           </View>
+          {season.dollars > 0 ? (
+            <View style={styles.valueRow}>
+              <Text style={styles.valueText}>
+                You grew {formatDollars(season.dollars)} of food this season
+              </Text>
+              <TouchableOpacity onPress={() => setShareOpen(true)} style={styles.valueShare} accessibilityRole="button">
+                <Text style={styles.valueShareText}>Share</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           {totalLbs > 0 ? (
             <>
               <View style={styles.splitBar}>
@@ -229,7 +244,7 @@ export default function LogScreen({
             {recent.map((h) => (
               <View key={h.id} style={styles.pickRow}>
                 <View style={[styles.pickIconWrap, { backgroundColor: cropIconBg(h.crop) }]}>
-                  <CropIcon crop={h.crop} size={15} />
+                  <CropIcon crop={h.crop} size={cropPhoto(h.crop) ? 26 : 15} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.pickTitle}>{h.note || cropLabel(h.crop)}</Text>
@@ -273,7 +288,7 @@ export default function LogScreen({
             {notes.map((n) => (
               <View key={n.id} style={styles.noteRow}>
                 <View style={[styles.pickIconWrap, { backgroundColor: cropIconBg(n.crop) }]}>
-                  <CropIcon crop={n.crop} size={15} />
+                  <CropIcon crop={n.crop} size={cropPhoto(n.crop) ? 26 : 15} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.noteCrop}>{cropLabel(n.crop)}</Text>
@@ -342,6 +357,7 @@ export default function LogScreen({
         )}
       </ScrollView>
 
+      <HarvestShareSheet profile={profile} visible={shareOpen} onClose={() => setShareOpen(false)} />
       <TabBar active={activeTab} onPress={onTabPress} />
     </View>
   );
@@ -369,7 +385,7 @@ const styles = StyleSheet.create({
   addButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.pine,
     alignItems: 'center',
     justifyContent: 'center',
@@ -401,7 +417,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     paddingHorizontal: 14,
   },
@@ -430,14 +446,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 11,
     paddingHorizontal: 14,
   },
   pickIconWrap: {
     width: 34,
     height: 34,
-    borderRadius: 11,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -452,7 +468,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 11,
     paddingHorizontal: 14,
   },
@@ -498,4 +514,8 @@ const styles = StyleSheet.create({
     color: colors.mossGreen,
   },
   compareBody: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft },
+  valueRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+  valueText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.mustard },
+  valueShare: { borderWidth: 1.5, borderColor: colors.onPine, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 12 },
+  valueShareText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
 });

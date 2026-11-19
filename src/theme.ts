@@ -1,52 +1,63 @@
 // theme.ts
-// Design tokens lifted directly from the HTML mockup so the app and the
-// prototype stay visually in sync. Import these instead of hardcoding hexes.
+// Design tokens. Import these instead of hardcoding hexes.
+//
+// 2026-11: the "Warm and bold" reskin (direction D on the brand canvas).
+// Token NAMES are unchanged so every screen keeps working as is; only the
+// values moved: deep verdigris green, cream, mustard, blush and pea, with
+// DM Serif Display headlines and DM Sans for everything else. "pine" is
+// still the name for the primary dark green, now verdigris.
 
 export const colors = {
-  paper: '#EDF0E2', // app background
-  card: '#F7F5EC', // raised surfaces
-  pine: '#1F3D2B', // primary / dark card
-  pineDeep: '#2C4E38', // "prune" calendar-dot color
-  mossGreen: '#4C7A52', // accent, selection borders
-  mustard: '#D9A62E', // "watering day" highlight
-  clay: '#B85C38', // act-soon severity
+  paper: '#F6EBDD', // app background (cream)
+  card: '#FFF8EF', // raised surfaces
+  pine: '#1D6B57', // primary / dark card (verdigris)
+  pineDeep: '#6E7F2E', // "prune" calendar-dot color (olive, so it reads apart from verdigris "tend")
+  mossGreen: '#1D6B57', // accent, selection borders
+  mustard: '#F1B13B', // "watering day" highlight, CTAs on green
+  clay: '#B4532A', // act-soon severity
   seedBrown: '#8B5E34', // "collect seeds" calendar-dot color
-  seedBrownBg: '#E6DACB', // "likely seed collection window" calendar highlight
+  seedBrownBg: '#EEDCC6', // "likely seed collection window" calendar highlight
   iconCream: '#F7EFD9', // app icon + splash background — matches the real app icon art
-  ink: '#26291F', // body text
-  inkSoft: '#5B5F4F', // secondary text
-  line: '#D8DCC9', // borders, dividers
-  selectedBg: '#E7EFDF', // selected chip/pill fill
-  disabled: '#B9C2AC', // disabled button fill
+  ink: '#2A1810', // body text
+  inkSoft: '#6B4A38', // secondary text
+  line: '#EAD7C2', // borders, dividers
+  selectedBg: '#DCEDE5', // selected chip/pill fill
+  disabled: '#CDBBA8', // disabled button fill
 
-  onPine: '#F7F5EC', // text on pine
-  pineTag: '#B7D6BC', // eyebrow text on pine
-  pineFoot: '#CFE0CD', // caption text on pine
+  onPine: '#F6EBDD', // text on pine
+  pineTag: '#D3E8DE', // eyebrow text on pine
+  pineFoot: '#D3E8DE', // caption text on pine
 
-  sevSoonBg: '#F3E6DE',
-  sevFyiBg: '#F0E3C8',
-  sevFyiText: '#7A5A17',
-  sevLowBg: '#DCE9D6',
+  sevSoonBg: '#F8DCCB', // blush tint
+  sevFyiBg: '#F9E3B4', // mustard tint
+  sevFyiText: '#6E4A0E',
+  sevLowBg: '#E6EFC8', // pea tint
 
-  seasonTrack: '#E3E7D5', // season-progress bar background (My Garden crop cards)
+  seasonTrack: '#EAD7C2', // season-progress bar background (My Garden crop cards)
+
+  blush: '#F3C9B5',
+  pea: '#BFD67E',
+  peaInk: '#3D4A1E', // text on pea
 } as const;
 
 export const fonts = {
-  heading: 'Fraunces_600SemiBold',
-  body: 'WorkSans_400Regular',
-  bodyMedium: 'WorkSans_500Medium',
-  bodySemiBold: 'WorkSans_600SemiBold',
-  bodyBold: 'WorkSans_700Bold',
-  mono: 'IBMPlexMono_500Medium',
-  monoSemiBold: 'IBMPlexMono_600SemiBold',
+  heading: 'DMSerifDisplay_400Regular',
+  body: 'DMSans_400Regular',
+  bodyMedium: 'DMSans_500Medium',
+  bodySemiBold: 'DMSans_600SemiBold',
+  bodyBold: 'DMSans_700Bold',
+  // Eyebrows and small numbers used a monospace face; the new look sets
+  // them in DM Sans (callers already add the uppercase + letter-spacing).
+  mono: 'DMSans_600SemiBold',
+  monoSemiBold: 'DMSans_700Bold',
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 12,
-  lg: 14,
-  xl: 16,
-  pill: 20,
+  sm: 12,
+  md: 14,
+  lg: 18,
+  xl: 22,
+  pill: 999,
 } as const;
 
 export const space = {

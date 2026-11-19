@@ -125,3 +125,11 @@ Rough size: 2 to 3 sessions for the app work; the writing and editing pass is th
 - One star recipe per crop to start. No second quick idea; "Too many?" tips later.
 - Real photos from Darina for every star recipe. Emoji icons stay for now.
 - Mockups: https://claude.ai/artifact/4cTh7BqpYSe2iXGCnvee9k
+
+## Home recipe card (2026-11-18, from the D reskin mocks)
+- A "Cook from your garden" card on Home that shows a different star recipe each day.
+- Pool, in order of preference: crops ready to pick now, then crops they've picked this season,
+  then crops in their garden, then any recipe that's in season for their region.
+- Changes once a day (stable for the day, so it doesn't jump around while they're using the app).
+  Skips yesterday's recipe so it always feels new.
+- Free for everyone (recipes are a reason to open the app, not a paywall).

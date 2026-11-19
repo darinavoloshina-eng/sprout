@@ -39,7 +39,7 @@ export async function syncNudges(enabled: boolean, plan: PlannedNudge[]): Promis
     if (nudge.fireAt.getTime() <= Date.now()) continue;
     await Notifications.scheduleNotificationAsync({
       identifier: nudge.id,
-      content: { title: nudge.title, body: nudge.body },
+      content: { title: nudge.title, body: nudge.body, data: nudge.recipeCrop ? { recipeCrop: nudge.recipeCrop } : {} },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: nudge.fireAt },
     }).catch(() => {});
   }

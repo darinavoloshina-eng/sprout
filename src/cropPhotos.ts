@@ -1,0 +1,83 @@
+// cropPhotos.ts
+// A close-up photo per food crop (assets/crops, 300px squares cropped from
+// Darina's set), shown wherever a crop gets its icon. Flowers (hidden since
+// the grow-your-own-food rebrand) and "Something else" have no photo and
+// keep their emoji. Metro needs each require() spelled out literally.
+
+import { ImageSourcePropType } from 'react-native';
+import { CropKey } from './engines/scheduleEngine';
+
+const CROP_PHOTOS: Partial<Record<CropKey, ImageSourcePropType>> = {
+  apple: require('../assets/crops/apple.jpg'),
+  arugula: require('../assets/crops/arugula.jpg'),
+  asparagus: require('../assets/crops/asparagus.jpg'),
+  avocado: require('../assets/crops/avocado.jpg'),
+  basil: require('../assets/crops/basil.jpg'),
+  beans: require('../assets/crops/beans.jpg'),
+  beets: require('../assets/crops/beets.jpg'),
+  blackberries: require('../assets/crops/blackberries.jpg'),
+  blueberries: require('../assets/crops/blueberries.jpg'),
+  bokchoy: require('../assets/crops/bokchoy.jpg'),
+  broccoli: require('../assets/crops/broccoli.jpg'),
+  brusselssprouts: require('../assets/crops/brusselssprouts.jpg'),
+  cabbage: require('../assets/crops/cabbage.jpg'),
+  cantaloupe: require('../assets/crops/cantaloupe.jpg'),
+  carrots: require('../assets/crops/carrots.jpg'),
+  cauliflower: require('../assets/crops/cauliflower.jpg'),
+  celery: require('../assets/crops/celery.jpg'),
+  chard: require('../assets/crops/chard.jpg'),
+  cherry: require('../assets/crops/cherry.jpg'),
+  chives: require('../assets/crops/chives.jpg'),
+  cilantro: require('../assets/crops/cilantro.jpg'),
+  collards: require('../assets/crops/collards.jpg'),
+  corn: require('../assets/crops/corn.jpg'),
+  cucumbers: require('../assets/crops/cucumbers.jpg'),
+  dill: require('../assets/crops/dill.jpg'),
+  eggplant: require('../assets/crops/eggplant.jpg'),
+  figs: require('../assets/crops/figs.jpg'),
+  garlic: require('../assets/crops/garlic.jpg'),
+  grapes: require('../assets/crops/grapes.jpg'),
+  greenonions: require('../assets/crops/greenonions.jpg'),
+  kale: require('../assets/crops/kale.jpg'),
+  kohlrabi: require('../assets/crops/kohlrabi.jpg'),
+  kumquat: require('../assets/crops/kumquat.jpg'),
+  leeks: require('../assets/crops/leeks.jpg'),
+  lemon: require('../assets/crops/lemon.jpg'),
+  lettuce: require('../assets/crops/lettuce.jpg'),
+  lime: require('../assets/crops/lime.jpg'),
+  mint: require('../assets/crops/mint.jpg'),
+  okra: require('../assets/crops/okra.jpg'),
+  olive: require('../assets/crops/olive.jpg'),
+  onions: require('../assets/crops/onions.jpg'),
+  orange: require('../assets/crops/orange.jpg'),
+  oregano: require('../assets/crops/oregano.jpg'),
+  parsley: require('../assets/crops/parsley.jpg'),
+  peach: require('../assets/crops/peach.jpg'),
+  pear: require('../assets/crops/pear.jpg'),
+  peas: require('../assets/crops/peas.jpg'),
+  peppers: require('../assets/crops/peppers.jpg'),
+  plum: require('../assets/crops/plum.jpg'),
+  pomegranate: require('../assets/crops/pomegranate.jpg'),
+  potatoes: require('../assets/crops/potatoes.jpg'),
+  pumpkin: require('../assets/crops/pumpkin.jpg'),
+  radishes: require('../assets/crops/radishes.jpg'),
+  raspberries: require('../assets/crops/raspberries.jpg'),
+  rhubarb: require('../assets/crops/rhubarb.jpg'),
+  rosemary: require('../assets/crops/rosemary.jpg'),
+  rutabaga: require('../assets/crops/rutabaga.jpg'),
+  sage: require('../assets/crops/sage.jpg'),
+  spinach: require('../assets/crops/spinach.jpg'),
+  squash: require('../assets/crops/squash.jpg'),
+  strawberries: require('../assets/crops/strawberries.jpg'),
+  sweetpotatoes: require('../assets/crops/sweetpotatoes.jpg'),
+  thyme: require('../assets/crops/thyme.jpg'),
+  tomatillos: require('../assets/crops/tomatillos.jpg'),
+  tomatoes: require('../assets/crops/tomatoes.jpg'),
+  turnips: require('../assets/crops/turnips.jpg'),
+  watermelon: require('../assets/crops/watermelon.jpg'),
+  zucchini: require('../assets/crops/zucchini.jpg'),
+};
+
+export function cropPhoto(crop: CropKey | string): ImageSourcePropType | null {
+  return CROP_PHOTOS[crop as CropKey] ?? null;
+}

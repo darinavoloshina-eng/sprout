@@ -53,6 +53,8 @@ import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
 import { CURRENT_SCHEMA_VERSION, FrostEstimate, GardenProfile, LocationInfo } from '../types';
 import { colors, fonts, radius, space } from '../theme';
+import { cropPhoto } from '../cropPhotos';
+import { LineIcon } from '../components/icons';
 import { CROP_CATEGORY, CropCategory, cropIcon, cropIconBg, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { CropIcon } from '../components/ui';
 import { SuggestionsList } from '../components/Suggestions';
@@ -731,7 +733,7 @@ export default function OnboardingScreen({
             {!existing?.isPro && (
               <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
                 <View style={styles.proBannerIconWrap}>
-                  <Text style={styles.proBannerIcon}>🔒</Text>
+                  <LineIcon name="lock" size={19} color={colors.ink} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
@@ -774,7 +776,7 @@ export default function OnboardingScreen({
                   previewCrops.map((c) => (
                     <View key={c} style={styles.previewRow}>
                       <View style={[styles.previewIconWrap, { backgroundColor: cropIconBg(c) }]}>
-                        <CropIcon crop={c} size={15} />
+                        <CropIcon crop={c} size={cropPhoto(c) ? 26 : 15} />
                       </View>
                       <View style={{ flex: 1 }}>
                         {(plantedWeeks[c] ?? 'w2') === 'w0' ? (
@@ -1198,7 +1200,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     marginTop: -4,
     marginBottom: 10,
     overflow: 'hidden',
@@ -1231,7 +1233,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     paddingVertical: 14,
     paddingHorizontal: 12,
     alignItems: 'center',
@@ -1244,7 +1246,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.selectedBg,
     borderWidth: 1.5,
     borderColor: colors.mossGreen,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     gap: 10,
   },
@@ -1295,23 +1297,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.pine,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 14,
     marginTop: 3,
   },
   proBannerIconWrap: {
     width: 34,
     height: 34,
-    borderRadius: 11,
-    backgroundColor: 'rgba(217,166,46,0.22)',
+    borderRadius: 17,
+    backgroundColor: colors.mustard,
     alignItems: 'center',
     justifyContent: 'center',
   },
   proBannerIcon: { fontSize: 16 },
   proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   proBannerSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.pineFoot, marginTop: 2 },
-  proBannerCta: { backgroundColor: colors.mustard, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 12 },
-  proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.pine },
+  proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
+  proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.ink },
   spacer: { height: space.xl },
   cta: { backgroundColor: colors.pine, borderRadius: radius.xl, padding: 16, alignItems: 'center' },
   ctaDisabled: { backgroundColor: colors.disabled },
@@ -1347,7 +1349,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   previewRow: { flexDirection: 'row', gap: 11, alignItems: 'center' },
-  previewIconWrap: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  previewIconWrap: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   previewIconText: { fontSize: 15 },
   previewTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
   previewSub: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 2 },
@@ -1356,7 +1358,7 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'flex-start',
     backgroundColor: colors.sevSoonBg,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
   },
   estimateIcon: { fontSize: 14 },
@@ -1401,7 +1403,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 13,
+    borderRadius: 20,
     paddingVertical: 12,
     paddingHorizontal: 13,
     fontFamily: fonts.body,
@@ -1434,7 +1436,7 @@ const styles = StyleSheet.create({
   emailOptInSub: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
   findButton: {
     backgroundColor: colors.pine,
-    borderRadius: 13,
+    borderRadius: 20,
     paddingVertical: 12,
     paddingHorizontal: 15,
     minWidth: 72,
@@ -1450,7 +1452,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     marginBottom: 9,
   },
@@ -1466,14 +1468,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     paddingHorizontal: 14,
     marginBottom: 9,
   },
   notifTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
   notifSub: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  switch: { width: 42, height: 25, borderRadius: 13, backgroundColor: colors.line, justifyContent: 'center' },
+  switch: { width: 42, height: 25, borderRadius: 20, backgroundColor: colors.line, justifyContent: 'center' },
   switchOn: { backgroundColor: colors.mossGreen },
   knob: { width: 19, height: 19, borderRadius: 10, backgroundColor: '#fff', marginLeft: 3 },
   knobOn: { marginLeft: 20 },
@@ -1485,7 +1487,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
     borderStyle: 'dashed',
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     paddingHorizontal: 14,
     marginBottom: 15,
@@ -1517,6 +1519,6 @@ const styles = StyleSheet.create({
   trialTitle: { fontFamily: fonts.heading, fontSize: 16, lineHeight: 20, color: colors.onPine, marginBottom: 10 },
   trialBullet: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.pineFoot },
   trialCheck: { color: colors.mustard },
-  trialCta: { backgroundColor: colors.mustard, borderRadius: 13, padding: 13, alignItems: 'center' },
-  trialCtaText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine },
+  trialCta: { backgroundColor: colors.mustard, borderRadius: 20, padding: 13, alignItems: 'center' },
+  trialCtaText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
 });

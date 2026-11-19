@@ -29,22 +29,23 @@ import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, Toucha
 import { GardenProfile } from '../types';
 import { saveProfile } from '../api/storage';
 import { colors, fonts, radius, space } from '../theme';
+import { IconName, LineIcon } from '../components/icons';
 import { PRIVACY_POLICY_URL, TERMS_URL } from '../legal';
 import { fetchPlans, isConfigured, purchase, restore as restorePurchases, SubscriptionPlans } from '../purchases';
 
-const BENEFITS = [
+const BENEFITS: { icon: IconName; title: string; body: string }[] = [
   {
-    icon: '🌱',
+    icon: 'sprout',
     title: 'Every crop',
     body: '37 vegetables, 10 herbs, 6 fruits, and 15 fruit trees and berry bushes, each with step-by-step guidance',
   },
   {
-    icon: '🧺',
+    icon: 'basket',
     title: 'Grow as much as you like',
     body: 'A bigger garden means more food. Add a whole row of crops, a fruit tree or two, and every herb you cook with',
   },
   {
-    icon: '💚',
+    icon: 'heart',
     title: 'Support an independent app',
     body: 'GardenWise is made by one person. Pro keeps it growing, with new crops and features',
   },
@@ -158,7 +159,9 @@ export default function PaywallScreen({ profile, onProfileChange, onClose, onPur
         <View style={styles.benefits}>
           {BENEFITS.map((b) => (
             <View key={b.title} style={styles.benefitRow}>
-              <Text style={styles.benefitIcon}>{b.icon}</Text>
+              <View style={styles.benefitIconWrap}>
+                <LineIcon name={b.icon} size={19} color={colors.pine} />
+              </View>
               <View style={{ flex: 1 }}>
                 <View style={styles.benefitTitleRow}>
                   <Text style={styles.benefitTitle}>{b.title}</Text>
@@ -301,7 +304,7 @@ const styles = StyleSheet.create({
   closeCircle: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -326,7 +329,7 @@ const styles = StyleSheet.create({
   sub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 21, color: colors.pineFoot, marginBottom: 20 },
   benefits: { gap: 12 },
   benefitRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  benefitIcon: { fontSize: 15 },
+  benefitIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.onPine, alignItems: 'center', justifyContent: 'center' },
   benefitTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   benefitTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   benefitBody: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.pineFoot, marginTop: 2 },
@@ -337,16 +340,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.16)',
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 13,
     position: 'relative',
   },
   planCardSelected: {
-    backgroundColor: 'rgba(76,122,82,0.22)',
+    backgroundColor: 'rgba(29,107,87,0.22)',
     borderColor: colors.mossGreen,
   },
   planCardSelectedYearly: {
-    backgroundColor: 'rgba(217,166,46,0.16)',
+    backgroundColor: 'rgba(241,177,59,0.16)',
     borderColor: colors.mustard,
   },
   saveTag: {
@@ -375,7 +378,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
   },
-  ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.pine },
+  ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   ctaButtonSecondary: {
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1.5,
