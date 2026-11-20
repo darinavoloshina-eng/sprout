@@ -436,9 +436,9 @@ export default function App() {
     return () => clearTimeout(handle);
   }, [gardenSyncKey]);
 
-  async function handleAddPhoto(crop: CropKey) {
+  async function handleAddPhoto(crop: CropKey): Promise<boolean> {
     const uri = await pickPlantPhoto();
-    if (!uri) return;
+    if (!uri) return false;
     setProfile((current) => {
       if (!current) return current;
       const newPhoto: PlantPhoto = { id: `${Date.now()}`, crop, uri, dateISO: new Date().toISOString() };
@@ -446,6 +446,7 @@ export default function App() {
       saveProfile(updated).catch(() => {});
       return updated;
     });
+    return true;
   }
 
   // Removes every photo logged for this crop today (there's usually just
@@ -556,7 +557,7 @@ export default function App() {
   if (screen === 'splash') {
     return (
       <>
-        <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle="light-content" />
         <SplashScreen onFinish={() => setSplashDone(true)} fontsLoaded={fontsLoaded} />
       </>
     );
@@ -598,6 +599,14 @@ export default function App() {
           onOpenLog={() => setScreen('log')}
           onOpenAddHarvest={openAddHarvest}
           onAddPhotoFor={(crop) => {
+            setSelectedCrop(crop);
+            setScreen('plant');
+          }}
+          onTakePhotoFor={async (crop) => {
+            // Camera first (TestFlight note 2026-11-20), then the crop's
+            // page with the new photo on it. Cancelled: stay on Home.
+            const saved = await handleAddPhoto(crop);
+            if (!saved) return;
             setSelectedCrop(crop);
             setScreen('plant');
           }}

@@ -895,7 +895,9 @@ export default function OnboardingScreen({
 
         {step === 'payoff' && (
           <>
-            <Text style={styles.eyebrow}>Here's the idea</Text>
+            {/* No step bars on this page, so the title starts lower to
+                match the other steps instead of crowding the top. */}
+            <Text style={[styles.eyebrow, { marginTop: 40 }]}>Here's the idea</Text>
             <Text style={styles.h1}>Your first month of growing, planned</Text>
             <Text style={styles.sub}>
               {location && payoffFrost

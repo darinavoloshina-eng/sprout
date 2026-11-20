@@ -176,6 +176,17 @@ describe('estimateFrostDates method', () => {
     const result = await estimateFrostDates(39.74, -104.99);
     expect(urls).toHaveLength(10);
     expect(result?.lastFrostMonthDay).toBe('04-02');
-    expect(result?.method).toBe(2);
+    expect(result?.method).toBe(3);
+  });
+});
+
+describe('warmNightsFrom', () => {
+  it('finds the first day the smoothed average low reaches 48°F', () => {
+    const { warmNightsFrom } = require('../frost');
+    // Lows climb 1°F every 4 days from 38°F on Jan 1.
+    const sums = Array.from({ length: 184 }, (_, i) => 38 + i / 4);
+    const counts = new Array(184).fill(1);
+    expect(warmNightsFrom(sums, counts, true)).toBe('02-10');
+    expect(warmNightsFrom(new Array(184).fill(40), counts, true)).toBeNull();
   });
 });

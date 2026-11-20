@@ -916,6 +916,26 @@ function hasMildWinters(frostDates: FrostEstimate | null | undefined): boolean {
   return Math.round((first.getTime() - last.getTime()) / 86400000) >= MILD_WINTER_MIN_FROST_FREE_DAYS;
 }
 
+/** Days from the last spring frost to the next first frost. */
+function frostFreeDays(frostDates: FrostEstimate): number {
+  if (!frostDates.firstFrostMonthDay) return 365;
+  const year = 2021;
+  const last = parseMonthDay(frostDates.lastFrostMonthDay, year);
+  let first = parseMonthDay(frostDates.firstFrostMonthDay, year);
+  if (first.getTime() <= last.getTime()) first = parseMonthDay(frostDates.firstFrostMonthDay, year + 1);
+  return Math.round((first.getTime() - last.getTime()) / 86400000);
+}
+
+/** A long frost-free season (8 months or more): the ground is workable
+ * nearly all year, so crops that can be sown outside don't need an indoor
+ * head start. TestFlight note 2026-11-20: Santa Rosa was told to start
+ * lettuce and kale indoors in January. */
+const NO_HEAD_START_MIN_FROST_FREE_DAYS = 240;
+
+function needsNoHeadStart(frostDates: FrostEstimate | null | undefined): boolean {
+  return !!frostDates && frostFreeDays(frostDates) >= NO_HEAD_START_MIN_FROST_FREE_DAYS;
+}
+
 function cappedFirstFrost(frostDates: FrostEstimate | null | undefined): string | null {
   if (!frostDates) return null;
   const isNorthern = frostDates.isNorthernHemisphere !== false;
@@ -933,17 +953,40 @@ function cappedFirstFrost(frostDates: FrostEstimate | null | undefined): string 
  * last/this/next year — nearest to `now` first. Empty when there's no
  * frost estimate to time anything from. Shared by plantingGuidanceFor and
  * seedStartPlan so the two always agree on which season is current. */
+/** Crops that truly want heat. "Goes out after the last frost" was the old
+ * test, which called celery (planted out a week after frost because young
+ * plants bolt in the cold, but a cool-weather crop) "loves warm weather".
+ * TestFlight note 2026-11-20. */
+const WARM_SEASON_CROPS = new Set<string>([
+  'tomatoes', 'cucumbers', 'peppers', 'basil', 'squash', 'corn', 'beans', 'zucchini', 'pumpkin',
+  'eggplant', 'okra', 'sweetpotatoes', 'watermelon', 'cantaloupe', 'tomatillos',
+]);
+
 function candidatesFor(crop: CropKey, frostDates: FrostEstimate | null | undefined, now: Date): Candidate[] {
   const info = PLANTING_METHOD[crop];
   const candidates: Candidate[] = [];
 
-  function addCandidates(season: 'spring' | 'fall', window: SeasonWindow | undefined, frostMonthDay: string | null | undefined) {
-    if (!window || !frostMonthDay) return;
+  function addCandidates(season: 'spring' | 'fall', windowIn: SeasonWindow | undefined, frostMonthDay: string | null | undefined) {
+    if (!windowIn || !frostMonthDay) return;
+    // Optional indoor start ("Direct sow, or start indoors…") is dropped
+    // where the season is long enough not to need the head start.
+    const window: SeasonWindow =
+      windowIn.indoorWeeksFromFrost != null && windowIn.method.startsWith('Direct sow') && needsNoHeadStart(frostDates)
+        ? { ...windowIn, indoorWeeksFromFrost: undefined }
+        : windowIn;
     // Three occurrences (last year's, this year's, next year's) of the
     // same frost anchor so the nearest-to-today pick below wraps correctly
     // around the calendar-year boundary in either direction.
     for (const yearOffset of [-1, 0, 1]) {
-      const frostDate = parseMonthDay(frostMonthDay, now.getFullYear() + yearOffset);
+      let frostDate = parseMonthDay(frostMonthDay, now.getFullYear() + yearOffset);
+      // Heat lovers wait for warm nights too, not just the last frost. The
+      // anchor moves so the indoor start shifts along with the outdoor date.
+      const warmMD = frostDates?.warmNightsMonthDay;
+      if (season === 'spring' && warmMD && WARM_SEASON_CROPS.has(crop)) {
+        const warm = parseMonthDay(warmMD, frostDate.getFullYear());
+        const out = addWeeks(frostDate, window.outdoorWeeksFromFrost);
+        if (warm.getTime() > out.getTime()) frostDate = addWeeks(warm, -window.outdoorWeeksFromFrost);
+      }
       candidates.push({ season, window, frostDate, outdoorDate: addWeeks(frostDate, window.outdoorWeeksFromFrost) });
     }
   }
@@ -1026,6 +1069,7 @@ export interface PlantingWindow {
 /** Every dated planting window for `crop` around `now` (spring and fall,
  * last/this/next year). Empty without a frost estimate. Used by the
  * "what grows well near you right now" suggestions. */
+
 export function plantingWindowsFor(
   crop: CropKey,
   frostDates: FrostEstimate | null | undefined,
@@ -1037,7 +1081,7 @@ export function plantingWindowsFor(
     outdoorDate: c.outdoorDate,
     indoorDate: c.window.indoorWeeksFromFrost != null ? addWeeks(c.frostDate, c.window.indoorWeeksFromFrost) : null,
     coolSeason,
-    warmWeather: c.season === 'spring' && c.window.outdoorWeeksFromFrost >= 1,
+    warmWeather: WARM_SEASON_CROPS.has(crop),
     until: c.until ?? null,
   }));
 }

@@ -171,3 +171,16 @@ describe('isReadyToPick', () => {
     expect(isReadyToPick(young, 'blueberries', july)).toBe(false);
   });
 });
+
+describe('isReadyToPick for slow annuals (TestFlight 2026-11-20)', () => {
+  it('does not call garlic or celery ready just because they went in 8+ weeks ago', () => {
+    const tenWeeksAgo = new Date(NOV_19.getTime() - 70 * 86400000).toISOString();
+    const p = makeProfile({
+      crops: ['garlic', 'celery'],
+      plantedWeeks: { garlic: 'w8', celery: 'w8' },
+      plantedDates: { garlic: tenWeeksAgo, celery: tenWeeksAgo },
+    });
+    expect(isReadyToPick(p, 'garlic', NOV_19)).toBe(false);
+    expect(isReadyToPick(p, 'celery', NOV_19)).toBe(false);
+  });
+});

@@ -279,3 +279,28 @@ describe('plantingGuidanceFor', () => {
     });
   });
 });
+
+describe('mild, foggy climates (TestFlight 2026-11-20, Santa Rosa)', () => {
+  // Last frost Feb 24, first frost Dec 5, nights reach 48°F around Apr 25.
+  const santaRosa: FrostEstimate = { ...makeFrostDates('02-24', '12-05'), warmNightsMonthDay: '04-25' };
+  const nov = new Date(2026, 10, 20);
+
+  it('waits for warm nights before tomatoes go out, and starts seeds from there', () => {
+    const plan = seedStartPlan('tomatoes', santaRosa, nov)!;
+    expect(plan.transplant.getTime()).toBeGreaterThanOrEqual(new Date(2027, 3, 25).getTime());
+    // Six weeks before frost would have been mid-January; now it's March.
+    expect(plan.startIndoors.getMonth()).toBe(2);
+  });
+
+  it('leaves cool crops on frost timing', () => {
+    const plan = seedStartPlan('broccoli', santaRosa, nov);
+    if (plan && plan.season === 'spring') expect(plan.transplant.getMonth()).toBeLessThan(3);
+  });
+
+  it('drops the optional indoor head start when the season is long', () => {
+    expect(seedStartPlan('lettuce', santaRosa, nov)).toBeNull();
+    expect(seedStartPlan('kale', santaRosa, nov)).toBeNull();
+    // A short season still gets it.
+    expect(seedStartPlan('lettuce', makeFrostDates('05-10', '09-25'), new Date(2027, 1, 1))).not.toBeNull();
+  });
+});

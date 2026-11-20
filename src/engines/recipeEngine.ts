@@ -10,7 +10,7 @@
 
 import { GardenProfile } from '../types';
 import { CropKey } from './scheduleEngine';
-import { effectiveBucket } from './taskEngine';
+import { effectiveBucket, harvestWindowStart } from './taskEngine';
 import { isOutOfSeason } from './seasonFit';
 import { Recipe, RECIPES, recipeFor } from '../content/recipes';
 import { CROP_CATEGORY, CROP_META, cropLabel } from '../cropMeta';
@@ -41,7 +41,13 @@ export function isPerennial(crop: CropKey): boolean {
  * not in the first year after planting, when they're still establishing. */
 export function isReadyToPick(profile: GardenProfile, crop: CropKey, today: Date): boolean {
   if (effectiveBucket(profile, crop, today) !== 'w8' || isOutOfSeason(profile, crop, today)) return false;
-  if (!isPerennial(crop)) return true;
+  if (!isPerennial(crop)) {
+    // "Planted 8+ weeks ago" isn't "ready": garlic and celery take months
+    // (TestFlight note 2026-11-20). Ready once the estimated harvest window
+    // (planted date + the crop's season shape) has opened.
+    const start = harvestWindowStart(profile, crop, today);
+    return !!start && start.getTime() <= today.getTime();
+  }
   const months = recipeFor(crop)?.harvestMonths;
   if (!months) return false;
   const month = today.getMonth() + 1;

@@ -30,7 +30,10 @@ import { OwlMark } from '../components/OwlMark';
 const MIN_DISPLAY_MS = 1750;
 
 // If the fonts somehow never load, start anyway rather than hang here.
-const FONT_WAIT_MAX_MS = 800;
+// 800ms was too short on a real phone's cold start (TestFlight 2026-11-20:
+// "GardenWise" showed in the plain system font), so wait longer; the
+// screen stays a calm green field until then.
+const FONT_WAIT_MAX_MS = 4000;
 
 export interface SplashScreenProps {
   onFinish: () => void;
@@ -93,7 +96,9 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
           alignItems: 'center',
         }}
       >
-        <OwlMark size={96} />
+        <View style={styles.owlCircle}>
+          <OwlMark size={78} />
+        </View>
         <Text style={styles.wordmark}>GardenWise</Text>
       </Animated.View>
       <Animated.Text style={[styles.tagline, { opacity: taglineOpacity }]}>
@@ -104,9 +109,19 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
 }
 
 const styles = StyleSheet.create({
+  owlCircle: {
+    width: 128,
+    height: 128,
+    borderRadius: 64,
+    backgroundColor: colors.onPine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Green like the welcome card (D1) that follows it, and the native launch
+  // screen (ios/Sprout/SplashScreen.storyboard) is the same green.
   screen: {
     flex: 1,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.pine,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -120,10 +135,10 @@ const styles = StyleSheet.create({
   // for either font sidesteps the reflow entirely.
   wordmark: {
     fontFamily: fonts.heading,
-    fontSize: 36,
-    color: colors.pine,
-    marginTop: space.md,
-    width: 280,
+    fontSize: 42,
+    color: colors.onPine,
+    marginTop: space.lg,
+    width: 300,
     textAlign: 'center',
   },
   // Full-width and centered for the same reason as the wordmark above: an
@@ -136,7 +151,7 @@ const styles = StyleSheet.create({
     right: 0,
     textAlign: 'center',
     fontFamily: fonts.bodyMedium,
-    fontSize: 15,
-    color: colors.inkSoft,
+    fontSize: 16,
+    color: colors.pineFoot,
   },
 });

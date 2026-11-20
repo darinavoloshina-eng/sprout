@@ -131,6 +131,7 @@ export default function HomeScreen({
   onOpenLog,
   onOpenAddHarvest,
   onAddPhotoFor,
+  onTakePhotoFor,
   onOpenRecipe,
   activeTab = 'home',
   onTabPress,
@@ -144,6 +145,9 @@ export default function HomeScreen({
   onOpenLog: () => void;
   onOpenAddHarvest: () => void;
   onAddPhotoFor: (crop: CropKey) => void;
+  /** Opens the camera/photo picker for a crop right away, saves the photo,
+   * then shows the crop's page. */
+  onTakePhotoFor?: (crop: CropKey) => void;
   /** Opens a crop's star recipe (the "Cook from your garden" card). */
   onOpenRecipe?: (crop: CropKey) => void;
   activeTab?: TabKey;
@@ -327,12 +331,16 @@ export default function HomeScreen({
     } else if (photoCrops.length > 1) {
       setPhotoPickerOpen(true);
     } else if (photoCrops.length === 1) {
-      onAddPhotoFor(photoCrops[0]);
+      (onTakePhotoFor ?? onAddPhotoFor)(photoCrops[0]);
     } else {
       onOpenMyGarden();
     }
   }
   const topNotPlanted = topBucket === 'w0';
+  const checkOnId = topCrop
+    ? `checkon-${topCrop}-${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
+    : '';
+  const checkOnDone = !!checkOnId && !!isTaskComplete(profile, checkOnId);
   const topGuidance =
     topCrop && topNotPlanted ? plantingGuidanceFor(topCrop, profile.frostDates) : null;
   const readyToPick = gardenCrops.filter((c) => isReadyToPick(profile, c, today));
@@ -513,20 +521,35 @@ export default function HomeScreen({
           </>
         ) : (
           <>
-            {topCrop && topBucket ? (
+            {topCrop && topBucket && topNotPlanted ? (
               <TouchableOpacity style={styles.taskCard} onPress={openAddPhoto} accessibilityRole="button">
                 <CropThumb crop={topCrop} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.taskTitle}>
-                    {topNotPlanted ? `Plant the ${cropInSentence(topCrop)}` : `Go check on the ${cropInSentence(topCrop)}`}
-                  </Text>
-                  <Text style={styles.taskDetail}>
-                    {topNotPlanted
-                      ? topGuidance!.detail
-                      : seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
-                  </Text>
+                  <Text style={styles.taskTitle}>{`Plant the ${cropInSentence(topCrop)}`}</Text>
+                  <Text style={styles.taskDetail}>{topGuidance!.detail}</Text>
                 </View>
                 <Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
+            ) : null}
+            {/* A plain to-do with a check, not a link (TestFlight note
+                2026-11-20). Its id carries the date, so it's back tomorrow. */}
+            {topCrop && topBucket && !topNotPlanted ? (
+              <TouchableOpacity
+                style={[styles.taskCard, checkOnDone && styles.taskCardDone]}
+                onPress={() => handleToggle(checkOnId)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: checkOnDone }}
+              >
+                <CropThumb crop={topCrop} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[styles.taskTitle, checkOnDone && styles.taskTitleDone]}>
+                    {`Go check on the ${cropInSentence(topCrop)}`}
+                  </Text>
+                  <Text style={styles.taskDetail}>
+                    {seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
+                  </Text>
+                </View>
+                <CheckCircle done={checkOnDone} />
               </TouchableOpacity>
             ) : null}
 
@@ -635,7 +658,7 @@ export default function HomeScreen({
                   style={styles.pill}
                   onPress={() => {
                     setPhotoPickerOpen(false);
-                    onAddPhotoFor(c);
+                    (onTakePhotoFor ?? onAddPhotoFor)(c);
                   }}
                   accessibilityRole="button"
                 >

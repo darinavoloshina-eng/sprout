@@ -90,6 +90,12 @@ export function TabBar({
           </TouchableOpacity>
         );
       })}
+      {/* Paints the home-indicator strip below the bar the bar's own color,
+          so the menu reads as sitting at the very bottom of the screen
+          (TestFlight note 2026-11-20: a tan band showed under it). The
+          strip is the root SafeAreaView's padding, which this overflows
+          into. */}
+      <View style={styles.tabBarFoot} pointerEvents="none" />
     </View>
   );
 }
@@ -458,8 +464,9 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
     paddingTop: 9,
     paddingHorizontal: 6,
-    paddingBottom: 18,
+    paddingBottom: 4,
   },
+  tabBarFoot: { position: 'absolute', bottom: -80, left: 0, right: 0, height: 80, backgroundColor: colors.card },
   tabItem: { flex: 1, alignItems: 'center', gap: 4 },
   tabLabel: { fontFamily: fonts.bodySemiBold, fontSize: 10, color: colors.inkSoft },
   tabLabelActive: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.pine },

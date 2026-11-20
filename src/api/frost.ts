@@ -36,7 +36,14 @@ const FROST_THRESHOLD_F = 34;
 const YEARS_SAMPLED = 10;
 /** Bumped whenever the estimate changes enough that saved ones should be
  * re-fetched (see useFrostDates). 2: 10 years at 34°F. */
-export const FROST_METHOD = 2;
+export const FROST_METHOD = 3;
+
+/** Nights warm enough for tomatoes, peppers and squash: the spring day the
+ * 10-year average low (smoothed over two weeks) reaches this. In a mild,
+ * foggy place like Santa Rosa the last frost is late February but nights
+ * only reach this in late April, which is when locals plant tomatoes
+ * (TestFlight note 2026-11-20). 3: adds warmNightsMonthDay. */
+const WARM_NIGHTS_F = 48;
 
 export interface FrostEstimate {
   lastFrostMonthDay: string; // "MM-DD" — average estimated last frost of the cold season
@@ -45,6 +52,7 @@ export interface FrostEstimate {
   fetchedAt: string;
   method?: number; // FROST_METHOD the estimate was made with; missing means the original 3-year/32°F one
   latitude?: number; // where it's for; see types.ts
+  warmNightsMonthDay?: string | null; // "MM-DD"; see WARM_NIGHTS_F
 }
 
 function dayOfYear(dateStr: string): number {
@@ -126,6 +134,10 @@ export async function estimateFrostDates(lat: number, lon: number): Promise<Fros
 
   const lastFrostDays: number[] = [];
   const firstFrostOffsets: number[] = [];
+  // Per-day sums of the spring half-year's lows, indexed by days since the
+  // window's start (Jan 1 north, Jul 1 south), for warmNightsMonthDay.
+  const lowSums: number[] = new Array(184).fill(0);
+  const lowCounts: number[] = new Array(184).fill(0);
   // All samples share the same anchor month/day (just different years), so
   // any one of them works as the reference point for reconstructing the
   // final averaged MM-DD.
@@ -165,6 +177,16 @@ export async function estimateFrostDates(lat: number, lon: number): Promise<Fros
           yearMins.push(mins[i]);
         }
 
+        const windowStart = new Date(`${year}-${lastWindow[0]}T00:00:00`);
+        for (let i = 0; i < yearDates.length; i++) {
+          const v = yearMins[i];
+          if (v == null) continue;
+          const idx = Math.round((new Date(`${yearDates[i]}T00:00:00`).getTime() - windowStart.getTime()) / 86400000);
+          if (idx < 0 || idx >= lowSums.length) continue;
+          lowSums[idx] += v;
+          lowCounts[idx] += 1;
+        }
+
         const last = lastFrostInWindow(yearDates, yearMins, lastWindow[0], lastWindow[1]);
         if (last != null) lastFrostDays.push(last);
 
@@ -189,5 +211,27 @@ export async function estimateFrostDates(lat: number, lon: number): Promise<Fros
     fetchedAt: new Date().toISOString(),
     method: FROST_METHOD,
     latitude: lat,
+    warmNightsMonthDay: warmNightsFrom(lowSums, lowCounts, isNorthern),
   };
+}
+
+/** The first spring day the smoothed average low reaches WARM_NIGHTS_F, as
+ * "MM-DD", or null if it never does in the half-year. Exported for tests. */
+export function warmNightsFrom(sums: number[], counts: number[], isNorthern: boolean): string | null {
+  const avg = sums.map((s, i) => (counts[i] ? s / counts[i] : null));
+  for (let i = 0; i < avg.length; i++) {
+    let total = 0;
+    let n = 0;
+    for (let j = Math.max(0, i - 7); j <= Math.min(avg.length - 1, i + 7); j++) {
+      if (avg[j] != null) {
+        total += avg[j]!;
+        n++;
+      }
+    }
+    if (n >= 5 && total / n >= WARM_NIGHTS_F) {
+      const d = new Date(2021, isNorthern ? 0 : 6, 1 + i);
+      return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+  }
+  return null;
 }
