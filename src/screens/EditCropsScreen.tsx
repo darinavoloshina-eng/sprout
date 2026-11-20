@@ -265,20 +265,6 @@ export default function EditCropsScreen({
     setShowSuggestions((v) => !v);
   }
 
-  const [justSaved, setJustSaved] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    };
-  }, []);
-
-  function handleSavePress() {
-    setJustSaved(true);
-    saveTimer.current = setTimeout(onBack, 700);
-  }
-
   // Everyone browses the full catalog now — free is a cap on how many
   // crops total, not which specific ones are visible. See atFreeLimit
   // above for where that cap actually bites.
@@ -461,19 +447,15 @@ export default function EditCropsScreen({
         {!atFreeLimit ? proBanner : null}
       </ScrollView>
 
-      {/* Pinned above the tab bar, so it's always in reach: every tap
-          already saves, this just confirms and goes back. */}
-      <View style={styles.doneBar}>
+      {/* No Done button (TestFlight note 2026-11-20): every tap already
+          saves, and Back or the tab bar leave. This just anchors the
+          "Added" toast above the tab bar. */}
+      <View style={styles.toastAnchor}>
         {toast ? (
           <View style={styles.toast} pointerEvents="none">
             <Text style={styles.toastText}>{toast}</Text>
           </View>
         ) : null}
-        <PillButton
-          onPress={handleSavePress}
-          disabled={justSaved}
-          label={justSaved ? 'Saved' : `Done · ${selectedCount} ${selectedCount === 1 ? 'crop' : 'crops'} in your garden`}
-        />
       </View>
 
       <TabBar active={activeTab} onPress={onTabPress} />
@@ -580,14 +562,7 @@ const styles = StyleSheet.create({
   proBannerSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 1 },
   proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 13 },
   proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  doneBar: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 10,
-    backgroundColor: colors.paper,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-  },
+  toastAnchor: { height: 0 },
   toast: {
     position: 'absolute',
     bottom: '100%',

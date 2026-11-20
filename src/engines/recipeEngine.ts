@@ -12,8 +12,8 @@ import { GardenProfile } from '../types';
 import { CropKey } from './scheduleEngine';
 import { effectiveBucket } from './taskEngine';
 import { isOutOfSeason } from './seasonFit';
-import { Recipe, RECIPES } from '../content/recipes';
-import { CROP_META, cropLabel } from '../cropMeta';
+import { Recipe, RECIPES, recipeFor } from '../content/recipes';
+import { CROP_CATEGORY, CROP_META, cropLabel } from '../cropMeta';
 
 function dayNumber(d: Date): number {
   // Local calendar day, so the pick changes at midnight where they are.
@@ -26,6 +26,32 @@ function isNorthern(profile: GardenProfile): boolean {
   return lat == null ? true : lat >= 0;
 }
 
+/** Berries, vines and perennial vegetables: their "established" stage is
+ * ongoing care, not a harvest (TestFlight note 2026-11-20: asparagus and
+ * blueberries showed up as "ready to pick" in November). Trees too. */
+const PERENNIALS = new Set<string>(['asparagus', 'rhubarb', 'strawberries', 'blueberries', 'raspberries', 'blackberries', 'grapes']);
+
+export function isPerennial(crop: CropKey): boolean {
+  return PERENNIALS.has(crop) || CROP_CATEGORY[crop] === 'tree';
+}
+
+/** Whether a garden crop is ready to pick today. Annuals: in their last
+ * stage and still in season. Perennials: only in their local harvest
+ * months (from the crop's recipe; none known means never claim it), and
+ * not in the first year after planting, when they're still establishing. */
+export function isReadyToPick(profile: GardenProfile, crop: CropKey, today: Date): boolean {
+  if (effectiveBucket(profile, crop, today) !== 'w8' || isOutOfSeason(profile, crop, today)) return false;
+  if (!isPerennial(crop)) return true;
+  const months = recipeFor(crop)?.harvestMonths;
+  if (!months) return false;
+  const month = today.getMonth() + 1;
+  const localMonth = isNorthern(profile) ? month : ((month + 5) % 12) + 1;
+  if (!months.includes(localMonth)) return false;
+  const planted = profile.plantedDates?.[crop];
+  if (planted && today.getTime() - new Date(planted).getTime() < 365 * 86400000) return false;
+  return true;
+}
+
 /** Candidate recipes, best first, in tiers: ready to pick, picked this
  * year, in the garden, in season locally. Tiers are merged from the top
  * until there are at least two recipes to rotate between, so one ready crop
@@ -34,9 +60,7 @@ export function recipePool(profile: GardenProfile, today: Date, recipes: Recipe[
   const byCrop = new Map(recipes.map((r) => [r.crop, r]));
   const garden = profile.crops.filter((c): c is CropKey => c !== 'other' && byCrop.has(c));
 
-  const ready = garden.filter(
-    (c) => effectiveBucket(profile, c, today) === 'w8' && !isOutOfSeason(profile, c, today)
-  );
+  const ready = garden.filter((c) => isReadyToPick(profile, c, today));
   const year = today.getFullYear();
   const picked = (profile.harvests ?? [])
     .filter((h) => new Date(h.dateISO).getFullYear() === year)

@@ -310,6 +310,11 @@ export default function App() {
   // Set right after a purchase to show ProWelcomeScreen; isPreview mirrors
   // PaywallScreen's unconfigured-purchases fallback.
   const [proWelcome, setProWelcome] = useState<{ isPreview: boolean } | null>(null);
+  // Pro bought from onboarding's paywall, before a garden exists to hold it.
+  // Onboarding saves it with the new garden.
+  // The welcome card is green edge to edge, so the safe-area strips match it.
+  const [welcomeShowing, setWelcomeShowing] = useState(false);
+  const [onboardingPro, setOnboardingPro] = useState<{ isPro: boolean; isLifetime: boolean } | null>(null);
   const [recapOpen, setRecapOpen] = useState(false);
 
   const [fontsLoaded] = useFonts({
@@ -558,19 +563,25 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView
+      style={[styles.container, screen === 'onboarding' && welcomeShowing && { backgroundColor: colors.pine }]}
+    >
+      <StatusBar barStyle={screen === 'onboarding' && welcomeShowing ? 'light-content' : 'dark-content'} />
 
       {screen === 'onboarding' && (
         <OnboardingScreen
           existing={profile}
           onDone={(p) => {
             setProfile(p);
+            setOnboardingPro(null);
+            setWelcomeShowing(false);
             setScreen('home');
           }}
           // Only offer a way out if there's already a saved garden to go back to.
           onCancel={profile ? () => setScreen('home') : undefined}
           onOpenPaywall={openPaywall}
+          proUnlocked={onboardingPro}
+          onWelcomeChange={setWelcomeShowing}
         />
       )}
 
@@ -752,6 +763,7 @@ export default function App() {
           onAddHarvest={openAddHarvest}
           onOpenPaywall={openPaywall}
           onOpenRecap={() => setRecapOpen(true)}
+          onAddNote={handleAddNote}
           onEditNote={handleEditNote}
           onDeleteNote={handleDeleteNote}
           onEditHarvest={(id) => {
@@ -798,6 +810,7 @@ export default function App() {
           profile={profile}
           entry={(profile.harvests ?? []).find((h) => h.id === nicePickId)!}
           onDone={() => setScreen('log')}
+          onLogAnother={openAddHarvest}
           onOpenRecipe={() => {
             const pick = (profile.harvests ?? []).find((h) => h.id === nicePickId);
             if (pick) openRecipe(pick.crop, 'nicePick');
@@ -819,7 +832,7 @@ export default function App() {
         />
       )}
 
-      {paywallOpen && profile && (
+      {paywallOpen && profile && screen !== 'onboarding' && (
         <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: colors.pine }]}>
           <PaywallScreen
             profile={profile}
@@ -830,6 +843,28 @@ export default function App() {
               // Nothing to ask someone who's already getting the weekly email.
               if (!(profile.email && profile.emailRemindersEnabled)) setProWelcome({ isPreview });
             }}
+          />
+        </SafeAreaView>
+      )}
+
+      {/* From onboarding there may be no saved garden yet: the paywall only
+          reads isPro/isLifetime, and the result goes back to onboarding,
+          which saves it with the garden (onboarding asks for email itself,
+          so no Pro welcome screen here). */}
+      {paywallOpen && screen === 'onboarding' && (
+        <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: colors.pine }]}>
+          <PaywallScreen
+            profile={
+              ({
+                ...(profile ?? {}),
+                isPro: !!(profile?.isPro || onboardingPro?.isPro),
+                isLifetime: onboardingPro?.isPro ? onboardingPro.isLifetime : profile?.isLifetime,
+              }) as GardenProfile
+            }
+            persist={false}
+            onProfileChange={(p) => setOnboardingPro({ isPro: !!p.isPro, isLifetime: !!p.isLifetime })}
+            onClose={() => setPaywallOpen(false)}
+            onPurchased={() => setPaywallOpen(false)}
           />
         </SafeAreaView>
       )}

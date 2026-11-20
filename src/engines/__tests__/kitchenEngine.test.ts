@@ -101,3 +101,14 @@ describe('logging by count', () => {
     expect(countNote('chard', { scoop: 'bigBowl' })).toBe('A big bowl of chard');
   });
 });
+
+describe('handful counts', () => {
+  it('scales a handful estimate and names the count', () => {
+    const { estimateLbs, countNote } = require('../kitchenEngine');
+    const one = estimateLbs('chard', { scoop: 'handful' });
+    expect(one).toBeGreaterThan(0);
+    expect(estimateLbs('chard', { scoop: 'handful', count: 3 })).toBeCloseTo(one * 3, 2);
+    expect(countNote('chard', { scoop: 'handful', count: 3 })).toBe('3 handfuls of chard');
+    expect(countNote('chard', { scoop: 'handful', count: 1 })).toBe('A handful of chard');
+  });
+});

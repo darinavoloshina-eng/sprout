@@ -275,16 +275,28 @@ export default function OnboardingScreen({
   onDone,
   onCancel,
   onOpenPaywall,
+  proUnlocked,
+  onWelcomeChange,
 }: {
   existing: GardenProfile | null;
   onDone: (p: GardenProfile) => void;
   onCancel?: () => void;
   onOpenPaywall: () => void;
+  /** Pro bought from the paywall during onboarding, before any garden was
+   * saved. */
+  proUnlocked?: { isPro: boolean; isLifetime: boolean } | null;
+  /** Tells App when the green welcome card is up, so the strips above and
+   * below the safe area turn green too instead of showing a pale bar. */
+  onWelcomeChange?: (showing: boolean) => void;
 }) {
+  const isPro = !!(existing?.isPro || proUnlocked?.isPro);
   // A new garden starts with where it is, so the crop step can open on
   // what grows well there right now (most beginners don't know what to
   // pick). Editing a saved garden goes straight to its crops.
   const [step, setStep] = useState<Step>(existing ? 'crops' : 'welcome');
+  useEffect(() => {
+    onWelcomeChange?.(step === 'welcome');
+  }, [step, onWelcomeChange]);
   const [crops, setCrops] = useState<Set<CropKey>>(new Set(existing?.crops ?? []));
   const [plantedWeeks, setPlantedWeeks] = useState<Partial<Record<CropKey, PlantedBackdate>>>(
     existing?.plantedWeeks ?? {}
@@ -365,7 +377,7 @@ export default function OnboardingScreen({
   function addStarterPicks() {
     if (!suggestions) return;
     const pool = [...suggestions.outside, ...suggestions.indoors, ...suggestions.soon].map((x) => x.crop);
-    const room = existing?.isPro ? FREE_CROP_LIMIT : FREE_CROP_LIMIT - crops.size;
+    const room = isPro ? FREE_CROP_LIMIT : FREE_CROP_LIMIT - crops.size;
     const picks = [...new Set(pool)].filter((c) => !crops.has(c)).slice(0, Math.max(0, room));
     if (picks.length === 0) return;
     setPlantedWeeks((w) => ({ ...w, ...Object.fromEntries(picks.map((c) => [c, 'w0' as PlantedBackdate])) }));
@@ -379,7 +391,7 @@ export default function OnboardingScreen({
 
   // Free is a count, not a fixed list of named crops — see EditCropsScreen
   // for the same rule applied post-onboarding.
-  const atFreeLimit = !existing?.isPro && crops.size >= FREE_CROP_LIMIT;
+  const atFreeLimit = !isPro && crops.size >= FREE_CROP_LIMIT;
 
   function toggleCrop(c: CropKey, warnIfOutOfSeason = true) {
     if (crops.has(c)) {
@@ -514,7 +526,8 @@ export default function OnboardingScreen({
         units: existing?.units,
         email: finalEmail?.trim() || existing?.email,
         emailOptIn: finalEmailOptIn ?? existing?.emailOptIn,
-        isPro: existing?.isPro,
+        isPro: isPro || undefined,
+        isLifetime: proUnlocked?.isPro ? proUnlocked.isLifetime : existing?.isLifetime,
         savedAt: new Date().toISOString(),
       });
 
@@ -586,6 +599,7 @@ export default function OnboardingScreen({
           <View style={styles.welcomeChips}>
             {WELCOME_CHIPS.map((c) => (
               <View key={c} style={styles.welcomeChip}>
+                <LineIcon name="check" size={14} color={colors.mustard} strokeWidth={2.6} />
                 <Text style={styles.welcomeChipText}>{c}</Text>
               </View>
             ))}
@@ -625,10 +639,10 @@ export default function OnboardingScreen({
             <Text style={styles.h1}>What sounds delicious?</Text>
             <Text style={styles.sub}>
               {showSuggestions && location
-                ? `These grow well near you now.${existing?.isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}.`}`
+                ? `These grow well near you now.${isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}.`}`
                 : "Pick a few foods you'd love to eat from your garden. We'll show you when and how to grow each one."}
             </Text>
-            {!existing?.isPro ? (
+            {!isPro ? (
               <View style={styles.countChip}>
                 <Text style={styles.countChipText}>
                   {crops.size === 0
@@ -677,7 +691,7 @@ export default function OnboardingScreen({
                   </View>
                 ) : suggestions ? (
                   <>
-                    {(existing?.isPro || crops.size < FREE_CROP_LIMIT) &&
+                    {(isPro || crops.size < FREE_CROP_LIMIT) &&
                     [...suggestions.outside, ...suggestions.indoors, ...suggestions.soon].some((x) => !crops.has(x.crop)) ? (
                       <PillButton
                         small
@@ -686,7 +700,7 @@ export default function OnboardingScreen({
                         onPress={addStarterPicks}
                         style={{ alignSelf: 'flex-start' }}
                         label={
-                          crops.size === 0 || existing?.isPro
+                          crops.size === 0 || isPro
                             ? `Add ${FREE_CROP_LIMIT} easy picks for me`
                             : `Fill my last ${FREE_CROP_LIMIT - crops.size === 1 ? 'spot' : `${FREE_CROP_LIMIT - crops.size} spots`} with easy picks`
                         }
@@ -857,7 +871,7 @@ export default function OnboardingScreen({
               })}
             </View>
 
-            {!existing?.isPro && (
+            {!isPro && (
               <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
                 <IconCircle name="lock" size={38} bg={colors.mustard} color={colors.ink} />
                 <View style={{ flex: 1, minWidth: 0 }}>
@@ -1248,8 +1262,9 @@ const styles = StyleSheet.create({
   },
   welcomeTitle: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 41, color: colors.onPine, textAlign: 'center' },
   welcomeBody: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22, color: colors.pineFoot, textAlign: 'center' },
-  welcomeChips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  welcomeChip: { borderWidth: 1.5, borderColor: colors.onPine, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 12 },
+  // Plain lines with a check, not outlined pills, so they don't read as buttons.
+  welcomeChips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 6 },
+  welcomeChip: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   welcomeChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
 
   dotsWrap: { marginBottom: 18, gap: 8 },

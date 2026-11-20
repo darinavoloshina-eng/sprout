@@ -55,7 +55,7 @@ import { plantingGuidanceFor } from '../engines/plantingGuide';
 import { CropIcon, IconCircle, PillButton, TabBar, TabKey } from '../components/ui';
 import { IconName, LineIcon } from '../components/icons';
 import { cropPhoto } from '../cropPhotos';
-import { dailyRecipe } from '../engines/recipeEngine';
+import { dailyRecipe, isReadyToPick } from '../engines/recipeEngine';
 import { recipePhoto } from '../content/recipePhotos';
 import { OwlMark } from '../components/OwlMark';
 import { useToday } from '../hooks/useToday';
@@ -274,8 +274,8 @@ export default function HomeScreen({
         Starting from seed is easier than it looks. Here's what to get ready, and how to do it in five short steps.
       </Text>
       <View style={styles.seedButtons}>
+        {/* One button: the guide holds both the kit and the five steps. */}
         <PillButton label="See the 5 steps" small onPress={() => onOpenSeedGuide('steps')} style={{ flex: 1 }} />
-        <PillButton label="Get your kit" small variant="outline" onPress={() => onOpenSeedGuide('kit')} style={{ flex: 1 }} />
       </View>
     </View>
   ) : null;
@@ -335,7 +335,7 @@ export default function HomeScreen({
   const topNotPlanted = topBucket === 'w0';
   const topGuidance =
     topCrop && topNotPlanted ? plantingGuidanceFor(topCrop, profile.frostDates) : null;
-  const readyToPick = gardenCrops.filter((c) => effectiveBucket(profile, c, today) === 'w8' && !isOutOfSeason(profile, c, today));
+  const readyToPick = gardenCrops.filter((c) => isReadyToPick(profile, c, today));
 
   const nextReminder = [...profile.scheduledReminders]
     .filter((r) => new Date(r.dateISO).getTime() > today.getTime())
@@ -534,13 +534,20 @@ export default function HomeScreen({
               <>
                 <Text style={styles.sectionLabel}>Ready to pick right now</Text>
                 {readyToPick.map((c) => (
-                  <View key={c} style={styles.taskCard}>
+                  <TouchableOpacity
+                    key={c}
+                    style={styles.taskCard}
+                    onPress={() => onAddPhotoFor(c)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${cropLabel(c)}, ready to pick. Open its page`}
+                  >
                     <CropThumb crop={c} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.taskTitle}>{cropLabel(c)}</Text>
                       <Text style={styles.taskDetail}>{STAGE_HEADLINE[c]?.w8 ?? ''}</Text>
                     </View>
-                  </View>
+                    <Text style={styles.chevron}>›</Text>
+                  </TouchableOpacity>
                 ))}
               </>
             ) : null}

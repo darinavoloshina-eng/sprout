@@ -22,11 +22,14 @@ export default function NicePickScreen({
   entry,
   onDone,
   onOpenRecipe,
+  onLogAnother,
 }: {
   profile: GardenProfile;
   entry: HarvestEntry;
   onDone: () => void;
   onOpenRecipe: () => void;
+  /** People often pick several crops at once: straight back to Log a pick. */
+  onLogAnother?: () => void;
 }) {
   const [shareOpen, setShareOpen] = useState(false);
   const units: UnitSystem = profile.units ?? 'imperial';
@@ -92,6 +95,11 @@ export default function NicePickScreen({
 
         <View style={{ flex: 1, minHeight: space.lg }} />
 
+        {onLogAnother ? (
+          <TouchableOpacity style={[styles.secondary, styles.another]} onPress={onLogAnother} accessibilityRole="button">
+            <Text style={styles.secondaryText}>Log another pick</Text>
+          </TouchableOpacity>
+        ) : null}
         <View style={styles.buttons}>
           {totals.dollars > 0 ? (
             <TouchableOpacity style={styles.secondary} onPress={() => setShareOpen(true)} accessibilityRole="button">
@@ -160,6 +168,7 @@ const styles = StyleSheet.create({
   recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 3 },
   chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
   buttons: { flexDirection: 'row', gap: 10 },
+  another: { flex: 0, marginBottom: 10 },
   primary: { flex: 1, backgroundColor: colors.pine, borderRadius: radius.pill, paddingVertical: 15, alignItems: 'center' },
   primaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
   secondary: {

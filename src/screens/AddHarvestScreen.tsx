@@ -14,7 +14,7 @@ import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile, HarvestEntry } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { cropLabel } from '../cropMeta';
-import { CropIcon, PillButton, ScreenHeader } from '../components/ui';
+import { CropIcon, KEYBOARD_DONE_ID, KeyboardDoneBar, PillButton, ScreenHeader } from '../components/ui';
 import { LineIcon } from '../components/icons';
 import { formatWeightLbs, parseWeightToLbs, UnitSystem, weightLbsToInput } from '../utils/units';
 import { countNote, CountInput, estimateLbs, formatDollars, measureFor, pickValue, SCOOP_LABEL } from '../engines/kitchenEngine';
@@ -45,17 +45,20 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
   const measure = crop ? measureFor(crop) : null;
   const [mode, setMode] = useState<'count' | 'weight'>(existing ? 'weight' : 'count');
   const useCount = mode === 'count' && !!measure;
-  const [countText, setCountText] = useState('');
-  const [scoop, setScoop] = useState<Scoop | null>(null);
-  const countInput: CountInput | null = !measure
+  // Two choices only (TestFlight note 2026-11-20): count them (or count
+  // handfuls), or type a weight. The count starts at 1 so Save works at once.
+  const [countText, setCountText] = useState('1');
+  const [countCrop, setCountCrop] = useState(crop);
+  if (countCrop !== crop) {
+    setCountCrop(crop);
+    setCountText('1');
+  }
+  const n = parseInt(countText, 10);
+  const countInput: CountInput | null = !measure || !(n > 0)
     ? null
     : measure.kind === 'each'
-      ? parseInt(countText, 10) > 0
-        ? { count: parseInt(countText, 10) }
-        : null
-      : scoop
-        ? { scoop }
-        : null;
+      ? { count: n }
+      : { scoop: 'handful', count: n };
   const estimate = useCount && crop && countInput ? estimateLbs(crop, countInput) : null;
 
   const weight = parseFloat(weightText);
@@ -76,7 +79,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <ScreenHeader
           onBack={onCancel}
           backLabel="Back to harvest"
@@ -114,14 +117,14 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
                 accessibilityState={{ selected: mode === m }}
               >
                 <Text style={mode === m ? styles.pillTextSelected : styles.pillText}>
-                  {m === 'count' ? (measure.kind === 'each' ? 'Count them' : 'By the handful') : 'I weighed it'}
+                  {m === 'count' ? (measure.kind === 'each' ? 'Count them' : 'Handfuls') : 'I weighed it'}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
         ) : null}
 
-        {useCount && measure?.kind === 'each' ? (
+        {useCount && measure ? (
           <View style={styles.countRow}>
             <TextInput
               style={[styles.input, styles.countInput]}
@@ -130,23 +133,13 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
               placeholder="0"
               placeholderTextColor={colors.inkSoft}
               keyboardType="number-pad"
-              accessibilityLabel={`How many ${measure.many}`}
+              inputAccessoryViewID={KEYBOARD_DONE_ID}
+              selectTextOnFocus
+              accessibilityLabel={measure.kind === 'each' ? `How many ${measure.many}` : 'How many handfuls'}
             />
-            <Text style={styles.countUnit}>{parseInt(countText, 10) === 1 ? measure.one : measure.many}</Text>
-          </View>
-        ) : useCount && measure?.kind === 'scoop' ? (
-          <View style={styles.pillRow}>
-            {(['handful', 'bowl'] as Scoop[]).map((sc) => (
-              <TouchableOpacity
-                key={sc}
-                style={[styles.pill, scoop === sc && styles.pillSelected]}
-                onPress={() => setScoop(sc)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: scoop === sc }}
-              >
-                <Text style={scoop === sc ? styles.pillTextSelected : styles.pillText}>{SCOOP_LABEL[sc]}</Text>
-              </TouchableOpacity>
-            ))}
+            <Text style={styles.countUnit}>
+              {measure.kind === 'each' ? (n === 1 ? measure.one : measure.many) : n === 1 ? 'handful' : 'handfuls'}
+            </Text>
           </View>
         ) : (
           <TextInput
@@ -156,6 +149,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
             placeholder={`0 ${units === 'imperial' ? 'lbs' : 'kg'}`}
             placeholderTextColor={colors.inkSoft}
             keyboardType="decimal-pad"
+            inputAccessoryViewID={KEYBOARD_DONE_ID}
             accessibilityLabel={units === 'imperial' ? 'Weight in pounds' : 'Weight in kilograms'}
           />
         )}
@@ -172,6 +166,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
           onChangeText={setNote}
           placeholder={useCount ? 'Anything to remember?' : 'e.g. 4 cucumbers'}
           placeholderTextColor={colors.inkSoft}
+          inputAccessoryViewID={KEYBOARD_DONE_ID}
           accessibilityLabel="Note"
         />
 
@@ -196,6 +191,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
 
         <PillButton label={existing ? 'Save changes' : 'Save pick'} icon="basket" onPress={save} disabled={!canSave} />
       </ScrollView>
+      <KeyboardDoneBar />
     </View>
   );
 }

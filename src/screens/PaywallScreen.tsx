@@ -62,9 +62,13 @@ export interface PaywallScreenProps {
    * App shows ProWelcomeScreen next. Not called for Restore: that's a
    * returning customer, not a new one. */
   onPurchased: (isPreview: boolean) => void;
+  /** False during onboarding: there's no saved garden yet, so the result
+   * goes back through onProfileChange and onboarding saves it with the
+   * new garden. */
+  persist?: boolean;
 }
 
-export default function PaywallScreen({ profile, onProfileChange, onClose, onPurchased }: PaywallScreenProps) {
+export default function PaywallScreen({ profile, onProfileChange, onClose, onPurchased, persist = true }: PaywallScreenProps) {
   const [plan, setPlan] = useState<'monthly' | 'yearly' | 'lifetime'>('yearly');
   const [plans, setPlans] = useState<SubscriptionPlans>({ monthly: null, yearly: null, lifetime: null });
   const [busy, setBusy] = useState(false);
@@ -77,7 +81,7 @@ export default function PaywallScreen({ profile, onProfileChange, onClose, onPur
   function setPro(isPro: boolean, isLifetime = false) {
     const updated: GardenProfile = { ...profile, isPro, isLifetime };
     onProfileChange(updated);
-    saveProfile(updated).catch(() => {});
+    if (persist) saveProfile(updated).catch(() => {});
   }
 
   async function handlePurchase() {

@@ -1,4 +1,4 @@
-import { dailyRecipe, recipePool } from '../recipeEngine';
+import { dailyRecipe, isReadyToPick, recipePool } from '../recipeEngine';
 import { RECIPES, recipeFor } from '../../content/recipes';
 import { GardenProfile } from '../../types';
 import { CROP_META, CROP_CATEGORY } from '../../cropMeta';
@@ -142,5 +142,32 @@ describe('garden ingredients', () => {
       }
     }
     expect(seen.length).toBeGreaterThan(30);
+  });
+});
+
+describe('isReadyToPick', () => {
+  const longAgo = new Date(2024, 3, 1).toISOString();
+
+  it('never calls established perennials ready outside their harvest months', () => {
+    const p = makeProfile({
+      crops: ['blueberries', 'asparagus'],
+      plantedWeeks: { blueberries: 'w8', asparagus: 'w8' },
+      plantedDates: { blueberries: longAgo, asparagus: longAgo },
+    });
+    expect(isReadyToPick(p, 'blueberries', NOV_19)).toBe(false);
+    expect(isReadyToPick(p, 'asparagus', NOV_19)).toBe(false);
+  });
+
+  it('calls a mature perennial ready in its harvest months, but not in its first year', () => {
+    const july = new Date(2026, 6, 10);
+    const mature = makeProfile({ crops: ['blueberries'], plantedWeeks: { blueberries: 'w8' }, plantedDates: { blueberries: longAgo } });
+    const months = recipeFor('blueberries')!.harvestMonths;
+    expect(isReadyToPick(mature, 'blueberries', july)).toBe(months.includes(7));
+    const young = makeProfile({
+      crops: ['blueberries'],
+      plantedWeeks: { blueberries: 'w8' },
+      plantedDates: { blueberries: new Date(2026, 1, 1).toISOString() },
+    });
+    expect(isReadyToPick(young, 'blueberries', july)).toBe(false);
   });
 });

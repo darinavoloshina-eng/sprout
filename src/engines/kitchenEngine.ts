@@ -60,7 +60,8 @@ export function formatDollars(amount: number): string {
  * its capital. */
 const inSentence = cropInSentence;
 
-export type CountInput = { count: number } | { scoop: Scoop };
+/** A scoop pick can carry a count too: "3 handfuls". */
+export type CountInput = { count: number } | { scoop: Scoop; count?: number };
 
 export const SCOOP_LABEL: Record<Scoop, string> = { handful: 'A handful', bowl: 'A bowl', bigBowl: 'A big bowl' };
 
@@ -69,19 +70,21 @@ export const SCOOP_LABEL: Record<Scoop, string> = { handful: 'A handful', bowl: 
 export function estimateLbs(crop: CropKey | string, input: CountInput): number | null {
   const m = measureFor(crop);
   if (!m) return null;
-  if ('count' in input) {
+  if (!('scoop' in input)) {
     if (m.kind !== 'each' || !(input.count > 0)) return null;
     return Math.round(input.count * m.lbs * 100) / 100;
   }
   if (m.kind !== 'scoop') return null;
-  return m.lbs[input.scoop];
+  const n = input.count ?? 1;
+  if (!(n > 0)) return null;
+  return Math.round(m.lbs[input.scoop] * n * 100) / 100;
 }
 
 /** The note a counted pick saves with: "4 cucumbers", "1 head",
  * "A bowl of spinach". */
 export function countNote(crop: CropKey | string, input: CountInput): string {
   const m = measureFor(crop);
-  if ('count' in input && m?.kind === 'each') {
+  if (!('scoop' in input) && m?.kind === 'each') {
     const n = input.count;
     const unit = n === 1 ? m.one : m.many;
     const label = inSentence(crop);
@@ -90,7 +93,11 @@ export function countNote(crop: CropKey | string, input: CountInput): string {
       ? `${n} ${unit}`
       : `${n} ${unit} of ${label}`;
   }
-  if ('scoop' in input) return `${SCOOP_LABEL[input.scoop]} of ${inSentence(crop)}`;
+  if ('scoop' in input) {
+    const n = input.count ?? 1;
+    if (input.scoop === 'handful' && n !== 1) return `${n} handfuls of ${inSentence(crop)}`;
+    return `${SCOOP_LABEL[input.scoop]} of ${inSentence(crop)}`;
+  }
   return cropLabel(crop);
 }
 

@@ -6,6 +6,9 @@ import React from 'react';
 import {
   ActivityIndicator,
   Image,
+  InputAccessoryView,
+  Keyboard,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -152,6 +155,32 @@ export function ScreenHeader({
       {sub ? <Text style={styles.sub}>{sub}</Text> : null}
     </View>
   );
+}
+
+/** Pass as a TextInput's inputAccessoryViewID, and render <KeyboardDoneBar />
+ * once on the screen, to get a Done button above the iOS keyboard (a
+ * multiline note box has no return key that closes it). */
+export const KEYBOARD_DONE_ID = 'gw-keyboard-done';
+
+export function KeyboardDoneBar() {
+  if (Platform.OS !== 'ios') return null;
+  return (
+    <InputAccessoryView nativeID={KEYBOARD_DONE_ID}>
+      <View style={styles.doneBar}>
+        <TouchableOpacity onPress={() => Keyboard.dismiss()} accessibilityRole="button" hitSlop={10}>
+          <Text style={styles.doneBarText}>Done</Text>
+        </TouchableOpacity>
+      </View>
+    </InputAccessoryView>
+  );
+}
+
+/** "Nov 20" (or "Nov 20, 2025" from another year): the small date on a note. */
+export function noteDateLabel(dateISO: string): string {
+  const d = new Date(dateISO);
+  if (isNaN(d.getTime())) return '';
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString(undefined, sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 type PillVariant = 'pine' | 'dark' | 'outline' | 'mustard' | 'cream';
@@ -345,6 +374,16 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   iconCircle: { alignItems: 'center', justifyContent: 'center', flex: 0 },
+  doneBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    backgroundColor: colors.card,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  doneBarText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.pine },
   header: { marginBottom: space.lg },
   backWrap: { alignSelf: 'flex-start', marginBottom: space.md },
   back: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine },

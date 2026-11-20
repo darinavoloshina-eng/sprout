@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { Alert, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, radius } from '../theme';
-import { IconCircle, PillButton, TabBar, TabKey } from '../components/ui';
+import { IconCircle, KEYBOARD_DONE_ID, KeyboardDoneBar, noteDateLabel, PillButton, TabBar, TabKey } from '../components/ui';
 import { cropPhoto } from '../cropPhotos';
 import { GlyphIcon, LineIcon } from '../components/icons';
 import { Recipe } from '../content/recipes';
@@ -189,19 +189,28 @@ export default function PlantDetailScreen({
 
   return (
     <View style={styles.screen}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={styles.hero}>
           <TouchableOpacity onPress={onBack} accessibilityRole="button" hitSlop={10} style={{ alignSelf: 'flex-start' }}>
             <Text style={styles.heroBack}>‹ My Garden</Text>
           </TouchableOpacity>
-          <View style={styles.heroRow}>
-            {heroSource ? (
-              <Image source={heroSource} style={styles.heroPhoto} accessibilityLabel={heroPhotoUri ? "Today's photo" : cropName} />
-            ) : (
-              <View style={[styles.heroPhoto, styles.heroPhotoEmpty]}>
-                <LineIcon name="sprout" size={40} color={colors.pine} />
-              </View>
-            )}
+          {/* A full-width photo on top, words underneath (TestFlight note
+              2026-11-20: the small side-by-side arch looked squeezed). */}
+          {heroSource ? (
+            <View style={styles.heroPhoto}>
+              <Image
+                source={heroSource}
+                style={styles.heroPhotoImage}
+                resizeMode="cover"
+                accessibilityLabel={heroPhotoUri ? "Today's photo" : cropName}
+              />
+            </View>
+          ) : (
+            <View style={[styles.heroPhoto, styles.heroPhotoEmpty]}>
+              <LineIcon name="sprout" size={44} color={colors.pine} />
+            </View>
+          )}
+          <View>
             <View style={styles.heroText}>
               {planted0 ? <Text style={styles.heroEyebrow}>Planted {planted0}</Text> : null}
               <Text style={styles.heroName}>{cropName}</Text>
@@ -375,6 +384,7 @@ export default function PlantDetailScreen({
             <View style={styles.notesList}>
               {notes.map((n) => (
                 <View key={n.id} style={[styles.noteRow, editingNoteId === n.id && styles.noteRowEditing]}>
+                  <Text style={styles.noteDate}>{noteDateLabel(n.dateISO)}</Text>
                   <Text style={styles.noteText}>{n.text}</Text>
                   <View style={styles.noteActions}>
                     <TouchableOpacity
@@ -416,6 +426,7 @@ export default function PlantDetailScreen({
               placeholder="Add a note..."
               placeholderTextColor={colors.inkSoft}
               multiline
+              inputAccessoryViewID={KEYBOARD_DONE_ID}
               accessibilityLabel="New note"
             />
             <PillButton
@@ -427,6 +438,7 @@ export default function PlantDetailScreen({
           </View>
         </View>
       </ScrollView>
+      <KeyboardDoneBar />
 
       <TabBar active={activeTab} onPress={onTabPress} />
     </View>
@@ -439,21 +451,16 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 12 },
   hero: { backgroundColor: colors.pine, borderRadius: 30, padding: 20, gap: 14 },
   heroBack: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
-  // The photo stretches to the text column's height so the green box stays
-  // only as tall as the words beside it.
-  heroRow: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
+  heroPhotoImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   heroPhoto: {
-    width: 100,
-    minHeight: 110,
     alignSelf: 'stretch',
-    borderTopLeftRadius: 50,
-    borderTopRightRadius: 50,
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    height: 230,
+    borderRadius: 22,
+    overflow: 'hidden',
     backgroundColor: colors.line,
   },
   heroPhotoEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.selectedBg },
-  heroText: { flex: 1, minWidth: 0, justifyContent: 'flex-end', paddingVertical: 2 },
+  heroText: { minWidth: 0 },
   heroEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pineFoot },
   heroName: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 40, color: colors.onPine, marginTop: 2 },
   heroChip: {
@@ -540,6 +547,7 @@ const styles = StyleSheet.create({
   noteRow: { backgroundColor: colors.paper, borderRadius: 14, padding: 12 },
   noteRowEditing: { borderWidth: 2, borderColor: colors.pine },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
+  noteDate: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.inkSoft, marginBottom: 2 },
   noteActions: { flexDirection: 'row', gap: 16, marginTop: 6 },
   editingBanner: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
   editingBannerText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },

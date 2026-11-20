@@ -15,10 +15,10 @@ import React, { useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { CropNote, GardenProfile, HarvestEntry } from '../types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, radius } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
-import { CropIcon, IconCircle, PillButton, TabBar, TabKey } from '../components/ui';
+import { CropIcon, IconCircle, KEYBOARD_DONE_ID, KeyboardDoneBar, noteDateLabel, PillButton, TabBar, TabKey } from '../components/ui';
 import { formatDollars, pickValue, seasonTotals } from '../engines/kitchenEngine';
 import { recipeFor } from '../content/recipes';
 import { recipePhoto } from '../content/recipePhotos';
@@ -77,6 +77,7 @@ export interface LogScreenProps {
   onAddHarvest: () => void;
   onOpenPaywall: () => void;
   onOpenRecap: () => void;
+  onAddNote?: (crop: CropKey, text: string) => void;
   onEditNote?: (id: string, text: string) => void;
   onDeleteNote?: (id: string) => void;
   onEditHarvest?: (id: string) => void;
@@ -86,11 +87,17 @@ export interface LogScreenProps {
   onTabPress?: (tab: TabKey) => void;
 }
 
+/** A note's crop, or "Whole garden" for a note not about one crop. */
+function noteCropLabel(c: CropKey): string {
+  return c === 'other' ? 'Whole garden' : cropLabel(c);
+}
+
 export default function LogScreen({
   profile,
   onAddHarvest,
   onOpenPaywall,
   onOpenRecap,
+  onAddNote,
   onEditNote,
   onDeleteNote,
   onEditHarvest,
@@ -101,6 +108,18 @@ export default function LogScreen({
 }: LogScreenProps) {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
+  // Writing a new note right here: pick the crop it's about (or the whole
+  // garden), type, Save.
+  const gardenCrops = profile.crops.filter((c): c is CropKey => c !== 'other');
+  const [newNote, setNewNote] = useState('');
+  const [newNoteCrop, setNewNoteCrop] = useState<CropKey>(gardenCrops[0] ?? 'other');
+
+  function addNote() {
+    const text = newNote.trim();
+    if (!text) return;
+    onAddNote?.(newNoteCrop, text);
+    setNewNote('');
+  }
 
   function startEdit(note: CropNote) {
     setEditingNoteId(note.id);
@@ -179,7 +198,12 @@ export default function LogScreen({
 
   return (
     <View style={styles.screen}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <View style={styles.totalCard}>
           <Text style={styles.totalEyebrow}>Your harvest · {year} season</Text>
           <Text style={styles.totalTitle}>
@@ -269,17 +293,53 @@ export default function LogScreen({
         )}
 
         <Text style={styles.sectionTitle}>Notes and learnings</Text>
-        {notes.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>Nothing noted yet. Add one from any crop's page to remember it next season.</Text>
+        {onAddNote ? (
+          <View style={styles.composer}>
+            <TextInput
+              style={styles.composerInput}
+              value={newNote}
+              onChangeText={setNewNote}
+              placeholder="What worked, what didn't, what to try next season…"
+              placeholderTextColor={colors.inkSoft}
+              multiline
+              inputAccessoryViewID={KEYBOARD_DONE_ID}
+              accessibilityLabel="New note"
+            />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.composerCrops}>
+              {[...gardenCrops, 'other' as CropKey].map((c) => {
+                const sel = newNoteCrop === c;
+                return (
+                  <TouchableOpacity
+                    key={c}
+                    style={[styles.composerChip, sel && styles.composerChipSelected]}
+                    onPress={() => setNewNoteCrop(c)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: sel }}
+                  >
+                    <Text style={sel ? styles.composerChipTextSelected : styles.composerChipText}>{noteCropLabel(c)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <PillButton small label="Save note" onPress={addNote} disabled={!newNote.trim()} />
           </View>
+        ) : null}
+        {notes.length === 0 ? (
+          onAddNote ? null : (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>Nothing noted yet. Add one from any crop's page to remember it next season.</Text>
+            </View>
+          )
         ) : (
           <View style={styles.listCard}>
             {notes.map((n, i) => (
               <View key={n.id} style={[styles.noteRow, i > 0 && styles.divider]}>
                 <CropIcon crop={n.crop} size={30} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.pickTitle}>{cropLabel(n.crop)}</Text>
+                  <View style={styles.noteHead}>
+                    <Text style={styles.pickTitle}>{noteCropLabel(n.crop)}</Text>
+                    <Text style={styles.noteDate}>{noteDateLabel(n.dateISO)}</Text>
+                  </View>
                   {editingNoteId === n.id ? (
                     <TextInput
                       style={styles.noteEditInput}
@@ -287,6 +347,7 @@ export default function LogScreen({
                       onChangeText={setEditDraft}
                       multiline
                       autoFocus
+                      inputAccessoryViewID={KEYBOARD_DONE_ID}
                       accessibilityLabel="Edit note"
                     />
                   ) : (
@@ -337,6 +398,7 @@ export default function LogScreen({
         <PillButton label="Log a pick" icon="basket" onPress={onAddHarvest} style={{ marginTop: 4 }} />
       </ScrollView>
 
+      <KeyboardDoneBar />
       <HarvestShareSheet profile={profile} visible={shareOpen} onClose={() => setShareOpen(false)} />
       <TabBar active={activeTab} onPress={onTabPress} />
     </View>
@@ -405,6 +467,27 @@ const styles = StyleSheet.create({
     minHeight: 60,
   },
   noteActions: { flexDirection: 'row', gap: 16, marginTop: 6 },
+  noteHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  noteDate: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.inkSoft },
+  composer: { backgroundColor: colors.card, borderRadius: 20, padding: 14, gap: 10 },
+  composerInput: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.ink,
+    backgroundColor: colors.paper,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
+    minHeight: 72,
+    textAlignVertical: 'top',
+  },
+  composerCrops: { gap: 6 },
+  composerChip: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12 },
+  composerChipSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
+  composerChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  composerChipTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   noteActionText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
   noteActionTextMuted: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   noteActionTextDelete: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
