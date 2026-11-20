@@ -1,6 +1,6 @@
 // recipeReminders.ts
 // The "almost ready" notification for each star recipe, as written and
-// approved with the recipes (plans/kitchen-recipes-batch-1..3.md,
+// approved with the recipes (plans/kitchen-recipes-batch-1..4.md,
 // "Reminder:" lines). Title, then a line that leads with flavor.
 
 import { CropKey } from '../engines/scheduleEngine';
@@ -39,4 +39,9 @@ export const RECIPE_REMINDERS: Partial<Record<CropKey, { title: string; body: st
   parsley: { title: "Your parsley is ready to pick", body: "A fresh, lemony tabbouleh that's mostly parsley." },
   blueberries: { title: "Your blueberries are ready to pick", body: "Jammy blueberry compote on warm toast with ricotta." },
   apple: { title: "Your apples are ready to pick", body: "Warm baked apples with a cinnamon walnut crumble." },
+  okra: { title: "Your okra is almost ready", body: "Crisp, bright okra in a cool soy dressing with a little chili heat." },
+  eggplant: { title: "Your eggplant is almost ready", body: "Golden, bubbling eggplant parmesan, roasted instead of fried. Dinner's almost ready." },
+  celery: { title: "Your celery is almost ready", body: "Cool, crunchy celery and cucumber with lots of fresh parsley. Salad's almost ready." },
+  avocado: { title: "Your avocados are almost ready", body: "Creamy avocado halves filled with tomato, feta and pomegranate." },
+  cantaloupe: { title: "Your cantaloupe is almost ready", body: "Sweet, smoky grilled melon with lime and a little chili." },
 };

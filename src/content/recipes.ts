@@ -1,7 +1,7 @@
 // recipes.ts
 // One star recipe per crop: the "Cook from your garden" card on Home and
 // each recipe's own page. Written in the app's calm grower voice and approved
-// by Darina (plans/kitchen-recipes-batch-1..3.md are the drafts this was
+// by Darina (plans/kitchen-recipes-batch-1..4.md are the drafts this was
 // generated from). Pure data so the recipe engine can be unit tested; the
 // photos live in recipePhotos.ts.
 
@@ -792,6 +792,123 @@ export const RECIPES: Recipe[] = [
     ],
     keep: "In the fridge, away from other produce; apples make greens and herbs wilt faster. Most keep for weeks, and some varieties for months.",
     harvestMonths: [8, 9, 10, 11],
+  },
+  {
+    crop: "okra",
+    title: "Chilled okra with soy and chili",
+    time: "15 min",
+    serves: "serves 2",
+    intro: ["Cooked whole and just tender, okra stays crisp and never turns slimy. Pick the pods small, about the length of your finger; bigger ones turn woody."],
+    ingredients: [
+      { text: "1/2 lb small okra pods", from: "garden" },
+      { text: "2 tablespoons soy sauce" },
+      { text: "1 tablespoon rice vinegar" },
+      { text: "1 teaspoon toasted sesame oil" },
+      { text: "1 teaspoon honey or sugar" },
+      { text: "1 red chili, cut into fine threads" },
+      { text: "A small piece of ginger, cut into fine threads" },
+    ],
+    steps: [
+      "Bring a pot of salted water to a boil. Trim just the tip of each stem, leaving the cap on so the pods stay closed.",
+      "Boil 2 to 3 minutes, until bright green and just tender. Drain and drop into ice water to keep the color.",
+      "Stir together the soy sauce, vinegar, sesame oil and honey.",
+      "Lay the okra in a shallow dish, spoon the dressing around it, and top with the chili and ginger. Serve cold.",
+    ],
+    keep: "Dry, in a paper bag in the fridge. Use within 2 or 3 days, and wash it only right before cooking so it stays crisp.",
+    harvestMonths: [7,  8,  9],
+  },
+  {
+    crop: "eggplant",
+    title: "Baked eggplant parmesan",
+    time: "1 hr 15 min",
+    serves: "serves 4",
+    intro: ["Roasting the slices instead of frying them keeps this light and saves a lot of oil. Use firm, glossy eggplants; a dull skin means they're past their best."],
+    ingredients: [
+      { text: "2 medium eggplants, about 2 lb", from: "garden" },
+      { text: "3 tablespoons olive oil" },
+      { text: "2 cups tomato sauce" },
+      { text: "8 oz fresh mozzarella, torn" },
+      { text: "1/2 cup grated parmesan" },
+      { text: "A handful of basil leaves" },
+      { text: "Salt and black pepper" },
+    ],
+    steps: [
+      "Heat the oven to 425°F. Slice the eggplants into 1/2 inch rounds, brush both sides with oil and season with salt.",
+      "Roast on sheet pans for 20 to 25 minutes, turning once, until soft and browned.",
+      "Lower the oven to 375°F. Spread a little sauce in a baking dish, then layer eggplant, sauce, mozzarella and parmesan. Repeat, ending with cheese.",
+      "Bake 25 to 30 minutes, until bubbling and golden on top. Let it rest 10 minutes, then scatter the basil over.",
+    ],
+    keep: "On the counter for a day or two, or the warmest part of the fridge for up to 5 days. Too cold and it turns soft and brown. The finished dish keeps in the fridge for 3 or 4 days and is even better the next day.",
+    harvestMonths: [7,  8,  9,  10],
+  },
+  {
+    crop: "celery",
+    title: "Crunchy celery and cucumber salad with parsley",
+    time: "10 min",
+    serves: "serves 4",
+    intro: ["Homegrown celery has far more flavor than store-bought, so let it lead. Slice it thin, and use the pale inner stalks and leaves too."],
+    ingredients: [
+      { text: "4 celery stalks, thinly sliced, plus a handful of leaves", from: "garden" },
+      { text: "1 cucumber, diced" },
+      { text: "2 green onions, thinly sliced" },
+      { text: "A big handful of parsley, chopped" },
+      { text: "2 tablespoons olive oil" },
+      { text: "1 tablespoon white wine vinegar or lemon juice" },
+      { text: "Salt and black pepper" },
+    ],
+    steps: [
+      "Toss the celery, cucumber, green onions and parsley in a bowl.",
+      "Whisk the oil and vinegar with a good pinch of salt and some pepper.",
+      "Pour over the salad and toss. Let it sit 5 minutes, then top with the celery leaves.",
+    ],
+    keep: "Wrap it in foil rather than plastic and keep it in the fridge. It stays crisp for 2 weeks or more.",
+    harvestMonths: [9,  10,  11],
+  },
+  {
+    crop: "avocado",
+    title: "Avocado halves with tomato, feta and pomegranate",
+    time: "10 min",
+    serves: "serves 4",
+    intro: ["A ripe avocado is its own bowl. Pick it from the tree firm and let it soften on the counter; it's ready when it gives a little to a gentle squeeze."],
+    ingredients: [
+      { text: "2 ripe avocados", from: "tree" },
+      { text: "1 tomato, diced" },
+      { text: "1/2 small cucumber, diced" },
+      { text: "2 oz feta, crumbled" },
+      { text: "2 tablespoons pomegranate seeds" },
+      { text: "A few mint or cilantro leaves" },
+      { text: "A lemon, olive oil, flaky salt and black pepper" },
+    ],
+    steps: [
+      "Halve the avocados and take out the pits. Squeeze a little lemon over the cut sides so they stay green.",
+      "Toss the tomato, cucumber and feta with a squeeze of lemon, a little olive oil and a pinch of salt.",
+      "Spoon the mix into the avocado halves and scatter the pomegranate seeds and herbs on top.",
+      "Finish with black pepper and eat with a spoon.",
+    ],
+    keep: "Avocados ripen off the tree. Leave picked ones on the counter until they give a little, about a week, then keep ripe ones in the fridge for 2 or 3 days.",
+    harvestMonths: [3,  4,  5,  6,  7,  8],
+  },
+  {
+    crop: "cantaloupe",
+    title: "Grilled cantaloupe with lime, chili and toasted seeds",
+    time: "15 min",
+    serves: "serves 4",
+    intro: ["A few minutes on a hot grill caramelizes the melon's sugar and makes it taste even sweeter. Use one that's ripe but still firm, so the wedges hold together."],
+    ingredients: [
+      { text: "1 ripe cantaloupe", from: "garden" },
+      { text: "1 tablespoon olive oil" },
+      { text: "1 lime" },
+      { text: "A pinch of chili flakes" },
+      { text: "A small handful of toasted pumpkin seeds" },
+      { text: "Flaky salt" },
+    ],
+    steps: [
+      "Heat a grill or grill pan to high. Cut the melon into wedges, scoop out the seeds and leave the rind on.",
+      "Brush the cut sides lightly with oil. Grill 2 to 3 minutes a side, until marked and warm.",
+      "Squeeze the lime over, then scatter the chili, pumpkin seeds and a little flaky salt. Serve warm or at room temperature.",
+    ],
+    keep: "It's ripe when it slips off the vine and smells sweet. A day or two on the counter, then the fridge for up to 5 days.",
+    harvestMonths: [7,  8,  9],
   },
 ];
 
