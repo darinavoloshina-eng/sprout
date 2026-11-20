@@ -14,7 +14,8 @@ import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile, HarvestEntry } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { cropLabel } from '../cropMeta';
-import { CropIcon } from '../components/ui';
+import { CropIcon, PillButton, ScreenHeader } from '../components/ui';
+import { LineIcon } from '../components/icons';
 import { formatWeightLbs, parseWeightToLbs, UnitSystem, weightLbsToInput } from '../utils/units';
 import { countNote, CountInput, estimateLbs, formatDollars, measureFor, pickValue, SCOOP_LABEL } from '../engines/kitchenEngine';
 import { Scoop } from '../content/kitchen';
@@ -76,11 +77,12 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <TouchableOpacity onPress={onCancel} accessibilityRole="button">
-          <Text style={styles.back}>‹ Back to harvest</Text>
-        </TouchableOpacity>
-
-        <Text style={styles.title}>{existing ? 'Edit pick' : 'Log a pick'}</Text>
+        <ScreenHeader
+          onBack={onCancel}
+          backLabel="Back to harvest"
+          eyebrow="Harvest"
+          title={existing ? 'Edit pick' : 'Log a pick'}
+        />
 
         <Text style={styles.fieldLabel}>Crop</Text>
         <View style={styles.pillRow}>
@@ -92,7 +94,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
               accessibilityRole="radio"
               accessibilityState={{ selected: crop === c }}
             >
-              <CropIcon crop={c} size={14} />
+              <CropIcon crop={c} size={20} />
               <Text style={crop === c ? styles.pillTextSelected : styles.pillText}>
                 {cropLabel(c)}
               </Text>
@@ -180,7 +182,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
           accessibilityState={{ checked: isFinalHarvest }}
         >
           <View style={[styles.checkbox, isFinalHarvest && styles.checkboxChecked]}>
-            {isFinalHarvest ? <Text style={styles.checkboxMark}>✓</Text> : null}
+            {isFinalHarvest ? <LineIcon name="check" size={15} color={colors.onPine} strokeWidth={2.6} /> : null}
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.finalHarvestTitle}>Final harvest of the season</Text>
@@ -192,15 +194,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
 
         <View style={styles.spacer} />
 
-        <TouchableOpacity
-          style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-          onPress={save}
-          disabled={!canSave}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSave }}
-        >
-          <Text style={styles.saveButtonText}>{existing ? 'Save changes' : 'Save pick'}</Text>
-        </TouchableOpacity>
+        <PillButton label={existing ? 'Save changes' : 'Save pick'} icon="basket" onPress={save} disabled={!canSave} />
       </ScrollView>
     </View>
   );
@@ -208,53 +202,39 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-  },
-  back: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginBottom: space.md },
-  title: {
-    fontFamily: fonts.heading,
-    fontSize: 24,
-    lineHeight: 26,
-    color: colors.pine,
-    marginBottom: space.lg,
-  },
+  content: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20 },
   fieldLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
     marginBottom: space.sm,
-    marginTop: space.md,
+    marginTop: space.lg,
   },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.card,
+    gap: 7,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingVertical: 6,
+    paddingLeft: 8,
+    paddingRight: 14,
+    minHeight: 40,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.ink },
-  pillTextSelected: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.onPine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
   input: {
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingVertical: 12,
-    paddingHorizontal: space.md,
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 15.5,
     color: colors.ink,
   },
   finalHarvestRow: {
@@ -262,36 +242,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    padding: space.md,
+    borderRadius: 20,
+    padding: 16,
     marginTop: space.lg,
   },
   checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 8,
     borderWidth: 2,
-    borderColor: colors.mossGreen,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: colors.mossGreen },
-  checkboxMark: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 12 },
-  finalHarvestTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  finalHarvestSub: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
+  checkboxChecked: { backgroundColor: colors.pine, borderColor: colors.pine },
+  finalHarvestTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  finalHarvestSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
   spacer: { flex: 1, minHeight: space.xxl },
-  saveButton: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: space.lg,
-    alignItems: 'center',
-  },
-  saveButtonDisabled: { backgroundColor: colors.disabled },
-  saveButtonText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
   countRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  countInput: { width: 96, fontSize: 18, textAlign: 'center' },
-  countUnit: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.ink },
-  estimate: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: space.sm },
+  countInput: { width: 100, fontFamily: fonts.heading, fontSize: 28, textAlign: 'center', paddingVertical: 8 },
+  countUnit: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.ink },
+  estimate: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, marginTop: space.sm },
 });

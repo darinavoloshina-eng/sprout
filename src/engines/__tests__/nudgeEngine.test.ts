@@ -47,7 +47,7 @@ describe('planNudges', () => {
       frostDates: { lastFrostMonthDay: '05-01', firstFrostMonthDay: '11-15', isNorthernHemisphere: true, fetchedAt: june.toISOString() },
     });
     const nudges = planNudges(profile, june);
-    expect(nudges.some((n) => n.title === 'Fertilize Tomatoes')).toBe(true);
+    expect(nudges.some((n) => n.title === 'Fertilize tomatoes')).toBe(true);
     const days = nudges.map((n) => n.fireAt.toDateString());
     expect(new Set(days).size).toBe(days.length);
     const horizonEnd = new Date(2024, 5, 3 + HORIZON_DAYS, 23, 59);

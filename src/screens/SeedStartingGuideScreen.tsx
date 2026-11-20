@@ -12,39 +12,41 @@ import React, { useRef } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, radius, space } from '../theme';
 import { AFFILIATE_DISCLOSURE, amazonUrl } from '../affiliate';
+import { IconCircle, ScreenHeader } from '../components/ui';
+import { IconName } from '../components/icons';
 
 
 const SUPPLIES = [
   {
-    icon: '🪴',
+    icon: 'pot' as IconName,
     title: 'Seed-starting mix',
     why: 'Light and fine, so tiny roots can push through. Not garden soil or regular potting soil.',
     query: 'seed starting mix',
     asin: 'B0046VHU1G', // Espoma Organic Seed Starter
   },
   {
-    icon: '🧊',
+    icon: 'tray' as IconName,
     title: 'Seed tray with a clear lid',
     why: 'Cells keep each seedling separate; the lid holds in moisture until they sprout.',
     query: 'seed starting tray with humidity dome',
     asin: 'B08HHYTQ52', // MIXC trays with domes
   },
   {
-    icon: '🔥',
+    icon: 'flame' as IconName,
     title: 'Heat mat',
     why: 'Gentle warmth from below. Most seeds sprout days sooner, peppers especially.',
     query: 'seedling heat mat',
     asin: 'B08NB4PX9Y', // BN-LINK heat mat
   },
   {
-    icon: '💡',
+    icon: 'bulb' as IconName,
     title: 'Grow light',
     why: "A sunny window isn't bright enough. Without one, seedlings stretch tall and flop.",
     query: 'LED grow light for seedlings',
     asin: 'B0FBRD4J18', // 4ft 6500K LED shop light
   },
   {
-    icon: '⏲️',
+    icon: 'timer' as IconName,
     title: 'Plug-in timer',
     why: 'Runs the light 14 to 16 hours a day so you never have to remember.',
     query: 'outlet timer',
@@ -91,22 +93,19 @@ export default function SeedStartingGuideScreen({ onBack, backLabel = 'Back', st
   const scrollRef = useRef<ScrollView>(null);
   return (
     <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.content}>
-      <TouchableOpacity onPress={onBack} accessibilityRole="button">
-        <Text style={styles.back}>‹ {backLabel}</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.eyebrow}>Seed starting 101</Text>
-      <Text style={styles.title}>Start seeds indoors</Text>
-      <Text style={styles.intro}>
-        Starting indoors gives slow growers like peppers and tomatoes a head start of weeks before it's warm enough
-        outside. GardenWise gives you the date for each crop. Here's the how.
-      </Text>
+      <ScreenHeader
+        onBack={onBack}
+        backLabel={backLabel}
+        eyebrow="Seed starting 101"
+        title="Start seeds indoors"
+        sub="Starting indoors gives slow growers like peppers and tomatoes a head start of weeks before it's warm enough outside. GardenWise gives you the date for each crop. Here's the how."
+      />
 
       <Text style={styles.sectionLabel}>What you need</Text>
       <View style={styles.card}>
         {SUPPLIES.map((s, i) => (
           <View key={s.title} style={[styles.supplyRow, i > 0 && styles.supplyRowBorder]}>
-            <Text style={styles.supplyIcon}>{s.icon}</Text>
+            <IconCircle name={s.icon} size={42} />
             <View style={{ flex: 1 }}>
               <Text style={styles.supplyTitle}>{s.title}</Text>
               <Text style={styles.supplyWhy}>{s.why}</Text>
@@ -154,73 +153,41 @@ export default function SeedStartingGuideScreen({ onBack, backLabel = 'Back', st
 }
 
 const styles = StyleSheet.create({
-  disclosure: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 10, marginBottom: 6 },
+  disclosure: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.inkSoft, marginTop: 10, marginBottom: 6 },
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl },
-  back: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginBottom: space.md },
-  eyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-    marginBottom: 6,
-  },
-  title: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 29, color: colors.pine, marginBottom: space.sm },
-  intro: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: colors.inkSoft },
+  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: space.xxl },
   sectionLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginTop: space.xl,
+    marginTop: space.lg,
     marginBottom: space.sm,
   },
-  card: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-  },
+  card: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 14 },
   supplyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   supplyRowBorder: { borderTopWidth: 1, borderTopColor: colors.line },
-  supplyIcon: { fontSize: 20 },
-  supplyTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  supplyWhy: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
-  buyPill: {
-    borderWidth: 1.5,
-    borderColor: colors.clay,
-    borderRadius: radius.pill,
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-  },
-  buyText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.clay },
-  stepCard: {
-    flexDirection: 'row',
-    gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    padding: 14,
-  },
+  supplyTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  supplyWhy: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
+  buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 13 },
+  buyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
+  stepCard: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   stepNumber: {
-    width: 26,
-    height: 26,
-    borderRadius: 20,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: colors.pine,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepNumberText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
-  stepTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink, marginBottom: 4 },
-  stepBody: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft },
+  stepNumberText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
+  stepTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24, color: colors.ink, marginBottom: 4 },
+  stepBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   footnote: {
     fontFamily: fonts.body,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.inkSoft,
     textAlign: 'center',
     marginTop: space.xl,

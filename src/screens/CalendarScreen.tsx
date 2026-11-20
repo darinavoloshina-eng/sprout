@@ -25,7 +25,7 @@ import {
 } from '../engines/taskEngine';
 import { cropLabel } from '../cropMeta';
 import { NEXT_ACTION } from '../plantStageContent';
-import { CropIcon, TabBar, TabKey } from '../components/ui';
+import { CropIcon, IconCircle, TabBar, TabKey } from '../components/ui';
 import { useToday } from '../hooks/useToday';
 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -109,6 +109,7 @@ export default function CalendarScreen({
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <Text style={styles.eyebrow}>Calendar</Text>
         <View style={styles.headerRow}>
           <View style={styles.monthNavRow}>
               <TouchableOpacity
@@ -242,18 +243,16 @@ export default function CalendarScreen({
             ) : null}
             {selectedTasks.length === 0 && selectedHarvestWindows.length === 0 && selectedSeedWindows.length === 0 ? (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyText}>No tasks this day, a quiet one 🌱</Text>
+                <Text style={styles.emptyText}>No tasks this day, a quiet one.</Text>
               </View>
             ) : selectedTasks.length > 0 ? (
               <View style={{ gap: space.sm }}>
                 {selectedTasks.map((t, i) => (
                   <View key={i} style={styles.taskRow}>
                     {t.crop && cropPhoto(t.crop) ? (
-                      <CropIcon crop={t.crop} size={26} />
+                      <CropIcon crop={t.crop} size={32} />
                     ) : (
-                      <View style={[styles.taskIconWrap, { backgroundColor: t.iconBg }]}>
-                        <Text style={styles.taskIconText}>{t.icon}</Text>
-                      </View>
+                      <IconCircle glyph={t.icon} size={42} />
                     )}
                     <View style={{ flex: 1 }}>
                       <Text style={styles.taskTitle}>{t.title}</Text>
@@ -300,22 +299,21 @@ const styles = StyleSheet.create({
     paddingBottom: space.xl,
     gap: space.md,
   },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginBottom: -6 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthNavRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  monthNavRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   monthNavBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  monthNavArrow: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.pine, marginTop: -1 },
-  title: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 24, color: colors.pine },
+  monthNavArrow: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.pine, marginTop: -2 },
+  title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
   todayLink: { alignSelf: 'flex-start' },
-  todayLinkText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.mossGreen },
+  todayLinkText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, textDecorationLine: 'underline' },
   toggle: {
     flexDirection: 'row',
     gap: 3,
@@ -327,13 +325,7 @@ const styles = StyleSheet.create({
   toggleBtnActive: { backgroundColor: colors.pine },
   toggleText: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.inkSoft },
   toggleTextActive: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.onPine },
-  gridCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 13,
-  },
+  gridCard: { backgroundColor: colors.card, borderRadius: 22, padding: 14 },
   weekRow: { flexDirection: 'row', marginBottom: 6 },
   weekLetter: {
     flex: 1,
@@ -346,7 +338,7 @@ const styles = StyleSheet.create({
   dayCell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 4, gap: 2 },
   dayCellHarvestWindow: { backgroundColor: colors.sevFyiBg, borderRadius: 4 },
   dayCellSeedWindow: { backgroundColor: colors.seedBrownBg, borderRadius: 4 },
-  dayNumber: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.ink },
+  dayNumber: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.ink },
   dayNumberSelected: { color: colors.mossGreen, fontFamily: fonts.bodyBold },
   todayCircle: {
     width: 24,
@@ -356,7 +348,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  todayNumber: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onPine },
+  todayNumber: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onPine },
   dotRow: { flexDirection: 'row', gap: 2, height: 5, justifyContent: 'center' },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   legendRow: {
@@ -372,8 +364,8 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 6, height: 6, borderRadius: 3 },
   legendSwatch: { width: 10, height: 10, borderRadius: 3, backgroundColor: colors.sevFyiBg },
-  legendText: { fontFamily: fonts.bodySemiBold, fontSize: 10, color: colors.inkSoft },
-  legendHint: { fontFamily: fonts.body, fontSize: 10, color: colors.inkSoft },
+  legendText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.inkSoft },
+  legendHint: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft },
   harvestWindowCard: {
     backgroundColor: colors.sevFyiBg,
     borderRadius: 20,
@@ -397,24 +389,17 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.inkSoft,
   },
-  emptyCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 15,
-  },
-  emptyText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft },
+  emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
+  emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
   taskRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     borderRadius: 20,
-    padding: 12,
-    paddingHorizontal: 14,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 14,
   },
   taskIconWrap: {
     width: 34,
@@ -424,8 +409,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   taskIconText: { fontSize: 16 },
-  taskTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  taskDetail: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
+  taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
   buyNowPill: {
     marginTop: 8,
     alignSelf: 'flex-start',

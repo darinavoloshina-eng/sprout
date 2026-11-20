@@ -47,14 +47,14 @@ describe('frost protection', () => {
   it('names only the planted crops tonight’s low will hurt', () => {
     const [task] = find(getTodayTasks(makeProfile({ weather: weather(26) }), WED), 'frost-') as any[];
     expect(task.detail).toContain("Tonight's low is 26°F");
-    expect(task.detail).toContain('Cover Swiss chard with');
+    expect(task.detail).toContain('Cover chard with');
     expect(task.detail).not.toContain('Collard'); // hardy to 20°F
     expect(task.detail).not.toContain('Peppers'); // not planted yet
   });
 
   it('covers the hardy greens too in a hard freeze', () => {
     const [task] = find(getTodayTasks(makeProfile({ weather: weather(18) }), WED), 'frost-') as any[];
-    expect(task.detail).toContain('Cover Collard greens and Swiss chard');
+    expect(task.detail).toContain('Cover collard greens and chard');
   });
 
   it('says nothing on a mild night, and warns free users too', () => {
@@ -71,7 +71,7 @@ describe('weekly greens picking', () => {
   it('shows one combined task on Saturdays', () => {
     const tasks = find(getTodayTasks(makeProfile(), SAT), 'pickgreens-') as any[];
     expect(tasks).toHaveLength(1);
-    expect(tasks[0].title).toBe('Pick your Swiss chard and Collard greens');
+    expect(tasks[0].title).toBe('Pick your chard and collard greens');
   });
 
   it('is only on Saturdays, and shows ahead on the calendar', () => {

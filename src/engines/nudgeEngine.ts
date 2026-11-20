@@ -177,7 +177,7 @@ export function planNudges(profile: GardenProfile, now: Date = new Date()): Plan
         nudge.body = `${nudge.body} Also: seed season starts in 2 weeks.`;
         nudges.push(nudge);
       } else {
-        nudges.push({ id: `nudge-${dateKey(day)}`, fireAt: day, title: 'Seed season starts in 2 weeks 🌱', body: seedLine });
+        nudges.push({ id: `nudge-${dateKey(day)}`, fireAt: day, title: 'Seed season starts in 2 weeks', body: seedLine });
       }
       continue;
     }

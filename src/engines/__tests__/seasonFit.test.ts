@@ -92,7 +92,7 @@ describe('season over on Home', () => {
 
   it('adds a "Clear out" task, and drops the summer growth tips', () => {
     const tasks = getTodayTasks(p, today);
-    expect(tasks.map((t) => t.title)).toContain('Clear out Zucchini');
+    expect(tasks.map((t) => t.title)).toContain('Clear out zucchini');
     expect(tasks.some((t) => t.id.startsWith('alert-zucchini-'))).toBe(false);
   });
 

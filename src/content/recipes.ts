@@ -357,7 +357,7 @@ export const RECIPES: Recipe[] = [
     serves: "serves 2",
     intro: ["The colorful stems are delicious too; they just need a few minutes' head start on the leaves."],
     ingredients: [
-      { text: "1 big bunch of Swiss chard", from: "garden" },
+      { text: "1 big bunch of chard", from: "garden" },
       { text: "2 tablespoons olive oil" },
       { text: "2 garlic cloves, sliced" },
       { text: "A pinch of chili flakes" },

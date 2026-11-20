@@ -24,7 +24,7 @@ export const CROP_META: Record<CropKey, { label: string; icon: string }> = {
   cabbage: { label: 'Cabbage', icon: '🥬' },
   kale: { label: 'Kale', icon: '🥬' },
   spinach: { label: 'Spinach', icon: '🥬' },
-  chard: { label: 'Swiss chard', icon: '🥬' },
+  chard: { label: 'Chard', icon: '🥬' },
   beets: { label: 'Beets', icon: '🟣' },
   radishes: { label: 'Radishes', icon: '🔴' },
   turnips: { label: 'Turnips', icon: '⚪' },
@@ -346,6 +346,13 @@ export const CROP_BADGE: Partial<Record<CropKey, { letters: string; color: strin
 
 export function cropLabel(crop: CropKey | string): string {
   return CROP_META[crop as CropKey]?.label ?? crop.charAt(0).toUpperCase() + crop.slice(1);
+}
+
+/** A crop's name inside a sentence: "Sow more radishes", "Fertilize lemon
+ * tree", but "Brussels sprouts" keeps its capital. */
+export function cropInSentence(crop: CropKey | string): string {
+  const label = cropLabel(crop);
+  return /^Brussels\b/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
 }
 
 export function cropIcon(crop: CropKey | string): string {

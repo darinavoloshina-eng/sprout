@@ -13,6 +13,7 @@ import { CropKey } from './scheduleEngine';
 import { effectiveBucket } from './taskEngine';
 import { isOutOfSeason } from './seasonFit';
 import { Recipe, RECIPES } from '../content/recipes';
+import { CROP_META, cropLabel } from '../cropMeta';
 
 function dayNumber(d: Date): number {
   // Local calendar day, so the pick changes at midnight where they are.
@@ -70,4 +71,19 @@ export function dailyRecipe(profile: GardenProfile, today: Date, recipes: Recipe
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   const prev = pickFor(profile, yesterday, recipes);
   return prev && prev.crop === pick.crop ? pool[(index + 1) % pool.length] : pick;
+}
+
+/** Which crop a garden ingredient is ("2 garlic cloves" is garlic), for its
+ * photo. Falls back to the recipe's own crop. */
+export function ingredientCrop(text: string, fallback: CropKey): CropKey {
+  const t = text.toLowerCase();
+  let best: { crop: CropKey; len: number } | null = null;
+  for (const crop of Object.keys(CROP_META) as CropKey[]) {
+    const label = cropLabel(crop).toLowerCase();
+    const names = [label, label.replace(/ tree$/, ''), label.replace(/(es|s)$/, '')];
+    for (const n of names) {
+      if (n.length > 2 && new RegExp(`\\b${n}`).test(t) && (!best || n.length > best.len)) best = { crop, len: n.length };
+    }
+  }
+  return best?.crop ?? fallback;
 }

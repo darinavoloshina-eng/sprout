@@ -13,7 +13,7 @@ import { CARE_BUCKET_FOR, GardenAlert, getAlerts, PlantedBackdate, PlantedBucket
 import { addWeeks, coolSeasonFirstFrostMonthDay, effectiveFirstFrostMonthDay, parseMonthDay, plantingGuidanceFor, SeedStartPlan, seedStartPlan } from './plantingGuide';
 import { GardenProfile, FrostEstimate } from '../types';
 import { colors } from '../theme';
-import { bedCrops, cropIcon, cropIconBg, cropLabel } from '../cropMeta';
+import { bedCrops, cropIcon, cropIconBg, cropInSentence, cropLabel } from '../cropMeta';
 import { SEASON_SHAPE } from '../plantStageContent';
 import { amazonProductUrl, amazonUrl } from '../affiliate';
 import { isOutOfSeason, isSeasonOver, seasonFit } from './seasonFit';
@@ -475,7 +475,7 @@ export function getSuccessionReminders(profile: GardenProfile, today: Date = new
       icon: cropIcon(crop),
       crop: crop,
       iconBg: cropIconBg(crop),
-      title: `Sow more ${cropLabel(crop)}`,
+      title: `Sow more ${cropInSentence(crop)}`,
       detail: info.note,
       category: 'tend',
     });
@@ -725,7 +725,7 @@ export function getFeedReminders(profile: GardenProfile, date: Date, today: Date
       icon: cropIcon(crop),
       crop: crop,
       iconBg: cropIconBg(crop),
-      title: `Fertilize ${cropLabel(crop)}`,
+      title: `Fertilize ${cropInSentence(crop)}`,
       detail: feedDetail(crop, info.note),
       category: 'feed',
       buyUrl: fertilizerBuyUrl(crop),
@@ -777,7 +777,7 @@ export function getNettingReminders(profile: GardenProfile, date: Date): DailyTa
       icon: cropIcon(crop),
       crop: crop,
       iconBg: cropIconBg(crop),
-      title: `Net your ${cropLabel(crop).toLowerCase()} against birds`,
+      title: `Net your ${cropInSentence(crop)} against birds`,
       detail: 'Birds find ripening fruit fast, often the day before you would pick it. Drape bird netting over the plants now, before the fruit colors up, and pin the edges down so birds cannot get underneath.',
       category: 'tend',
       buyUrl: amazonProductUrl('B0BZ7TNY6Q'), // RIFNY fine-mesh garden netting
@@ -860,7 +860,7 @@ export function getTreeWateringReminders(profile: GardenProfile, date: Date): Da
       icon: cropIcon(crop),
       crop: crop,
       iconBg: cropIconBg(crop),
-      title: `Water ${cropLabel(crop)}`,
+      title: `Water ${cropInSentence(crop)}`,
       detail: info.note,
       category: 'tend',
     });
@@ -920,7 +920,7 @@ export function getSeedCollectionReminders(profile: GardenProfile, date: Date): 
       icon: cropIcon(h.crop),
       crop: h.crop,
       iconBg: cropIconBg(h.crop),
-      title: `Collect seeds from ${cropLabel(h.crop)}`,
+      title: `Collect seeds from ${cropInSentence(h.crop)}`,
       detail: 'Let seed pods or fruit dry fully before collecting, then store them somewhere cool and dry for next season.',
       category: 'seed',
     });
@@ -1109,7 +1109,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
       icon: cropIcon(h.crop),
       crop: h.crop,
       iconBg: cropIconBg(h.crop),
-      title: `Picked ${cropLabel(h.crop)}`,
+      title: `Picked ${cropInSentence(h.crop)}`,
       detail: h.note.trim() || `${h.weightLbs} lb${h.weightLbs === 1 ? '' : 's'} picked`,
       category: 'harvest',
     });
@@ -1195,7 +1195,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
         icon: cropIcon(crop),
         crop: crop,
         iconBg: cropIconBg(crop),
-        title: `Sow more ${cropLabel(crop)}`,
+        title: `Sow more ${cropInSentence(crop)}`,
         detail: info.note,
         category: 'tend',
       });
@@ -1236,7 +1236,7 @@ const FROST_COVER_AT_F: Partial<Record<CropKey, number>> = {
 const POTTED_TREES = new Set<CropKey>(['lemon', 'lime', 'orange', 'kumquat', 'avocado']);
 
 function joinCrops(crops: CropKey[]): string {
-  const names = crops.map(cropLabel);
+  const names = crops.map(cropInSentence);
   if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
@@ -1261,8 +1261,8 @@ export function seasonOverTasks(profile: GardenProfile, today: Date): DailyTask[
       icon: cropIcon(crop),
       crop: crop,
       iconBg: cropIconBg(crop),
-      title: `Clear out ${cropLabel(crop)}`,
-      detail: `Cold weather ends the season for ${cropLabel(crop)}. Harvest anything left, then pull the plants and compost them.${next}`,
+      title: `Clear out ${cropInSentence(crop)}`,
+      detail: `Cold weather ends the season for ${cropInSentence(crop)}. Harvest anything left, then pull the plants and compost them.${next}`,
       category: 'tend',
     });
   }

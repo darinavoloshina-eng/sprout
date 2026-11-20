@@ -28,13 +28,14 @@ import { fetchWeather, geocodeSearch, reverseGeocode } from '../api/weather';
 import { getCurrentPositionWithTimeout } from '../api/location';
 import { saveProfile } from '../api/storage';
 import { GardenProfile, LocationInfo } from '../types';
-import { colors, fonts, radius, space } from '../theme';
-import { TabBar, TabKey } from '../components/ui';
+import { colors, fonts, radius } from '../theme';
+import { IconCircle, PillButton, ScreenHeader, TabBar, TabKey } from '../components/ui';
+import { IconName } from '../components/icons';
 
-const SUN_OPTIONS: { key: SunExposure; icon: string; label: string; description: string }[] = [
-  { key: 'full', icon: '☀️', label: 'Full sun all day', description: '6+ hours, no real shade' },
-  { key: 'morning', icon: '🌤️', label: 'Morning sun, afternoon shade', description: 'Common in coastal fog areas' },
-  { key: 'shade', icon: '⛅', label: 'Mostly shade', description: 'Dappled or under 4 hrs direct' },
+const SUN_OPTIONS: { key: SunExposure; icon: IconName; label: string; description: string }[] = [
+  { key: 'full', icon: 'sun', label: 'Full sun all day', description: '6+ hours, no real shade' },
+  { key: 'morning', icon: 'partSun', label: 'Morning sun, afternoon shade', description: 'Common in coastal fog areas' },
+  { key: 'shade', icon: 'cloud', label: 'Mostly shade', description: 'Dappled or under 4 hrs direct' },
 ];
 
 export interface EditLocationScreenProps {
@@ -149,20 +150,19 @@ export default function EditLocationScreen({
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <TouchableOpacity onPress={onBack} accessibilityRole="button" style={styles.topRow}>
-          <Text style={styles.back}>‹ Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>Location</Text>
-        <Text style={styles.sub}>
-          Your location tells us what grows well where you live, and the right week to plant it.
-        </Text>
+        <ScreenHeader
+          onBack={onBack}
+          eyebrow="Your yard"
+          title="Location"
+          sub="Your location tells us what grows well where you live, and the right week to plant it."
+        />
 
         <TouchableOpacity
           style={[styles.locationCard, location && styles.locationCardSelected]}
           onPress={useMyLocation}
           accessibilityRole="button"
         >
-          <Text style={styles.locationIcon}>📍</Text>
+          <IconCircle name="pin" size={42} bg={location ? colors.pine : colors.selectedBg} color={location ? colors.onPine : colors.pine} />
           <View style={{ flex: 1 }}>
             <Text style={styles.locationTitle}>
               {location ? location.label : locating ? 'Locating…' : 'Use my location'}
@@ -176,11 +176,7 @@ export default function EditLocationScreen({
               </Text>
             ) : null}
           </View>
-          {location ? (
-            <View style={styles.locationCheck}>
-              <Text style={styles.locationCheckText}>✓</Text>
-            </View>
-          ) : null}
+          {location ? <IconCircle name="check" size={26} bg={colors.pine} color={colors.onPine} /> : null}
         </TouchableOpacity>
         {locating ? <ActivityIndicator style={styles.spinner} /> : null}
 
@@ -235,7 +231,7 @@ export default function EditLocationScreen({
               accessibilityRole="radio"
               accessibilityState={{ selected: sel }}
             >
-              <Text style={styles.optionIcon}>{s.icon}</Text>
+              <IconCircle name={s.icon} size={42} bg={sel ? colors.pine : colors.selectedBg} color={sel ? colors.onPine : colors.pine} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.optionLabel}>{s.label}</Text>
                 <Text style={styles.optionDescription}>{s.description}</Text>
@@ -244,14 +240,7 @@ export default function EditLocationScreen({
           );
         })}
 
-        <TouchableOpacity
-          style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-          onPress={handleSave}
-          disabled={!canSave}
-          accessibilityRole="button"
-        >
-          {saving ? <ActivityIndicator color={colors.onPine} /> : <Text style={styles.saveButtonText}>Save</Text>}
-        </TouchableOpacity>
+        <PillButton label="Save" onPress={handleSave} disabled={!canSave} busy={saving} style={{ marginTop: 16 }} />
       </ScrollView>
 
       <TabBar active={activeTab} onPress={onTabPress} />
@@ -262,98 +251,60 @@ export default function EditLocationScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xl },
-  topRow: { minHeight: 20, marginBottom: space.xs, justifyContent: 'center', alignSelf: 'flex-start' },
-  back: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
-  title: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 26, color: colors.pine, marginTop: 4 },
-  sub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: colors.inkSoft, marginTop: 4, marginBottom: 16 },
+  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
   locationCard: {
     flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 15,
-    marginBottom: 9,
-  },
-  locationCardSelected: { backgroundColor: colors.selectedBg, borderColor: colors.mossGreen },
-  locationIcon: { fontSize: 19 },
-  locationTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  locationSub: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  locationCoords: { fontFamily: fonts.mono, fontSize: 11, color: colors.inkSoft, marginTop: 6 },
-  locationCheck: {
-    width: 19,
-    height: 19,
-    borderRadius: 10,
-    backgroundColor: colors.mossGreen,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderColor: colors.card,
+    borderRadius: 20,
+    padding: 14,
   },
-  locationCheckText: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 11 },
-  spinner: { marginBottom: space.sm },
-  link: {
-    fontFamily: fonts.bodySemiBold,
-    color: colors.mossGreen,
-    fontSize: 13,
-    textDecorationLine: 'underline',
-    marginBottom: space.sm,
-  },
-  manualRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 },
+  locationCardSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
+  locationTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
+  locationSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  locationCoords: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.inkSoft, marginTop: 3 },
+  spinner: { marginTop: 10 },
+  link: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine, textDecorationLine: 'underline', marginTop: 12 },
+  manualRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   input: {
     flex: 1,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 13,
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 15.5,
     color: colors.ink,
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
   },
-  findButton: {
-    backgroundColor: colors.pine,
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 15,
-    minWidth: 72,
-    alignItems: 'center',
-  },
-  findButtonText: { fontFamily: fonts.bodyBold, color: colors.onPine, fontSize: 13 },
-  hint: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginBottom: 16, lineHeight: 18 },
-  privacyNote: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft, marginBottom: 16 },
+  findButton: { backgroundColor: colors.pine, borderRadius: radius.pill, paddingHorizontal: 20, justifyContent: 'center' },
+  findButtonText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
+  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.clay, marginTop: 10 },
+  privacyNote: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft, marginTop: 12 },
   sectionLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginBottom: 9,
+    marginTop: 18,
+    marginBottom: 8,
   },
   optionRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
-    alignItems: 'center',
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.card,
     borderRadius: 20,
-    padding: 13,
-    marginBottom: 9,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 10,
   },
-  optionRowSelected: { backgroundColor: colors.selectedBg, borderColor: colors.mossGreen },
-  optionIcon: { fontSize: 18 },
-  optionLabel: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  optionDescription: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  saveButton: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  saveButtonDisabled: { backgroundColor: colors.disabled },
-  saveButtonText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
+  optionRowSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
+  optionLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
 });

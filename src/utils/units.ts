@@ -59,7 +59,10 @@ export function formatFlowGph(gph: number, units: UnitSystem): string {
 }
 
 export function formatWeightLbs(lbs: number, units: UnitSystem): string {
-  if (units === 'imperial') return `${lbs.toFixed(lbs % 1 === 0 ? 0 : 1)} lbs`;
+  if (units === 'imperial') {
+    const shown = lbs.toFixed(lbs % 1 === 0 ? 0 : 1);
+    return `${shown} ${shown === '1' || shown === '1.0' ? 'lb' : 'lbs'}`;
+  }
   const kg = lbs * KG_PER_LB;
   return `${kg.toFixed(kg % 1 === 0 ? 0 : 1)} kg`;
 }

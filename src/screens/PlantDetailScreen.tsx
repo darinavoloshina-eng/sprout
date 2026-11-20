@@ -7,9 +7,10 @@
 
 import React, { useState } from 'react';
 import { Alert, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { colors, fonts, radius, space } from '../theme';
-import { CropIcon, TabBar, TabKey } from '../components/ui';
-import { LineIcon } from '../components/icons';
+import { colors, fonts, radius } from '../theme';
+import { IconCircle, PillButton, TabBar, TabKey } from '../components/ui';
+import { cropPhoto } from '../cropPhotos';
+import { GlyphIcon, LineIcon } from '../components/icons';
 import { Recipe } from '../content/recipes';
 import { recipePhoto } from '../content/recipePhotos';
 import { CropKey } from '../engines/scheduleEngine';
@@ -178,98 +179,62 @@ export default function PlantDetailScreen({
     ]);
   }
 
+  // The header shows today's photo when there is one, else the crop's own.
+  const cropImage = crop ? cropPhoto(crop) : null;
+  const heroSource = heroPhotoUri ? { uri: heroPhotoUri } : cropImage;
+  const meta = metaLine ?? `DAY ${dayNumber} · WEEK ${weekNumber} · ${stageLabel}`;
+  const metaParts = meta.split(' · ');
+  const planted = metaParts.length > 1 ? metaParts[0] : null;
+  const planted0 = planted ? planted.charAt(0).toUpperCase() + planted.slice(1).toLowerCase() : null;
+
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity onPress={onBack} accessibilityRole="button" style={styles.backCircle}>
-            <Text style={styles.backChevron}>‹</Text>
-          </TouchableOpacity>
-          <View style={styles.headerText}>
-            <Text style={styles.cropName}>{cropName}</Text>
-            <Text style={styles.cropMeta}>
-              {metaLine ?? `DAY ${dayNumber} · WEEK ${weekNumber} · ${stageLabel}`}
-            </Text>
-          </View>
-          {crop ? <CropIcon crop={crop} size={34} /> : <Text style={styles.headerIcon}>{cropIcon}</Text>}
-        </View>
-
         <View style={styles.hero}>
-          {heroPhotoUri ? (
-            <>
-              <Image source={{ uri: heroPhotoUri }} style={styles.heroImage} />
-              <View style={styles.heroActions}>
-                <TouchableOpacity style={styles.heroActionBtn} onPress={onRetakePhoto} accessibilityRole="button">
-                  <Text style={styles.heroActionText}>Retake</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.heroActionBtn} onPress={confirmDeletePhoto} accessibilityRole="button">
-                  <Text style={styles.heroActionText}>Delete</Text>
-                </TouchableOpacity>
+          <TouchableOpacity onPress={onBack} accessibilityRole="button" hitSlop={10} style={{ alignSelf: 'flex-start' }}>
+            <Text style={styles.heroBack}>‹ My Garden</Text>
+          </TouchableOpacity>
+          <View style={styles.heroRow}>
+            {heroSource ? (
+              <Image source={heroSource} style={styles.heroPhoto} accessibilityLabel={heroPhotoUri ? "Today's photo" : cropName} />
+            ) : (
+              <View style={[styles.heroPhoto, styles.heroPhotoEmpty]}>
+                <LineIcon name="sprout" size={40} color={colors.pine} />
               </View>
-            </>
-          ) : (
-            <TouchableOpacity style={styles.heroEmpty} onPress={onAddPhoto} accessibilityRole="button">
-              <LineIcon name="camera" size={30} color={colors.pine} />
-              <Text style={styles.heroTitle}>Today's photo</Text>
-              <Text style={styles.heroSub}>Tap to add</Text>
-            </TouchableOpacity>
-          )}
-          <View style={styles.heroBadge}>
-            <Text style={styles.heroBadgeText}>{heroDateLabel}</Text>
-          </View>
-        </View>
-
-        <View>
-          <View style={styles.timelineHeadRow}>
-            <Text style={styles.timelineHead}>{photoCountLabel}</Text>
-            {timeline.length > 0 && onPlayTimeline ? (
-              <TouchableOpacity onPress={onPlayTimeline} accessibilityRole="button">
-                <Text style={styles.playLink}>Play ▸</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-          {timeline.length > 0 ? (
-            <View style={styles.timelineRow}>
-              {timeline.map((tile) => {
-                const isCurrent = tile.day === currentDay;
-                return (
-                  <View
-                    key={tile.day}
-                    style={[styles.tile, isCurrent ? styles.tileCurrent : styles.tileOld]}
-                  >
-                    {tile.uri ? (
-                      <Image source={{ uri: tile.uri }} style={styles.tileImage} />
-                    ) : (
-                      <Text style={[styles.tileIcon, !isCurrent && styles.tileIconDim]}>
-                        {tile.icon}
-                      </Text>
-                    )}
-                    <Text
-                      style={[
-                        styles.tileLabel,
-                        isCurrent && styles.tileLabelCurrent,
-                        tile.uri && styles.tileLabelOnImage,
-                      ]}
-                    >
-                      D{tile.day}
-                    </Text>
-                  </View>
-                );
-              })}
+            )}
+            <View style={styles.heroText}>
+              {planted0 ? <Text style={styles.heroEyebrow}>Planted {planted0}</Text> : null}
+              <Text style={styles.heroName}>{cropName}</Text>
+              {instructionTitle ? (
+                <View style={styles.heroChip}>
+                  <Text style={styles.heroChipText}>{instructionTitle}</Text>
+                </View>
+              ) : null}
             </View>
-          ) : null}
+          </View>
         </View>
 
-        <View style={styles.instructionCard}>
-          <Text style={styles.instructionTitle}>{instructionTitle}</Text>
-          <Text style={styles.instructionDetail}>{instructionDetail}</Text>
+        <View style={styles.statsRow}>
+          {stats.map((s) => (
+            <View key={s.label} style={styles.statTile}>
+              <Text style={styles.statValue}>{s.value}</Text>
+              <Text style={styles.statLabel}>{s.label}</Text>
+            </View>
+          ))}
         </View>
+
+        {instructionDetail ? (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>This week</Text>
+            <Text style={styles.cardBody}>{instructionDetail}</Text>
+          </View>
+        ) : null}
 
         {seedSteps ? (
-          <View style={styles.seedCard}>
-            <Text style={styles.seedEyebrow}>Starting from seed</Text>
+          <View style={styles.card}>
+            <Text style={styles.cardEyebrow}>Starting from seed</Text>
             {seedStartSkipped ? (
-              <Text style={styles.seedSkippedText}>
+              <Text style={styles.cardBody}>
                 You're buying seedlings or sowing outside, so there are no indoor steps for this crop.
               </Text>
             ) : (
@@ -277,29 +242,27 @@ export default function PlantDetailScreen({
                 {seedSteps.map((s) => (
                   <View key={s.title} style={styles.seedStepRow}>
                     <View style={[styles.seedDot, s.done && styles.seedDotDone]}>
-                      {s.done ? <Text style={styles.seedDotMark}>✓</Text> : null}
+                      {s.done ? <LineIcon name="check" size={12} color={colors.onPine} strokeWidth={2.8} /> : null}
                     </View>
                     <Text style={[styles.seedStepTitle, s.done && styles.seedStepDone]}>{s.title}</Text>
                     <Text style={styles.seedStepDate}>{s.dateLabel}</Text>
                   </View>
                 ))}
                 {onOpenSeedGuide ? (
-                  <TouchableOpacity onPress={onOpenSeedGuide} style={styles.seedGuideRow} accessibilityRole="button">
-                    <View style={styles.seedGuideIcon}>
-                      <Text style={styles.diagnoseIconText}>📖</Text>
-                    </View>
+                  <TouchableOpacity onPress={onOpenSeedGuide} style={styles.linkRow} accessibilityRole="button">
+                    <IconCircle name="book" size={38} />
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.seedGuideTitle}>How to start seeds</Text>
-                      <Text style={styles.seedGuideSub}>What you need, in five easy steps</Text>
+                      <Text style={styles.linkTitle}>How to start seeds</Text>
+                      <Text style={styles.linkSub}>What you need, in five easy steps</Text>
                     </View>
-                    <Text style={styles.seedGuideChevron}>›</Text>
+                    <Text style={styles.chevron}>›</Text>
                   </TouchableOpacity>
                 ) : null}
               </>
             )}
             {onToggleIndoorStart ? (
               <TouchableOpacity onPress={onToggleIndoorStart} accessibilityRole="button">
-                <Text style={styles.seedSkipLink}>
+                <Text style={styles.textLink}>
                   {seedStartSkipped ? 'Start from seed indoors instead' : 'Buying seedlings instead? Skip indoor steps'}
                 </Text>
               </TouchableOpacity>
@@ -308,13 +271,20 @@ export default function PlantDetailScreen({
         ) : null}
 
         {fertilizer ? (
-          <View style={styles.feedRow}>
-            <Text style={styles.feedIcon}>🧪</Text>
+          <View style={[styles.card, styles.feedRow]}>
+            <IconCircle name="flask" size={42} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.feedTitle}>Needs feeding</Text>
-              <Text style={styles.feedSub}>{feedingWhen ?? "We'll remind you on Home when it's time."} A good match: {fertilizer.label}.</Text>
+              <Text style={styles.linkTitle}>Needs feeding</Text>
+              <Text style={styles.linkSub}>
+                {feedingWhen ?? "We'll remind you on Home when it's time."} A good match: {fertilizer.label}.
+              </Text>
             </View>
-            <TouchableOpacity onPress={() => Linking.openURL(fertilizer.url)} style={styles.feedBuy} accessibilityRole="button" accessibilityLabel={`Shop ${fertilizer.label} on Amazon`}>
+            <TouchableOpacity
+              onPress={() => Linking.openURL(fertilizer.url)}
+              style={styles.feedBuy}
+              accessibilityRole="button"
+              accessibilityLabel={`Shop ${fertilizer.label} on Amazon`}
+            >
               <Text style={styles.feedBuyText}>Shop</Text>
             </TouchableOpacity>
           </View>
@@ -336,50 +306,70 @@ export default function PlantDetailScreen({
               <Text style={styles.recipeTitle} numberOfLines={3}>
                 {recipe.title}
               </Text>
-              <Text style={styles.recipeMeta}>{recipe.time} · {recipe.serves}</Text>
+              <Text style={styles.recipeMeta}>
+                {recipe.time} · {recipe.serves}
+              </Text>
             </View>
-            <Text style={styles.recipeChevron}>›</Text>
           </TouchableOpacity>
         ) : null}
 
-        <View style={styles.statsRow}>
-          {stats.map((s) => (
-            <View key={s.label} style={styles.statTile}>
-              <Text style={styles.statValue}>{s.value}</Text>
-              <Text style={styles.statLabel}>{s.label}</Text>
+        <View style={styles.card}>
+          <View style={styles.photosHead}>
+            <Text style={styles.cardTitle}>Your photos</Text>
+            {timeline.length > 0 && onPlayTimeline ? (
+              <TouchableOpacity onPress={onPlayTimeline} accessibilityRole="button" hitSlop={8}>
+                <Text style={styles.textLinkPlain}>Play</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <Text style={styles.linkSub}>{photoCountLabel}</Text>
+          {timeline.length > 0 ? (
+            <View style={styles.timelineRow}>
+              {timeline.map((tile) => {
+                const isCurrent = tile.day === currentDay;
+                return (
+                  <View key={tile.day} style={[styles.tile, isCurrent && styles.tileCurrent]}>
+                    {tile.uri ? (
+                      <Image source={{ uri: tile.uri }} style={styles.tileImage} />
+                    ) : (
+                      <GlyphIcon glyph={tile.icon ?? '🌱'} size={22} color={colors.pine} />
+                    )}
+                    <Text style={[styles.tileLabel, tile.uri && styles.tileLabelOnImage]}>Day {tile.day}</Text>
+                  </View>
+                );
+              })}
             </View>
-          ))}
+          ) : null}
+          {heroPhotoUri ? (
+            <View style={styles.photoActions}>
+              <TouchableOpacity onPress={onRetakePhoto} accessibilityRole="button">
+                <Text style={styles.textLinkPlain}>Retake today's photo</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={confirmDeletePhoto} accessibilityRole="button">
+                <Text style={styles.textLinkDelete}>Delete it</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
         </View>
 
-        {heroPhotoUri || onAddPhoto ? (
-          <TouchableOpacity
-            style={styles.cta}
-            onPress={heroPhotoUri ? onRetakePhoto : onAddPhoto}
-            accessibilityRole="button"
-          >
-            <View style={styles.ctaInner}>
-              <LineIcon name="camera" size={19} color={colors.ink} />
-              <Text style={styles.ctaText}>{heroPhotoUri ? "Retake today's photo" : "Add today's photo"}</Text>
-            </View>
-          </TouchableOpacity>
+        {!heroPhotoUri && onAddPhoto ? (
+          <PillButton variant="dark" icon="camera" label="Add today's photo" onPress={onAddPhoto} />
         ) : null}
 
         {onDiagnose ? (
           <TouchableOpacity style={styles.diagnoseRow} onPress={onDiagnose} accessibilityRole="button">
-            <View style={styles.diagnoseIconWrap}>
-              <LineIcon name="search" size={20} color={colors.pine} />
-            </View>
+            <IconCircle name="search" size={40} bg={colors.card} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.diagnoseTitle}>Diagnose this plant</Text>
-              <Text style={styles.diagnoseSub}>Something look wrong? Figure out what's going on.</Text>
+              <Text style={styles.linkTitle}>Something look off?</Text>
+              <Text style={styles.linkSub}>Diagnose this plant in a few taps</Text>
             </View>
-            <Text style={styles.diagnoseChevron}>›</Text>
+            <Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
         ) : null}
 
-        <View style={styles.notesSection}>
-          <Text style={styles.notesHeading}>Notes & learnings</Text>
-          <Text style={styles.notesSub}>Jot down anything worth remembering next season.</Text>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Notes and learnings</Text>
+          <Text style={styles.linkSub}>Jot down anything worth remembering next season.</Text>
 
           {notes.length > 0 ? (
             <View style={styles.notesList}>
@@ -393,7 +383,7 @@ export default function PlantDetailScreen({
                       accessibilityLabel="Edit note"
                       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                     >
-                      <Text style={styles.noteActionText}>Edit</Text>
+                      <Text style={styles.textLinkPlain}>Edit</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => confirmDeleteNote(n.id)}
@@ -401,7 +391,7 @@ export default function PlantDetailScreen({
                       accessibilityLabel="Delete note"
                       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                     >
-                      <Text style={styles.noteActionTextDelete}>Delete</Text>
+                      <Text style={styles.textLinkDelete}>Delete</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -413,7 +403,7 @@ export default function PlantDetailScreen({
             <View style={styles.editingBanner}>
               <Text style={styles.editingBannerText}>Editing note</Text>
               <TouchableOpacity onPress={cancelEditNote} accessibilityRole="button">
-                <Text style={styles.editingCancelText}>Cancel</Text>
+                <Text style={styles.textLinkPlain}>Cancel</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -428,14 +418,12 @@ export default function PlantDetailScreen({
               multiline
               accessibilityLabel="New note"
             />
-            <TouchableOpacity
-              style={[styles.noteSaveButton, !draftNote.trim() && styles.noteSaveButtonDisabled]}
+            <PillButton
+              small
+              label={editingNoteId ? 'Update' : 'Save'}
               onPress={saveNote}
               disabled={!draftNote.trim()}
-              accessibilityRole="button"
-            >
-              <Text style={styles.noteSaveButtonText}>{editingNoteId ? 'Update' : 'Save'}</Text>
-            </TouchableOpacity>
+            />
           </View>
         </View>
       </ScrollView>
@@ -446,335 +434,123 @@ export default function PlantDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  feedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    padding: 14,
-  },
-  feedIcon: { fontSize: 22 },
-  feedNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, opacity: 0.8, marginTop: -6, textAlign: 'right' },
-  feedTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  feedSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.inkSoft, marginTop: 2 },
-  feedBuy: { borderWidth: 1.5, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 },
-  feedBuyText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.clay },
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: 11,
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 12 },
+  hero: { backgroundColor: colors.pine, borderRadius: 30, padding: 20, gap: 14 },
+  heroBack: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
+  heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
+  heroPhoto: {
+    width: 140,
+    height: 168,
+    borderTopLeftRadius: 70,
+    borderTopRightRadius: 70,
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 18,
+    backgroundColor: colors.line,
   },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  backCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
+  heroPhotoEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.selectedBg },
+  heroText: { flex: 1, minWidth: 0, paddingBottom: 4 },
+  heroEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pineFoot },
+  heroName: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 40, color: colors.onPine, marginTop: 2 },
+  heroChip: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.mustard,
+    borderRadius: radius.pill,
+    paddingVertical: 5,
+    paddingHorizontal: 11,
+    marginTop: 10,
   },
-  backChevron: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
-  headerText: { flex: 1 },
-  cropName: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 22, color: colors.pine },
-  cropMeta: {
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    color: colors.inkSoft,
-    marginTop: 3,
-  },
-  headerIcon: { fontSize: 20 },
-  hero: {
-    backgroundColor: colors.paper,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 18,
-    height: 186,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  heroEmpty: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-  },
-  heroImage: { ...StyleSheet.absoluteFillObject, resizeMode: 'cover' },
-  heroIcon: { fontSize: 26, opacity: 0.35 },
-  heroTitle: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.inkSoft },
-  heroSub: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft },
-  heroActions: {
-    position: 'absolute',
-    bottom: 11,
-    right: 12,
+  heroChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
+  statsRow: { flexDirection: 'row', gap: 8 },
+  statTile: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 12 },
+  statValue: { fontFamily: fonts.heading, fontSize: 24, color: colors.ink },
+  statLabel: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
+  card: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
+  cardTitle: { fontFamily: fonts.heading, fontSize: 21, color: colors.ink, marginBottom: 4 },
+  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 8 },
+  cardBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.inkSoft },
+  seedStepRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
+  seedDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.pine, alignItems: 'center', justifyContent: 'center' },
+  seedDotDone: { backgroundColor: colors.pine },
+  seedStepTitle: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.ink },
+  seedStepDone: { color: colors.inkSoft, textDecorationLine: 'line-through' },
+  seedStepDate: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
+  linkTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  linkSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
+  textLink: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, textDecorationLine: 'underline', marginTop: 12 },
+  textLinkPlain: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine },
+  textLinkDelete: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.clay },
+  feedRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  feedBuy: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 },
+  feedBuyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
+  feedNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: -6, textAlign: 'right' },
+  recipeCard: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.pea,
+    borderRadius: 24,
+    padding: 12,
   },
-  heroActionBtn: {
-    backgroundColor: 'rgba(20,80,63,0.86)',
-    borderRadius: 10,
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+  recipeThumb: {
+    width: 84,
+    height: 96,
+    borderTopLeftRadius: 42,
+    borderTopRightRadius: 42,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
+    backgroundColor: colors.line,
   },
-  heroActionText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 12,
-    color: colors.onPine,
-  },
-  heroBadge: {
-    position: 'absolute',
-    top: 11,
-    left: 12,
-    backgroundColor: 'rgba(20,80,63,0.86)',
-    borderRadius: 8,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-  },
-  heroBadgeText: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 0.6,
-    color: colors.onPine,
-  },
-  timelineHeadRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginBottom: space.sm,
-  },
-  timelineHead: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.inkSoft,
-  },
-  playLink: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.mossGreen },
-  timelineRow: { flexDirection: 'row', gap: 6 },
+  recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.peaInk },
+  recipeTitle: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 24, color: colors.ink, marginTop: 3 },
+  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 4 },
+  photosHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  timelineRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   tile: {
     flex: 1,
-    // One photo shouldn't stretch into a full-width bar.
-    maxWidth: 76,
-    height: 56,
-    borderRadius: 11,
+    aspectRatio: 0.8,
+    borderRadius: 14,
+    backgroundColor: colors.selectedBg,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
     overflow: 'hidden',
-    position: 'relative',
   },
-  tileImage: { ...StyleSheet.absoluteFillObject, resizeMode: 'cover' },
-  tileOld: {
-    backgroundColor: colors.selectedBg,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  tileCurrent: {
-    backgroundColor: colors.pine,
-    borderWidth: 1,
-    borderColor: colors.pine,
-  },
-  tileIcon: { fontSize: 15 },
-  tileIconDim: { opacity: 0.4 },
-  tileLabel: { fontFamily: fonts.monoSemiBold, fontSize: 10, color: colors.inkSoft },
-  tileLabelCurrent: { color: colors.pineTag },
-  tileLabelOnImage: {
-    position: 'absolute',
-    bottom: 3,
-    color: '#fff',
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowRadius: 3,
-  },
-  instructionCard: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: 14,
-  },
-  instructionTitle: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 15,
-    color: colors.onPine,
-    marginBottom: 4,
-  },
-  instructionDetail: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.pineFoot,
-  },
-  statsRow: { flexDirection: 'row', gap: 9 },
-  seedCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 14,
-    gap: 10,
-  },
-  seedEyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-  },
-  seedStepRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  seedDot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: colors.mossGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  seedDotDone: { backgroundColor: colors.mossGreen },
-  seedDotMark: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 10 },
-  seedStepTitle: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.ink },
-  seedStepDone: { color: colors.inkSoft, textDecorationLine: 'line-through' },
-  seedStepDate: { fontFamily: fonts.monoSemiBold, fontSize: 11, color: colors.inkSoft },
-  seedSkippedText: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft },
-  // A real button, not a text link: the step list above it is the "what",
-  // this is the "how", and a small link got lost under it.
-  seedGuideRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.selectedBg,
-    borderRadius: 20,
-    padding: 11,
-    paddingHorizontal: 12,
-    marginTop: 2,
-  },
-  seedGuideIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  seedGuideTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine },
-  seedGuideSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 },
-  seedGuideChevron: { fontFamily: fonts.bodyBold, fontSize: 18, color: colors.mossGreen },
-  seedSkipLink: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
-  statTile: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    paddingVertical: 11,
-    paddingHorizontal: 12,
-  },
-  statValue: { fontFamily: fonts.monoSemiBold, fontSize: 17, color: colors.pine },
-  statLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft, marginTop: 4 },
-  cta: {
-    backgroundColor: colors.mustard,
-    borderRadius: 20,
-    padding: 14,
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  ctaText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  // Same card as Home's "Diagnose a plant" row, so the two read as one feature.
+  tileCurrent: { borderWidth: 2.5, borderColor: colors.mustard },
+  tileImage: { ...StyleSheet.absoluteFillObject },
+  tileLabel: { position: 'absolute', bottom: 5, fontFamily: fonts.bodyBold, fontSize: 10, color: colors.inkSoft },
+  tileLabelOnImage: { color: colors.onPine, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 3 },
+  photoActions: { flexDirection: 'row', gap: 18, marginTop: 12 },
   diagnoseRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     borderRadius: 20,
-    padding: 13,
-    paddingHorizontal: 14,
-  },
-  diagnoseIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: colors.selectedBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  diagnoseIconText: { fontSize: 17 },
-  diagnoseTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  diagnoseSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 },
-  diagnoseChevron: { fontFamily: fonts.body, fontSize: 15, color: colors.inkSoft },
-  notesSection: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 14,
-    gap: 10,
-  },
-  notesHeading: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  notesSub: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: -4 },
-  notesList: { gap: 10 },
-  noteRow: { gap: 5 },
-  noteRowEditing: { opacity: 0.5 },
-  noteText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.ink },
-  noteActions: { flexDirection: 'row', gap: 14 },
-  noteActionText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.mossGreen },
-  noteActionTextDelete: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.clay },
-  editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  editingBannerText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.3,
-    color: colors.inkSoft,
-  },
-  editingCancelText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.mossGreen },
-  noteInputRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
-  noteInput: {
-    flex: 1,
-    backgroundColor: colors.paper,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.md,
     paddingVertical: 10,
     paddingHorizontal: 12,
+  },
+  notesList: { gap: 8, marginTop: 12 },
+  noteRow: { backgroundColor: colors.paper, borderRadius: 14, padding: 12 },
+  noteRowEditing: { borderWidth: 2, borderColor: colors.pine },
+  noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
+  noteActions: { flexDirection: 'row', gap: 16, marginTop: 6 },
+  editingBanner: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
+  editingBannerText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
+  noteInputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12 },
+  noteInput: {
+    flex: 1,
+    minHeight: 44,
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 14.5,
     color: colors.ink,
-    minHeight: 42,
-    maxHeight: 100,
+    backgroundColor: colors.paper,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingTop: 11,
+    paddingBottom: 11,
   },
-  noteSaveButton: {
-    backgroundColor: colors.mossGreen,
-    borderRadius: radius.md,
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-  },
-  noteSaveButtonDisabled: { backgroundColor: colors.disabled },
-  noteSaveButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
-  ctaInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  recipeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.pea,
-    borderRadius: 24,
-    padding: 10,
-    paddingRight: 14,
-  },
-  recipeThumb: { width: 70, height: 82, borderTopLeftRadius: 35, borderTopRightRadius: 35, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.line },
-  recipeEyebrow: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11.5,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-    color: colors.peaInk,
-  },
-  recipeTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 23, color: colors.ink, marginTop: 2 },
-  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 3 },
-  recipeChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
 });

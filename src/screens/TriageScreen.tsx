@@ -3,9 +3,9 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'r
 import { causeProduct, triageTree, TriageCause } from '../engines/triageEngine';
 import { amazonUrl, COMMISSION_NOTE } from '../affiliate';
 import { GardenProfile } from '../types';
-import { colors, radius, space } from '../theme';
-import { cropIcon, cropLabel } from '../cropMeta';
-import { OptionRow, PrimaryButton } from '../components/ui';
+import { colors, fonts, radius, space } from '../theme';
+import { cropLabel } from '../cropMeta';
+import { OptionRow, PillButton, ScreenHeader } from '../components/ui';
 
 type Step = 'crop' | 'symptom' | 'q1' | 'q2' | 'result';
 
@@ -50,20 +50,30 @@ export default function TriageScreen({
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
-      <TouchableOpacity onPress={goBack} accessibilityRole="button">
-        <Text style={styles.back}>{step === 'crop' || (step === 'symptom' && initialCrop) ? `‹ ${backLabel}` : '‹ Back'}</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.eyebrow}>Plant check</Text>
+      <ScreenHeader
+        onBack={goBack}
+        backLabel={step === 'crop' || (step === 'symptom' && initialCrop) ? backLabel : 'Back'}
+        eyebrow={crop && step !== 'crop' ? `Plant check · ${cropLabel(crop)}` : 'Plant check'}
+        title={
+          step === 'crop'
+            ? 'Which plant?'
+            : step === 'symptom'
+            ? 'What are you seeing?'
+            : step === 'q1' && current
+            ? current.q1.text
+            : step === 'q2' && current
+            ? current.q2.text
+            : 'Likely cause'
+        }
+        sub={step === 'crop' ? "Pick the one that's having trouble." : step === 'symptom' ? 'Pick the closest match.' : undefined}
+      />
 
       {step === 'crop' && (
         <>
-          <Text style={styles.h1}>Which plant?</Text>
-          <Text style={styles.sub}>Pick the one that's having trouble.</Text>
           {crops.map((c) => (
             <OptionRow
               key={c}
-              icon={cropIcon(c)}
+              crop={c}
               label={cropLabel(c)}
               onPress={() => {
                 setCrop(c);
@@ -76,8 +86,6 @@ export default function TriageScreen({
 
       {step === 'symptom' && (
         <>
-          <Text style={styles.h1}>What are you seeing?</Text>
-          <Text style={styles.sub}>Pick the closest match.</Text>
           {Object.entries(triageTree).map(([key, s]) => (
             <OptionRow
               key={key}
@@ -94,7 +102,6 @@ export default function TriageScreen({
 
       {step === 'q1' && current && (
         <>
-          <Text style={styles.h1}>{current.q1.text}</Text>
           {current.q1.options.map((o) => (
             <OptionRow
               key={o.key}
@@ -110,7 +117,6 @@ export default function TriageScreen({
 
       {step === 'q2' && current && q1 && (
         <>
-          <Text style={styles.h1}>{current.q2.text}</Text>
           {current.q2.options.map((o) => (
             <OptionRow
               key={o.key}
@@ -127,7 +133,6 @@ export default function TriageScreen({
 
       {step === 'result' && cause && (
         <>
-          <Text style={styles.h1}>Likely cause · {crop ? cropLabel(crop) : ''}</Text>
           <View style={styles.resultCard}>
             <Text
               style={[
@@ -167,7 +172,7 @@ export default function TriageScreen({
               </TouchableOpacity>
             )}
           </View>
-          <PrimaryButton label="Done" onPress={onDone} />
+          <PillButton label="Done" onPress={onDone} />
         </>
       )}
     </ScrollView>
@@ -176,54 +181,42 @@ export default function TriageScreen({
 
 const styles = StyleSheet.create({
   buyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.md },
-  buyPill: { borderWidth: 1.5, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14 },
-  buyText: { fontSize: 13, fontWeight: '600', color: colors.clay },
-  affiliateNote: { fontSize: 11, color: colors.inkSoft, opacity: 0.8, marginTop: 8 },
-  scroll: { flex: 1 },
+  buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14 },
+  buyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
+  affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
+  scroll: { flex: 1, backgroundColor: colors.paper },
   container: { padding: space.xl, paddingBottom: 60 },
-  back: { color: colors.inkSoft, marginBottom: space.md, fontSize: 13 },
-  eyebrow: {
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-    fontWeight: '600',
-    marginBottom: space.xs,
-  },
-  h1: { fontSize: 24, fontWeight: '700', color: colors.pine, marginBottom: space.xs },
-  sub: { fontSize: 14, color: colors.inkSoft, marginBottom: space.lg, lineHeight: 21 },
   resultCard: {
     backgroundColor: colors.card,
-    borderRadius: radius.xl,
+    borderRadius: 24,
     padding: space.xl,
     marginBottom: space.lg,
   },
   confidence: {
-    fontSize: 11,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
     alignSelf: 'flex-start',
-    paddingVertical: 4,
-    paddingHorizontal: space.md,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
     borderRadius: radius.pill,
     overflow: 'hidden',
     marginBottom: space.sm,
-    fontWeight: '700',
   },
-  confidenceLikely: { backgroundColor: colors.sevLowBg, color: colors.pine },
-  confidencePossible: { backgroundColor: colors.sevFyiBg, color: colors.sevFyiText },
-  risk: { fontSize: 12, fontWeight: '700', marginBottom: 6 },
-  riskLow: { color: colors.mossGreen },
+  confidenceLikely: { backgroundColor: colors.pine, color: colors.onPine },
+  confidencePossible: { backgroundColor: colors.mustard, color: colors.ink },
+  risk: { fontFamily: fonts.bodyBold, fontSize: 13, marginBottom: 6 },
+  riskLow: { color: colors.pine },
   riskSoon: { color: colors.clay },
-  resultTitle: { fontSize: 19, fontWeight: '700', color: colors.pine, marginBottom: space.sm },
-  resultExplain: { fontSize: 13, marginBottom: space.md, lineHeight: 20, color: colors.ink },
-  resultAction: { backgroundColor: colors.paper, borderRadius: radius.sm, padding: space.md },
-  resultActionText: { fontSize: 13, color: colors.inkSoft, lineHeight: 20 },
-  bold: { fontWeight: '700', color: colors.ink },
+  resultTitle: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 30, color: colors.ink, marginBottom: space.sm },
+  resultExplain: { fontFamily: fonts.body, fontSize: 15, marginBottom: space.md, lineHeight: 22, color: colors.ink },
+  resultAction: { backgroundColor: colors.pea, borderRadius: 18, padding: 14 },
+  resultActionText: { fontFamily: fonts.body, fontSize: 14.5, color: colors.peaInk, lineHeight: 21 },
+  bold: { fontFamily: fonts.bodyBold, color: colors.ink },
   other: {
-    color: colors.mossGreen,
-    marginTop: space.md,
+    fontFamily: fonts.bodyBold,
+    color: colors.pine,
+    marginTop: space.lg,
     textDecorationLine: 'underline',
-    fontSize: 12.5,
+    fontSize: 14,
   },
 });

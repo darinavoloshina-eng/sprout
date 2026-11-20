@@ -125,3 +125,22 @@ describe('dailyRecipe', () => {
     expect(['other', 'marigold']).not.toContain(r!.crop);
   });
 });
+
+describe('garden ingredients', () => {
+  it('every garden ingredient shows a crop with a photo', () => {
+    const { ingredientCrop } = require('../recipeEngine');
+    // Photos can't load under Jest, so read which crops have one from the map's source.
+    const src: string = require('fs').readFileSync(require('path').join(__dirname, '../../cropPhotos.ts'), 'utf8');
+    const withPhoto = new Set(Array.from(src.matchAll(/^  (\w+): require\(/gm)).map((m) => m[1]));
+    const { RECIPES } = require('../../content/recipes');
+    const seen: string[] = [];
+    for (const r of RECIPES) {
+      for (const i of r.ingredients.filter((x: { from?: string }) => x.from)) {
+        const crop = ingredientCrop(i.text, r.crop);
+        seen.push(`${i.text} -> ${crop}`);
+        expect(withPhoto.has(crop)).toBe(true);
+      }
+    }
+    expect(seen.length).toBeGreaterThan(30);
+  });
+});

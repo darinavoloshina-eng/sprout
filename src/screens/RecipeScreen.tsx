@@ -7,10 +7,11 @@
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { Recipe } from '../content/recipes';
+import { ingredientCrop } from '../engines/recipeEngine';
 import { recipePhoto } from '../content/recipePhotos';
 import { cropLabel } from '../cropMeta';
 import { colors, fonts, radius, space } from '../theme';
-import { TabBar, TabKey } from '../components/ui';
+import { CropIcon, TabBar, TabKey } from '../components/ui';
 import { LineIcon } from '../components/icons';
 
 export default function RecipeScreen({
@@ -31,10 +32,13 @@ export default function RecipeScreen({
   // otherwise win over a percentage width.
   const { width } = useWindowDimensions();
   const heroWidth = width - space.xl * 2;
+  // What you grow gets its own section, with its photo; the rest is pantry.
+  const fromGarden = recipe.ingredients.filter((i) => i.from);
+  const pantry = recipe.ingredients.filter((i) => !i.from);
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <TouchableOpacity onPress={onBack} accessibilityRole="button" style={styles.topRow}>
+        <TouchableOpacity onPress={onBack} accessibilityRole="button" style={styles.topRow} hitSlop={10}>
           <Text style={styles.back}>‹ {backLabel}</Text>
         </TouchableOpacity>
 
@@ -61,20 +65,32 @@ export default function RecipeScreen({
           </Text>
         ))}
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>You'll need</Text>
-          {recipe.ingredients.map((i, idx) => (
-            <View key={`${idx}-${i.text}`} style={[styles.ingredientRow, idx > 0 && styles.rowBorder]}>
-              <View style={styles.bullet} />
-              <Text style={styles.ingredientText}>{i.text}</Text>
-              {i.from ? (
-                <View style={styles.fromTag}>
-                  <Text style={styles.fromTagText}>{i.from === 'tree' ? 'from your tree' : 'from your garden'}</Text>
+        {fromGarden.length > 0 ? (
+          <View style={styles.gardenCard}>
+            <Text style={styles.gardenEyebrow}>From your garden</Text>
+            {fromGarden.map((i, idx) => (
+              <View key={`${idx}-${i.text}`} style={[styles.gardenRow, idx > 0 && styles.gardenBorder]}>
+                <CropIcon crop={ingredientCrop(i.text, recipe.crop)} size={34} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.gardenText}>{i.text}</Text>
+                  {i.from === 'tree' ? <Text style={styles.gardenSub}>From your tree</Text> : null}
                 </View>
-              ) : null}
-            </View>
-          ))}
-        </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {pantry.length > 0 ? (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{fromGarden.length > 0 ? 'And from the kitchen' : "You'll need"}</Text>
+            {pantry.map((i, idx) => (
+              <View key={`${idx}-${i.text}`} style={[styles.ingredientRow, idx > 0 && styles.rowBorder]}>
+                <View style={styles.bullet} />
+                <Text style={styles.ingredientText}>{i.text}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Make it</Text>
@@ -126,8 +142,19 @@ const styles = StyleSheet.create({
   rowBorder: { borderTopWidth: 1, borderTopColor: colors.line },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.pine },
   ingredientText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
-  fromTag: { backgroundColor: colors.sevLowBg, borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: 8 },
-  fromTagText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.peaInk },
+  gardenCard: { backgroundColor: colors.pine, borderRadius: 24, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  gardenEyebrow: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 12.5,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: colors.mustard,
+    marginBottom: 6,
+  },
+  gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  gardenBorder: { borderTopWidth: 1, borderTopColor: 'rgba(246,235,221,0.18)' },
+  gardenText: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24, color: colors.onPine },
+  gardenSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 1 },
   stepRow: { flexDirection: 'row', gap: 12, paddingVertical: 8, alignItems: 'flex-start' },
   stepNum: {
     width: 26,

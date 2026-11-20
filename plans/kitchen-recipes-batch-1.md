@@ -428,7 +428,7 @@ weeks.
 The colorful stems are delicious too; they just need a few minutes' head start on the leaves.
 
 **You'll need**
-- 1 big bunch of Swiss chard *(from your garden)*
+- 1 big bunch of chard *(from your garden)*
 - 2 tablespoons olive oil
 - 2 garlic cloves, sliced
 - A pinch of chili flakes

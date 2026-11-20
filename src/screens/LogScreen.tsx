@@ -12,18 +12,17 @@
 // empty state is handled explicitly rather than showing a blank card.
 
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { CropNote, GardenProfile, HarvestEntry } from '../types';
-import { colors, fonts, radius, space } from '../theme';
-import { cropPhoto } from '../cropPhotos';
-import { cropIconBg, cropLabel } from '../cropMeta';
+import { colors, fonts } from '../theme';
+import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
-import { CropIcon, TabBar, TabKey } from '../components/ui';
-import { formatDollars, seasonTotals } from '../engines/kitchenEngine';
+import { CropIcon, IconCircle, PillButton, TabBar, TabKey } from '../components/ui';
+import { formatDollars, pickValue, seasonTotals } from '../engines/kitchenEngine';
+import { recipeFor } from '../content/recipes';
+import { recipePhoto } from '../content/recipePhotos';
 import HarvestShareSheet from '../components/HarvestShareSheet';
-
-const SPLIT_COLORS = [colors.mustard, colors.pineTag, colors.sevFyiBg, colors.selectedBg];
 
 interface SeasonCompare {
   totalLbsThisYear: number;
@@ -82,6 +81,7 @@ export interface LogScreenProps {
   onDeleteNote?: (id: string) => void;
   onEditHarvest?: (id: string) => void;
   onDeleteHarvest?: (id: string) => void;
+  onOpenRecipe?: (crop: CropKey) => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }
@@ -95,6 +95,7 @@ export default function LogScreen({
   onDeleteNote,
   onEditHarvest,
   onDeleteHarvest,
+  onOpenRecipe,
   activeTab = 'log',
   onTabPress,
 }: LogScreenProps) {
@@ -151,10 +152,6 @@ export default function LogScreen({
   const totalLbs = harvests.reduce((sum, h) => sum + h.weightLbs, 0);
   const units: UnitSystem = profile.units ?? 'imperial';
 
-  const byCrop = new Map<CropKey, number>();
-  for (const h of harvests) byCrop.set(h.crop, (byCrop.get(h.crop) ?? 0) + h.weightLbs);
-  const cropTotals = Array.from(byCrop.entries()).sort((a, b) => b[1] - a[1]);
-
   const recent = [...harvests].sort(
     (a, b) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime()
   );
@@ -162,136 +159,127 @@ export default function LogScreen({
   const compare = compareToLastSeason(harvests, new Date());
   const season = seasonTotals(profile, year);
   const [shareOpen, setShareOpen] = useState(false);
+  const cropCount = season.topCrops.length;
+
+  // "Cook from your garden": the star recipe of everything picked this
+  // season, then of what's growing, newest picks first, each crop once.
+  const recipeCrops: CropKey[] = [];
+  for (const c of [...recent.filter((h) => new Date(h.dateISO).getFullYear() === year).map((h) => h.crop), ...profile.crops]) {
+    if (c !== 'other' && recipeFor(c) && !recipeCrops.includes(c as CropKey)) recipeCrops.push(c as CropKey);
+  }
+  const recipes = recipeCrops.slice(0, 6).map((c) => recipeFor(c)!);
+
+  function pickActions(h: HarvestEntry) {
+    Alert.alert(h.note || cropLabel(h.crop), undefined, [
+      { text: 'Edit', onPress: () => onEditHarvest?.(h.id) },
+      { text: 'Delete', style: 'destructive', onPress: () => confirmDeleteHarvest(h.id) },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }
 
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.eyebrow}>{year} season</Text>
-            <Text style={styles.title}>Your harvest</Text>
-          </View>
-          <TouchableOpacity style={styles.addButton} onPress={onAddHarvest} accessibilityRole="button">
-            <Text style={styles.addButtonText}>+</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.summaryCard}>
-          <View style={styles.summaryTop}>
-            <Text style={styles.summaryNumber}>{formatWeightLbs(totalLbs, units)}</Text>
-            <Text style={styles.summaryUnit}>picked so far</Text>
-          </View>
+        <View style={styles.totalCard}>
+          <Text style={styles.totalEyebrow}>Your harvest · {year} season</Text>
+          <Text style={styles.totalTitle}>
+            {season.dollars > 0 ? `You grew ${formatDollars(season.dollars)} of food` : 'Your first pick is coming'}
+          </Text>
+          <Text style={styles.totalSub}>
+            {totalLbs > 0
+              ? `${formatWeightLbs(season.lbs, units)} from ${cropCount} ${cropCount === 1 ? 'crop' : 'crops'}. What it would cost to buy at the store.`
+              : 'Log what you pick, even a few leaves, and watch the season add up.'}
+          </Text>
           {season.dollars > 0 ? (
-            <View style={styles.valueRow}>
-              <Text style={styles.valueText}>
-                You grew {formatDollars(season.dollars)} of food this season
-              </Text>
-              <TouchableOpacity onPress={() => setShareOpen(true)} style={styles.valueShare} accessibilityRole="button">
-                <Text style={styles.valueShareText}>Share</Text>
-              </TouchableOpacity>
+            <View style={styles.totalButtons}>
+              <PillButton small variant="dark" icon="sparkle" label="Share" onPress={() => setShareOpen(true)} />
+              <PillButton small variant="outline" label="Season recap" onPress={onOpenRecap} />
+            </View>
+          ) : totalLbs > 0 ? (
+            <View style={styles.totalButtons}>
+              <PillButton small variant="outline" label="Season recap" onPress={onOpenRecap} />
             </View>
           ) : null}
-          {totalLbs > 0 ? (
-            <>
-              <View style={styles.splitBar}>
-                {cropTotals.map(([crop, lbs], i) => (
-                  <View
-                    key={crop}
-                    style={{
-                      width: `${(lbs / totalLbs) * 100}%`,
-                      backgroundColor: SPLIT_COLORS[i % SPLIT_COLORS.length],
-                    }}
-                  />
-                ))}
-              </View>
-              <View style={styles.legendRow}>
-                {cropTotals.map(([crop, lbs], i) => (
-                  <View key={crop} style={styles.legendItem}>
-                    <View
-                      style={[
-                        styles.legendDot,
-                        { backgroundColor: SPLIT_COLORS[i % SPLIT_COLORS.length] },
-                      ]}
-                    />
-                    <Text style={styles.legendText}>
-                      {cropLabel(crop)} {formatWeightLbs(lbs, units)}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </>
-          ) : null}
         </View>
 
-        {totalLbs > 0 ? (
-          <TouchableOpacity style={styles.recapRow} onPress={onOpenRecap} accessibilityRole="button">
-            <Text style={styles.recapIcon}>🎉</Text>
-            <Text style={styles.recapText}>See your season recap</Text>
-            <Text style={styles.recapChevron}>›</Text>
-          </TouchableOpacity>
+        {recipes.length > 0 && onOpenRecipe ? (
+          <>
+            <Text style={styles.sectionTitle}>Cook from your garden</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.recipeRow}
+              style={styles.recipeScroller}
+            >
+              {recipes.map((r, i) => {
+                const photo = recipePhoto(r.crop);
+                return (
+                  <TouchableOpacity
+                    key={r.crop}
+                    style={[styles.recipeCard, { backgroundColor: RECIPE_TINTS[i % RECIPE_TINTS.length] }]}
+                    onPress={() => onOpenRecipe(r.crop)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${r.title}, ${r.time}`}
+                  >
+                    {photo ? <Image source={photo} style={styles.recipePhoto} accessibilityIgnoresInvertColors /> : null}
+                    <Text style={styles.recipeTitle} numberOfLines={3}>
+                      {r.title}
+                    </Text>
+                    <Text style={styles.recipeTime}>{r.time}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </>
         ) : null}
 
-        <Text style={styles.sectionLabel}>Recent picks</Text>
-
+        <Text style={styles.sectionTitle}>Recent picks</Text>
         {recent.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>
-              Nothing logged yet. Tap + to record your first pick, even a couple leaves count.
-            </Text>
+            <Text style={styles.emptyText}>Nothing logged yet. Tap Log a pick to record your first, even a couple leaves count.</Text>
           </View>
         ) : (
-          <View style={{ gap: space.sm }}>
-            {recent.map((h) => (
-              <View key={h.id} style={styles.pickRow}>
-                <View style={[styles.pickIconWrap, { backgroundColor: cropIconBg(h.crop) }]}>
-                  <CropIcon crop={h.crop} size={cropPhoto(h.crop) ? 26 : 15} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.pickTitle}>{h.note || cropLabel(h.crop)}</Text>
-                  <Text style={styles.pickSub}>
-                    {new Date(h.dateISO).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                    {' · '}
-                    {formatWeightLbs(h.weightLbs, units)}
-                  </Text>
-                  <View style={styles.noteActions}>
-                    <TouchableOpacity onPress={() => onEditHarvest?.(h.id)} accessibilityRole="button">
-                      <Text style={styles.noteActionText}>Edit</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => confirmDeleteHarvest(h.id)} accessibilityRole="button">
-                      <Text style={styles.noteActionTextDelete}>Delete</Text>
-                    </TouchableOpacity>
+          <View style={styles.listCard}>
+            {recent.map((h, i) => {
+              const value = pickValue(h);
+              return (
+                <TouchableOpacity
+                  key={h.id}
+                  style={[styles.pickRow, i > 0 && styles.divider]}
+                  onPress={() => pickActions(h)}
+                  accessibilityRole="button"
+                  accessibilityHint="Edit or delete this pick"
+                >
+                  <CropIcon crop={h.crop} size={34} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.pickTitle}>{cropLabel(h.crop)}</Text>
+                    <Text style={styles.pickSub} numberOfLines={1}>
+                      {dayLabel(h.dateISO)}
+                      {h.note && h.note !== cropLabel(h.crop) ? ` · ${h.note}` : ''}
+                    </Text>
                   </View>
-                </View>
-                <Text style={styles.pickDate}>
-                  {new Date(h.dateISO)
-                    .toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-                    .toUpperCase()}
-                </Text>
-              </View>
-            ))}
+                  <View style={styles.pickRight}>
+                    <Text style={styles.pickWeight}>{formatWeightLbs(h.weightLbs, units)}</Text>
+                    {value > 0 ? <Text style={styles.pickValue}>about {formatDollars(value)}</Text> : null}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         )}
 
-        <Text style={styles.sectionLabel}>Notes & learnings</Text>
-
+        <Text style={styles.sectionTitle}>Notes and learnings</Text>
         {notes.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>
-              Nothing noted yet. Add one from any crop's page to remember it next season.
-            </Text>
+            <Text style={styles.emptyText}>Nothing noted yet. Add one from any crop's page to remember it next season.</Text>
           </View>
         ) : (
-          <View style={{ gap: space.sm }}>
-            {notes.map((n) => (
-              <View key={n.id} style={styles.noteRow}>
-                <View style={[styles.pickIconWrap, { backgroundColor: cropIconBg(n.crop) }]}>
-                  <CropIcon crop={n.crop} size={cropPhoto(n.crop) ? 26 : 15} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.noteCrop}>{cropLabel(n.crop)}</Text>
+          <View style={styles.listCard}>
+            {notes.map((n, i) => (
+              <View key={n.id} style={[styles.noteRow, i > 0 && styles.divider]}>
+                <CropIcon crop={n.crop} size={30} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.pickTitle}>{cropLabel(n.crop)}</Text>
                   {editingNoteId === n.id ? (
                     <TextInput
                       style={styles.noteEditInput}
@@ -331,30 +319,22 @@ export default function LogScreen({
           </View>
         )}
 
-        {compare ? (
-          <View style={[styles.compareCard, styles.compareCardUnlocked]}>
-            <View style={styles.compareHeadRow}>
-              <Text style={styles.compareIcon}>📚</Text>
-              <Text style={styles.compareTitle}>Compare to last season</Text>
-            </View>
-            <Text style={styles.compareBody}>
-              {formatWeightLbs(compare.totalLbsThisYear, units)} picked so far this year, vs{' '}
-              {formatWeightLbs(compare.totalLbsLastYear, units)} by this point last year.
-              {compare.cropSentence ? ` ${compare.cropSentence}` : ''}
-            </Text>
+        <View style={styles.compareCard}>
+          <View style={styles.compareHeadRow}>
+            <IconCircle name="book" size={34} bg={colors.selectedBg} />
+            <Text style={styles.compareTitle}>Compare to last season</Text>
           </View>
-        ) : (
-          <View style={[styles.compareCard, styles.compareCardUnlocked]}>
-            <View style={styles.compareHeadRow}>
-              <Text style={styles.compareIcon}>📚</Text>
-              <Text style={styles.compareTitle}>Compare to last season</Text>
-            </View>
-            <Text style={styles.compareBody}>
-              Nothing to compare yet, this needs a harvest logged in a previous year. Check back
-              once you've made it through a second season.
-            </Text>
-          </View>
-        )}
+          <Text style={styles.compareBody}>
+            {compare
+              ? `${formatWeightLbs(compare.totalLbsThisYear, units)} picked so far this year, vs ${formatWeightLbs(
+                  compare.totalLbsLastYear,
+                  units
+                )} by this point last year.${compare.cropSentence ? ` ${compare.cropSentence}` : ''}`
+              : "Nothing to compare yet, this needs a harvest logged in a previous year. Check back once you've made it through a second season."}
+          </Text>
+        </View>
+
+        <PillButton label="Log a pick" icon="basket" onPress={onAddHarvest} style={{ marginTop: 4 }} />
       </ScrollView>
 
       <HarvestShareSheet profile={profile} visible={shareOpen} onClose={() => setShareOpen(false)} />
@@ -363,159 +343,73 @@ export default function LogScreen({
   );
 }
 
+const RECIPE_TINTS = [colors.blush, colors.pea, colors.card];
+
+/** "Today", "Yesterday", a weekday this week, else "Nov 3". */
+function dayLabel(dateISO: string): string {
+  const d = new Date(dateISO);
+  const now = new Date();
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(now) - start(d)) / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days > 1 && days < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: 11,
+  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 20, gap: 12 },
+  divider: { borderTopWidth: 1, borderTopColor: colors.line },
+  totalCard: { backgroundColor: colors.mustard, borderRadius: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
+  totalEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sevFyiText },
+  totalTitle: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 41, color: colors.ink, marginTop: 6 },
+  totalSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.sevFyiText, marginTop: 8 },
+  totalButtons: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  sectionTitle: { fontFamily: fonts.heading, fontSize: 23, color: colors.ink, marginTop: 6 },
+  recipeScroller: { marginHorizontal: -16, marginTop: -4 },
+  recipeRow: { paddingHorizontal: 16, gap: 10 },
+  recipeCard: { width: 152, borderRadius: 22, padding: 10 },
+  recipePhoto: {
+    width: '100%',
+    height: 112,
+    borderTopLeftRadius: 66,
+    borderTopRightRadius: 66,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
+    backgroundColor: colors.line,
   },
-  headerRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  eyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-    marginBottom: 6,
-  },
-  title: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 26, color: colors.pine },
-  addButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 20,
-    backgroundColor: colors.pine,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addButtonText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.onPine },
-  summaryCard: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: 17,
-  },
-  summaryTop: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 13 },
-  summaryNumber: { fontFamily: fonts.monoSemiBold, fontSize: 34, lineHeight: 34, color: colors.onPine },
-  summaryUnit: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot },
-  splitBar: {
-    flexDirection: 'row',
-    height: 9,
-    borderRadius: 5,
-    overflow: 'hidden',
-    marginBottom: 9,
-  },
-  legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.pineFoot },
-  recapRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    padding: 13,
-    paddingHorizontal: 14,
-  },
-  recapIcon: { fontSize: 15 },
-  recapText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  recapChevron: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
-  sectionLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.inkSoft,
-  },
-  emptyCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 15,
-  },
-  emptyText: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft },
-  pickRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    padding: 11,
-    paddingHorizontal: 14,
-  },
-  pickIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pickIconText: { fontSize: 15 },
-  pickTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  pickSub: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 2 },
-  pickDate: { fontFamily: fonts.monoSemiBold, fontSize: 11, color: colors.inkSoft },
-  noteRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    padding: 11,
-    paddingHorizontal: 14,
-  },
-  noteCrop: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.ink, marginBottom: 2 },
-  noteText: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft },
+  recipeTitle: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 20, color: colors.ink, marginTop: 8 },
+  recipeTime: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 3 },
+  emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
+  emptyText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
+  listCard: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 12 },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
+  pickTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 1 },
+  pickRight: { alignItems: 'flex-end' },
+  pickWeight: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  pickValue: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, marginTop: 1 },
+  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 },
+  noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink, marginTop: 2 },
   noteEditInput: {
     fontFamily: fonts.body,
-    fontSize: 12.5,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
-    borderWidth: 1.5,
-    borderColor: colors.mossGreen,
-    borderRadius: 10,
-    padding: 8,
-  },
-  noteActions: { flexDirection: 'row', gap: 14, marginTop: 6 },
-  noteActionText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.mossGreen },
-  noteActionTextMuted: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.inkSoft },
-  noteActionTextDelete: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.clay },
-  compareCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderStyle: 'dashed',
-    borderRadius: radius.xl,
-    padding: 13,
+    backgroundColor: colors.paper,
+    borderRadius: 12,
+    padding: 10,
     marginTop: 4,
+    minHeight: 60,
   },
-  compareCardUnlocked: { borderStyle: 'solid', borderColor: colors.mossGreen },
-  includedTag: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11.5,
-    color: colors.mossGreen,
-  },
-  compareHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 7 },
-  compareIcon: { fontSize: 14 },
-  compareTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  proTag: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-  },
-  compareBody: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft },
-  valueRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  valueText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.mustard },
-  valueShare: { borderWidth: 1.5, borderColor: colors.onPine, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 12 },
-  valueShareText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+  noteActions: { flexDirection: 'row', gap: 16, marginTop: 6 },
+  noteActionText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
+  noteActionTextMuted: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
+  noteActionTextDelete: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
+  compareCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 6 },
+  compareHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  compareTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  compareBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft },
 });

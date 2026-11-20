@@ -23,7 +23,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import { CropKey, computeSchedule } from '../engines/scheduleEngine';
 import { PlantedBucket } from '../engines/alertsEngine';
@@ -46,14 +45,14 @@ import {
 } from '../engines/taskEngine';
 import { useLiveWeather } from '../hooks/useLiveWeather';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
-import { formatTemp, formatWeightLbs, UnitSystem } from '../utils/units';
+import { formatTemp, UnitSystem } from '../utils/units';
 import { saveProfile } from '../api/storage';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius, space } from '../theme';
-import { bedCrops, cropLabel } from '../cropMeta';
-import { NEXT_ACTION, STAGE_HEADLINE, BUCKET_LABEL } from '../plantStageContent';
+import { colors, fonts, radius } from '../theme';
+import { bedCrops, cropInSentence, cropLabel } from '../cropMeta';
+import { NEXT_ACTION, STAGE_HEADLINE } from '../plantStageContent';
 import { plantingGuidanceFor } from '../engines/plantingGuide';
-import { CropIcon, TabBar, TabKey } from '../components/ui';
+import { CropIcon, IconCircle, PillButton, TabBar, TabKey } from '../components/ui';
 import { IconName, LineIcon } from '../components/icons';
 import { cropPhoto } from '../cropPhotos';
 import { dailyRecipe } from '../engines/recipeEngine';
@@ -121,30 +120,6 @@ function todayMonthDay(d: Date): string {
 function formatMonthDay(monthDay: string): string {
   const [m, d] = monthDay.split('-').map(Number);
   return new Date(2021, m - 1, d).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
-}
-
-function ProgressRing({ fraction }: { fraction: number }) {
-  const size = 52;
-  const strokeWidth = 13;
-  const r = (size - strokeWidth) / 2;
-  const c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(1, fraction));
-  return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: [{ rotate: '-90deg' }] }}>
-      <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(42,24,16,0.12)" strokeWidth={strokeWidth} fill="none" />
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke={colors.pine}
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeDasharray={`${c} ${c}`}
-        strokeDashoffset={c * (1 - clamped)}
-        fill="none"
-      />
-    </Svg>
-  );
 }
 
 export default function HomeScreen({
@@ -250,8 +225,6 @@ export default function HomeScreen({
   // Rain covered today's watering: the card says so instead of vanishing,
   // so it doesn't look like the app forgot.
   const rainNote = useMemo(() => (anythingInBed ? rainSkipText(profile, today) : null), [profile, today, anythingInBed]);
-  // Only on a day with watering to do (or skipped for rain): a quiet day stays quiet.
-  const showWaterCard = waterTasks.length > 0 || !!rainNote;
   const jobTasks = tasks.filter((t) => !isWateringTask(t.id));
   const careTasks = jobTasks.filter((t) => !isSeedStartTask(t.id));
   const waterItems = waterTasks.length > 0 ? 1 : 0;
@@ -269,15 +242,6 @@ export default function HomeScreen({
     saveProfile(updated).catch(() => {});
   }
 
-  const waterCard = showWaterCard ? (
-    <WateringCard
-      waterTasks={waterTasks}
-      rainNote={rainNote}
-      notes={waterNotes}
-      done={waterDone}
-      onToggle={toggleWatering}
-    />
-  ) : null;
   const nextSeed = useMemo(() => nextSeedStep(profile, today), [profile, today]);
   // "Seed season is coming": from three weeks before the first sowing.
   const seedSeason = useMemo(() => seedSeasonCard(profile, today), [profile, today]);
@@ -293,7 +257,7 @@ export default function HomeScreen({
   const seedSeasonCardEl = seedSeason ? (
     <View style={styles.seedCard}>
       <TouchableOpacity onPress={dismissSeedSeason} style={styles.seedClose} accessibilityRole="button" accessibilityLabel="Hide this card">
-        <Text style={styles.seedCloseText}>×</Text>
+        <LineIcon name="close" size={18} color={colors.inkSoft} />
       </TouchableOpacity>
       <View style={styles.seedHead}>
         <OwlMark size={84} />
@@ -310,12 +274,8 @@ export default function HomeScreen({
         Starting from seed is easier than it looks. Here's what to get ready, and how to do it in five short steps.
       </Text>
       <View style={styles.seedButtons}>
-        <TouchableOpacity style={styles.seedPrimary} onPress={() => onOpenSeedGuide('steps')} accessibilityRole="button">
-          <Text style={styles.seedPrimaryText}>See the 5 steps</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.seedSecondary} onPress={() => onOpenSeedGuide('kit')} accessibilityRole="button">
-          <Text style={styles.seedSecondaryText}>Get your kit</Text>
-        </TouchableOpacity>
+        <PillButton label="See the 5 steps" small onPress={() => onOpenSeedGuide('steps')} style={{ flex: 1 }} />
+        <PillButton label="Get your kit" small variant="outline" onPress={() => onOpenSeedGuide('kit')} style={{ flex: 1 }} />
       </View>
     </View>
   ) : null;
@@ -327,28 +287,10 @@ export default function HomeScreen({
   // "Getting ready to grow" only when there's genuinely nothing to do.
   const coldShown = [...careTasks, ...seedTasks];
   const coldLeft = coldShown.filter((t) => !isTaskComplete(profile, t.id)).length + (waterItems && !waterDone ? 1 : 0);
-  const title = isColdStart
-    ? coldLeft > 0
-      ? `${coldLeft} ${coldLeft === 1 ? 'thing' : 'things'} left`
-      : coldShown.length + waterItems > 0
-        ? 'All done for today'
-        : 'Getting ready to grow'
-    : totalCount === 0
-      ? 'Nothing to do today. Enjoy the garden 🌱'
-      : leftCount === 0
-        ? 'All done for today'
-        : `${leftCount} ${leftCount === 1 ? 'thing' : 'things'} left`;
-
-  // The new look drops the "N things left" count headline (the list and
-  // the progress card already show it); the other headlines still say
-  // something the list doesn't, so they stay.
-  const isCountTitle = isColdStart ? coldLeft > 0 : totalCount > 0 && leftCount > 0;
-
   // "Cook from your garden": today's star recipe (same all day, new each day).
   const todaysRecipe = useMemo(() => dailyRecipe(profile, today), [profile, today]);
   const todaysRecipePhoto = todaysRecipe ? recipePhoto(todaysRecipe.crop) : null;
 
-  const totalLbs = (profile.harvests ?? []).reduce((sum, h) => sum + h.weightLbs, 0);
   const units: UnitSystem = profile.units ?? 'imperial';
 
   // For the quiet-day card and "ready to pick" list — the crop furthest
@@ -415,6 +357,38 @@ export default function HomeScreen({
     [profile]
   );
 
+  // The green header's headline: how much today holds, in words.
+  const heroTitle = isColdStart
+    ? coldLeft > 0
+      ? `${countWords(coldLeft)} ${coldLeft === 1 ? 'thing' : 'things'} today`
+      : coldShown.length + waterItems > 0
+        ? 'All done for today'
+        : 'Getting ready to grow'
+    : totalCount === 0
+      ? 'Nothing to do today'
+      : leftCount === 0
+        ? 'All done for today'
+        : doneCount === 0
+          ? `${countWords(totalCount)} ${totalCount === 1 ? 'thing' : 'things'} today`
+          : `${countWords(leftCount)} more to go`;
+  // Watering shows as a quiet line in the header when the rain has it
+  // covered, and as a task in the list when there's watering to do.
+  const rainOnly = !!rainNote && waterTasks.length === 0;
+  const waterRow =
+    waterTasks.length > 0 ? (
+      <WateringRow waterTasks={waterTasks} notes={waterNotes} done={waterDone} onToggle={toggleWatering} />
+    ) : null;
+  const taskCards = (list: DailyTask[]) =>
+    list.map((t) => (
+      <TaskRow
+        key={t.id}
+        task={t}
+        completedAt={isTaskComplete(profile, t.id)}
+        onToggle={() => handleToggle(t.id)}
+        onOpenGuide={() => onOpenSeedGuide()}
+      />
+    ));
+
   return (
     <View style={styles.screen}>
       <ScrollView
@@ -424,33 +398,49 @@ export default function HomeScreen({
           <RefreshControl refreshing={refreshing} onRefresh={() => refresh(true)} tintColor={colors.mossGreen} />
         }
       >
-        <View style={styles.headerRow}>
-          <View style={styles.headerText}>
-            <Text style={styles.eyebrow}>{dateLabel}</Text>
-            {!isCountTitle ? <Text style={styles.title}>{title}</Text> : null}
+        <View style={styles.hero}>
+          <View style={styles.heroTop}>
+            <Text style={styles.heroDate}>{dateLabel}</Text>
+            {profile.weather ? (
+              <View style={styles.heroWeather}>
+                <LineIcon name={weatherIcon(profile.weather.weatherCode)} size={18} color={colors.pineFoot} />
+                {profile.weather.tempF != null ? (
+                  <Text style={styles.heroWeatherText}>{formatTemp(profile.weather.tempF, units)}</Text>
+                ) : null}
+                {profile.weather.todayHighF != null && profile.weather.todayLowF != null ? (
+                  <Text style={styles.heroWeatherHL}>
+                    H:{formatTemp(profile.weather.todayHighF, units)} L:{formatTemp(profile.weather.todayLowF, units)}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
           </View>
+          <Text style={styles.heroTitle}>{heroTitle}</Text>
+          {totalCount === 0 && !isColdStart ? <Text style={styles.heroNote}>Enjoy the garden.</Text> : null}
+          {isColdStart && daysToFrost != null ? (
+            <View style={styles.heroChip}>
+              <LineIcon name="snowflake" size={15} color={colors.ink} />
+              <Text style={styles.heroChipText}>
+                {daysToFrost} {daysToFrost === 1 ? 'day' : 'days'} to your last frost, {formatMonthDay(lastFrostMD!)}
+              </Text>
+            </View>
+          ) : null}
+          {rainOnly ? (
+            <>
+              <View style={styles.heroChip}>
+                <LineIcon name="rain" size={15} color={colors.ink} />
+                <Text style={styles.heroChipText}>No watering today</Text>
+              </View>
+              <Text style={styles.heroNote}>{rainNote}</Text>
+            </>
+          ) : null}
         </View>
 
-        {profile.weather ? (
-          <View style={styles.currentWeatherRow}>
-            <Text style={styles.currentWeatherIcon}>{weatherEmoji(profile.weather.weatherCode)}</Text>
-            {profile.weather.tempF != null ? (
-              <Text style={styles.currentWeatherTemp}>{formatTemp(profile.weather.tempF, units)}</Text>
-            ) : null}
-            {profile.weather.todayHighF != null && profile.weather.todayLowF != null ? (
-              <Text style={styles.currentWeatherHL}>
-                H:{formatTemp(profile.weather.todayHighF, units)} L:{formatTemp(profile.weather.todayLowF, units)}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-
         {!isOnline ? (
-          <View style={styles.offlineBanner}>
-            <Text style={styles.offlineIcon}>📡</Text>
-            <Text style={styles.offlineText}>
-              You're offline, {weatherAgeLabel(profile.weatherFetchedAt)}. Tasks and photos still
-              save normally.
+          <View style={styles.noticeCard}>
+            <LineIcon name="offline" size={20} color={colors.inkSoft} />
+            <Text style={styles.noticeText}>
+              You're offline, {weatherAgeLabel(profile.weatherFetchedAt)}. Tasks and photos still save normally.
             </Text>
           </View>
         ) : null}
@@ -461,50 +451,19 @@ export default function HomeScreen({
 
         {isColdStart && daysToFrost != null ? (
           <>
-            <View style={styles.frostCard}>
-              <Text style={styles.frostCountdown}>
-                {daysToFrost} {daysToFrost === 1 ? 'day' : 'days'}
-              </Text>
-              <Text style={styles.frostSub}>
-                to your estimated last frost: {formatMonthDay(lastFrostMD!)}
-              </Text>
-            </View>
-
-            {waterCard}
+            {waterRow}
 
             {careTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>In your garden</Text>
-                <View style={styles.taskGroup}>
-                  {careTasks.map((t, i) => (
-                    <TaskRow
-                      key={t.id}
-                      task={t}
-                      first={i === 0}
-                      completedAt={isTaskComplete(profile, t.id)}
-                      onToggle={() => handleToggle(t.id)}
-                      onOpenGuide={() => onOpenSeedGuide()}
-                    />
-                  ))}
-                </View>
+                {taskCards(careTasks)}
               </>
             ) : null}
 
             {seedTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Seed starting</Text>
-                <View style={styles.taskGroup}>
-                  {seedTasks.map((t, i) => (
-                    <TaskRow
-                      key={t.id}
-                      task={t}
-                      first={i === 0}
-                      completedAt={isTaskComplete(profile, t.id)}
-                      onToggle={() => handleToggle(t.id)}
-                      onOpenGuide={() => onOpenSeedGuide()}
-                    />
-                  ))}
-                </View>
+                {taskCards(seedTasks)}
               </>
             ) : null}
 
@@ -513,7 +472,7 @@ export default function HomeScreen({
                 <View style={styles.nextUpHead}>
                   <Text style={styles.nextUpLabel}>Next up</Text>
                   <Text style={styles.nextUpDate}>
-                    {nextSeed.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }).toUpperCase()}
+                    {nextSeed.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                   </Text>
                 </View>
                 <Text style={styles.nextUpTitle}>{nextSeed.task.title}</Text>
@@ -524,124 +483,65 @@ export default function HomeScreen({
             {coldStartTasks.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Get ready</Text>
-                <View style={styles.taskGroup}>
-                  {coldStartTasks.map((t, i) => (
-                    <TaskRow
-                      key={t.id}
-                      task={t}
-                      first={i === 0}
-                      completedAt={isTaskComplete(profile, t.id)}
-                      onToggle={() => handleToggle(t.id)}
-                      onOpenGuide={() => onOpenSeedGuide()}
-                    />
-                  ))}
-                </View>
+                {taskCards(coldStartTasks)}
               </>
             ) : null}
 
             <Text style={styles.frostFootnote}>
-              Estimated from your area's weather history over the past few years. Check back as
-              the date gets closer.
+              Your last frost date is estimated from your area's weather history over the past few years. Check back
+              as the date gets closer.
             </Text>
           </>
         ) : totalCount > 0 ? (
           <>
-            <View style={styles.progressCard}>
-              <ProgressRing fraction={totalCount ? doneCount / totalCount : 0} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.progressTitle}>
-                  {leftCount === 0 ? "Nice, everything's done" : `${doneCount} of ${totalCount} done today`}
-                </Text>
-              </View>
-            </View>
-
-            {waterCard}
-
-            {jobTasks.length > 0 ? (
-              <>
-                <Text style={styles.sectionLabel}>Today</Text>
-                <View style={styles.taskGroup}>
-                  {jobTasks.map((t, i) => (
-                    <TaskRow
-                      key={t.id}
-                      task={t}
-                      first={i === 0}
-                      completedAt={isTaskComplete(profile, t.id)}
-                      onToggle={() => handleToggle(t.id)}
-                      onOpenGuide={() => onOpenSeedGuide()}
-                    />
-                  ))}
-                </View>
-              </>
-            ) : null}
+            {waterRow}
+            {taskCards(jobTasks)}
 
             {weatherAlert ? (
-              <View style={styles.weatherCard}>
-                <Text style={styles.weatherIcon}>🌡️</Text>
+              <View style={styles.noticeCard}>
+                <LineIcon name="thermometer" size={20} color={colors.clay} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.weatherTitle}>
+                  <Text style={styles.noticeTitle}>
                     {profile.weather?.tempF != null
                       ? `${formatTemp(profile.weather.tempF, units)} today`
                       : 'Weather note'}
                   </Text>
-                  <Text style={styles.weatherBody}>{weatherAlert}</Text>
+                  <Text style={styles.noticeText}>{weatherAlert}</Text>
                 </View>
               </View>
             ) : null}
           </>
         ) : (
           <>
-            {waterCard}
             {topCrop && topBucket ? (
-              <View style={styles.reasonCard}>
-                <Text style={styles.reasonTitle}>
-                  {topNotPlanted ? `Plant the ${cropLabel(topCrop)}` : `Go check on the ${cropLabel(topCrop)}`}
-                </Text>
-                <Text style={styles.reasonBody}>
-                  {topNotPlanted
-                    ? topGuidance!.detail
-                    : seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
-                </Text>
-              </View>
+              <TouchableOpacity style={styles.taskCard} onPress={openAddPhoto} accessibilityRole="button">
+                <CropThumb crop={topCrop} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.taskTitle}>
+                    {topNotPlanted ? `Plant the ${cropInSentence(topCrop)}` : `Go check on the ${cropInSentence(topCrop)}`}
+                  </Text>
+                  <Text style={styles.taskDetail}>
+                    {topNotPlanted
+                      ? topGuidance!.detail
+                      : seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
+                  </Text>
+                </View>
+                <Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
             ) : null}
-
-            <View style={styles.shortcutRow}>
-              <TouchableOpacity
-                style={[styles.shortcut, styles.shortcutHighlight]}
-                onPress={openAddPhoto}
-                accessibilityRole="button"
-              >
-                <LineIcon name={topNotPlanted ? 'sprout' : 'camera'} size={24} color={colors.pine} />
-                <Text style={styles.shortcutLabel}>{topNotPlanted ? 'Plant it' : 'Add a photo'}</Text>
-                {topNotPlanted ? (
-                  <Text style={styles.shortcutSub}>{topGuidance!.headline}</Text>
-                ) : topBucket ? (
-                  <Text style={styles.shortcutSub}>{BUCKET_LABEL[topBucket]}</Text>
-                ) : null}
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.shortcut} onPress={onOpenAddHarvest} accessibilityRole="button">
-                <LineIcon name="basket" size={24} color={colors.pine} />
-                <Text style={styles.shortcutLabel}>Log a pick</Text>
-                <Text style={styles.shortcutSub}>
-                  {totalLbs > 0 ? `${formatWeightLbs(totalLbs, units)} so far` : 'Nothing yet'}
-                </Text>
-              </TouchableOpacity>
-            </View>
 
             {readyToPick.length > 0 ? (
               <>
                 <Text style={styles.sectionLabel}>Ready to pick right now</Text>
-                <View style={styles.taskGroup}>
-                  {readyToPick.map((c, i) => (
-                    <View key={c} style={[styles.pickRow, i > 0 && styles.groupDivider]}>
-                      <CropIcon crop={c} size={31} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={styles.pickTitle}>{cropLabel(c)}</Text>
-                        <Text style={styles.pickSub}>{STAGE_HEADLINE[c]?.w8 ?? ''}</Text>
-                      </View>
+                {readyToPick.map((c) => (
+                  <View key={c} style={styles.taskCard}>
+                    <CropThumb crop={c} />
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.taskTitle}>{cropLabel(c)}</Text>
+                      <Text style={styles.taskDetail}>{STAGE_HEADLINE[c]?.w8 ?? ''}</Text>
                     </View>
-                  ))}
-                </View>
+                  </View>
+                ))}
               </>
             ) : null}
 
@@ -650,9 +550,7 @@ export default function HomeScreen({
                 <View style={styles.nextUpHead}>
                   <Text style={styles.nextUpLabel}>Next up</Text>
                   <Text style={styles.nextUpDate}>
-                    {new Date(nextReminder.dateISO)
-                      .toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })
-                      .toUpperCase()}
+                    {new Date(nextReminder.dateISO).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}
                   </Text>
                 </View>
                 <Text style={styles.nextUpTitle}>{nextReminder.title}</Text>
@@ -681,39 +579,30 @@ export default function HomeScreen({
                 {todaysRecipe.time} · {cropLabel(todaysRecipe.crop)}
               </Text>
             </View>
-            <Text style={styles.recipeChevron}>›</Text>
           </TouchableOpacity>
         ) : null}
 
-        <View style={styles.spacer} />
-
-        {isColdStart || totalCount > 0 ? (
-          <View style={styles.shortcutRow}>
-            <TouchableOpacity
-              style={styles.pillButton}
-              onPress={openAddPhoto}
-              accessibilityRole="button"
-            >
-              <LineIcon name={topNotPlanted ? 'sprout' : 'camera'} size={19} color={colors.ink} />
-              <Text style={styles.pillButtonText}>{topNotPlanted ? 'Plant it' : 'Add a photo'}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.pillButton} onPress={onOpenAddHarvest} accessibilityRole="button">
-              <LineIcon name="basket" size={19} color={colors.ink} />
-              <Text style={styles.pillButtonText}>Log a pick</Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
-
         <TouchableOpacity style={styles.diagnoseRow} onPress={onOpenTriage} accessibilityRole="button">
-          <View style={styles.diagnoseIconWrap}>
-            <LineIcon name="search" size={20} color={colors.pine} />
-          </View>
+          <IconCircle name="search" size={40} bg={colors.card} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.diagnoseTitle}>Diagnose a plant</Text>
-            <Text style={styles.diagnoseSub}>Something look wrong? Figure out what's going on.</Text>
+            <Text style={styles.diagnoseTitle}>Something look off?</Text>
+            <Text style={styles.diagnoseSub}>Diagnose a plant in a few taps</Text>
           </View>
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
+
+        <View style={styles.spacer} />
+
+        <View style={styles.buttonRow}>
+          <PillButton label="Log a pick" variant="dark" icon="basket" onPress={onOpenAddHarvest} style={{ flex: 1 }} />
+          <PillButton
+            label={topNotPlanted ? 'Plant it' : 'Add a photo'}
+            variant="outline"
+            icon={topNotPlanted ? 'sprout' : 'camera'}
+            onPress={openAddPhoto}
+            style={{ flex: 1 }}
+          />
+        </View>
       </ScrollView>
 
       <TabBar active={activeTab} onPress={onTabPress} />
@@ -731,7 +620,7 @@ export default function HomeScreen({
           accessible={false}
         >
           <TouchableOpacity activeOpacity={1} style={styles.pickerSheet} accessible={false}>
-            <Text style={styles.pickerTitle}>Add a photo of…</Text>
+            <Text style={styles.pickerTitle}>Add a photo of</Text>
             <View style={styles.pillRow}>
               {photoCrops.map((c) => (
                 <TouchableOpacity
@@ -743,7 +632,7 @@ export default function HomeScreen({
                   }}
                   accessibilityRole="button"
                 >
-                  <CropIcon crop={c} size={14} />
+                  <CropIcon crop={c} size={18} />
                   <Text style={styles.pillText}>{cropLabel(c)}</Text>
                 </TouchableOpacity>
               ))}
@@ -755,21 +644,33 @@ export default function HomeScreen({
   );
 }
 
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+function countWords(n: number): string {
+  return COUNT_WORDS[n] ?? String(n);
+}
+
+function CropThumb({ crop }: { crop: CropKey }) {
+  const photo = cropPhoto(crop);
+  return photo ? (
+    <Image source={photo} style={styles.taskThumb} accessibilityIgnoresInvertColors />
+  ) : (
+    <IconCircle name="sprout" size={58} />
+  );
+}
+
 // WMO weather interpretation codes (what Open-Meteo's `weather_code` returns)
 // grouped into the handful of icons that actually read as distinct at a
 // glance — see https://open-meteo.com/en/docs for the full code list.
-function weatherEmoji(code: number | null): string {
-  if (code == null) return '🌡️';
-  if (code === 0) return '☀️';
-  if (code === 1) return '🌤️';
-  if (code === 2) return '⛅';
-  if (code === 3) return '☁️';
-  if (code === 45 || code === 48) return '🌫️';
-  if ([51, 53, 55, 56, 57].includes(code)) return '🌦️';
-  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return '🌧️';
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return '🌨️';
-  if ([95, 96, 99].includes(code)) return '⛈️';
-  return '🌡️';
+function weatherIcon(code: number | null): IconName {
+  if (code == null) return 'thermometer';
+  if (code === 0) return 'sun';
+  if (code === 1 || code === 2) return 'partSun';
+  if (code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'rain';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
+  if ([95, 96, 99].includes(code)) return 'storm';
+  return 'thermometer';
 }
 
 function weatherAgeLabel(weatherFetchedAt: string | null): string {
@@ -788,88 +689,70 @@ function lowerFirst(s: string): string {
   return s.charAt(0).toLowerCase() + s.slice(1);
 }
 
-/** All of today's watering in one place: the bed's schedule, any tree
- * soil checks, and each crop's watering advice, with one check for the
- * lot. Shown only on a day with watering to do. */
-function WateringCard({
+/** Today's watering as one task: the bed's schedule and any tree soil
+ * checks, with each crop's watering advice underneath, and one check for
+ * the lot. Shown only on a day with watering to do (a rain day says so in
+ * the header instead). */
+function WateringRow({
   waterTasks,
-  rainNote,
   notes,
   done,
   onToggle,
 }: {
   waterTasks: DailyTask[];
-  rainNote: string | null;
   notes: WateringNote[];
   done: boolean;
   onToggle: () => void;
 }) {
   const bed = waterTasks.find((t) => t.id.startsWith('water-'));
   const trees = waterTasks.filter((t) => t.id.startsWith('treewater-'));
-  const due = waterTasks.length > 0;
-  const title = bed ? 'Water the garden' : rainNote ? 'Skip watering today' : trees.length > 0 ? 'Check your trees' : 'No watering today';
-  const sub = bed ? bed.detail : rainNote;
+  const title = bed ? 'Water the garden' : 'Check your trees';
+  const sub = bed ? bed.detail : null;
   const lines = [
     ...trees.map((t) => `${t.title.replace(/^Water /, '')}: check the soil, water if dry`),
-    // Per-crop "water more" advice doesn't apply on a day the rain covers.
-    ...(rainNote ? [] : notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`)),
+    ...notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`),
   ];
-  // The notes run the card's full width, starting under the 💧, so they
-  // don't wrap in a narrow column beside it.
-  const body = (
-    <>
-      <View style={styles.waterHead}>
-        <View style={styles.waterIconWrap}>
-          <LineIcon name={!bed && rainNote ? 'rain' : 'can'} size={26} color={colors.pine} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.waterEyebrow}>Today's watering</Text>
-          <Text style={[styles.waterTitle, done && styles.waterTitleDone]}>{title}</Text>
-          {sub ? <Text style={styles.waterSub}>{sub}</Text> : null}
-        </View>
-        {due ? (
-          <View style={[styles.waterCheck, done && styles.waterCheckDone]}>
-            {done ? <Text style={styles.waterCheckMark}>✓</Text> : null}
-          </View>
-        ) : null}
-      </View>
-      {lines.map((l) => (
-        <Text key={l} style={styles.waterLine}>
-          • {l}
-        </Text>
-      ))}
-    </>
-  );
-  return due ? (
+  return (
     <TouchableOpacity
-      style={[styles.waterCard, done && styles.waterCardDone]}
+      style={[styles.taskCard, styles.waterCard, done && styles.taskCardDone]}
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
       accessibilityLabel={`${title}${sub ? `, ${sub}` : ''}`}
     >
-      {body}
+      <View style={styles.taskMain}>
+        <IconCircle name="can" size={58} bg={colors.pine} color={colors.onPine} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{title}</Text>
+          {sub ? <Text style={styles.taskDetail}>{sub}</Text> : null}
+        </View>
+        <CheckCircle done={done} />
+      </View>
+      {lines.map((l) => (
+        <Text key={l} style={styles.waterLine}>
+          {l}
+        </Text>
+      ))}
     </TouchableOpacity>
-  ) : (
-    <View style={styles.waterCard}>{body}</View>
   );
 }
 
-// Crop tasks show the crop's photo. Anything else keeps its emoji on a
-// soft tile, except the few chores that have a drawn icon.
-const TASK_LINE_ICON: Record<string, IconName> = { '💧': 'can', '🌱': 'sprout' };
+function CheckCircle({ done }: { done: boolean }) {
+  return (
+    <View style={[styles.checkCircle, done && styles.checkCircleDone]}>
+      {done ? <LineIcon name="check" size={17} color={colors.onPine} strokeWidth={2.6} /> : null}
+    </View>
+  );
+}
 
+// Crop tasks show the crop's photo; everything else a drawn icon on a
+// soft green circle.
 function TaskThumb({ task }: { task: DailyTask }) {
   const photo = task.crop ? cropPhoto(task.crop) : null;
   if (photo) {
     return <Image source={photo} style={styles.taskThumb} accessibilityIgnoresInvertColors />;
   }
-  const line = TASK_LINE_ICON[task.icon];
-  return (
-    <View style={[styles.taskThumb, styles.taskThumbTile]}>
-      {line ? <LineIcon name={line} size={22} color={colors.pine} /> : <Text style={styles.taskIcon}>{task.icon}</Text>}
-    </View>
-  );
+  return <IconCircle glyph={task.icon} size={58} bg={colors.selectedBg} color={colors.pine} />;
 }
 
 function TaskRow({
@@ -877,374 +760,215 @@ function TaskRow({
   completedAt,
   onToggle,
   onOpenGuide,
-  first = true,
 }: {
   task: DailyTask;
   completedAt: string | null;
   onToggle: () => void;
   onOpenGuide?: () => void;
-  /** First row in its group: no divider above it. */
-  first?: boolean;
 }) {
   const done = !!completedAt;
   return (
     <TouchableOpacity
-      style={[styles.taskRow, !first && styles.groupDivider, done && styles.taskRowDone]}
+      style={[styles.taskCard, done && styles.taskCardDone]}
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
     >
-      <TaskThumb task={task} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{task.title}</Text>
-        {done ? (
-          <Text style={styles.taskDone}>
-            Done{' '}
-            {new Date(completedAt as string).toLocaleTimeString(undefined, {
-              hour: 'numeric',
-              minute: '2-digit',
-            })}{' '}
-            · logged
-          </Text>
-        ) : (
-          <Text style={styles.taskDetail}>{task.detail}</Text>
-        )}
-        {!done && task.buyUrl ? (
-          <View style={styles.buyRow}>
-            <TouchableOpacity
-              onPress={() => Linking.openURL(task.buyUrl!)}
-              style={styles.buyNowPill}
-              accessibilityRole="button"
-              accessibilityLabel="Buy now on Amazon"
-            >
-              <Text style={styles.buyNowText}>Buy now →</Text>
+      <View style={styles.taskMain}>
+        <TaskThumb task={task} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{task.title}</Text>
+          {done ? (
+            <Text style={styles.taskDetail}>
+              Done{' '}
+              {new Date(completedAt as string).toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
+            </Text>
+          ) : (
+            <Text style={styles.taskDetail}>{task.detail}</Text>
+          )}
+          {!done && task.buyUrl ? (
+            <View style={styles.buyRow}>
+              <TouchableOpacity
+                onPress={() => Linking.openURL(task.buyUrl!)}
+                style={styles.buyNowPill}
+                accessibilityRole="button"
+                accessibilityLabel="Buy now on Amazon"
+              >
+                <Text style={styles.buyNowText}>Buy now</Text>
+              </TouchableOpacity>
+              <Text style={styles.affiliateNote}>Affiliate link</Text>
+            </View>
+          ) : null}
+          {!done && task.guide && onOpenGuide ? (
+            <TouchableOpacity onPress={onOpenGuide} style={styles.guidePill} accessibilityRole="button">
+              <Text style={styles.guideText}>How to start seeds</Text>
             </TouchableOpacity>
-            <Text style={styles.affiliateNote}>Affiliate link</Text>
-          </View>
-        ) : null}
-        {!done && task.guide && onOpenGuide ? (
-          <TouchableOpacity onPress={onOpenGuide} style={styles.guidePill} accessibilityRole="button">
-            <Text style={styles.guideText}>How to start seeds →</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
-      <View style={[styles.checkCircle, done && styles.checkCircleDone]}>
-        {done ? <Text style={styles.checkMark}>✓</Text> : null}
+          ) : null}
+        </View>
+        <CheckCircle done={done} />
       </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  seedCard: {
-    backgroundColor: colors.iconCream,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    padding: 16,
-    gap: 10,
-  },
-  seedClose: { position: 'absolute', top: 6, right: 10, padding: 6, zIndex: 1 },
-  seedCloseText: { fontSize: 20, color: colors.inkSoft },
-  seedHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: -10, paddingRight: 20 },
-  seedEyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-    marginBottom: 3,
-  },
-  seedTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24, color: colors.pine },
-  seedBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.ink },
-  seedButtons: { flexDirection: 'row', gap: 10 },
-  seedPrimary: { flex: 1, backgroundColor: colors.pine, borderRadius: radius.pill, paddingVertical: 11, alignItems: 'center' },
-  seedPrimaryText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.onPine },
-  seedSecondary: { flex: 1, borderWidth: 1.5, borderColor: colors.pine, borderRadius: radius.pill, paddingVertical: 10, alignItems: 'center' },
-  seedSecondaryText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.pine },
-  buyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
-  waterCard: {
-    backgroundColor: colors.pine,
-    borderRadius: 24,
-    padding: 16,
-  },
-  waterHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  waterEyebrow: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11.5,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-    color: colors.pineTag,
-    marginBottom: 2,
-  },
-  waterTitle: { fontFamily: fonts.heading, fontSize: 23, lineHeight: 27, color: colors.onPine },
-  waterSub: { fontFamily: fonts.body, fontSize: 13.5, color: colors.pineFoot, marginTop: 2 },
-  waterLine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.onPine, marginTop: 8 },
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: space.md,
-  },
-  // The title can run to two lines ("Nothing to do today..."): it wraps
-  headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
-  headerText: { flex: 1, minWidth: 0 },
-  eyebrow: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 13.5,
-    color: colors.pine,
-    marginBottom: 4,
-  },
-  title: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 33, color: colors.ink },
-  currentWeatherRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  currentWeatherIcon: { fontSize: 13 },
-  currentWeatherTemp: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  currentWeatherHL: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft },
-  errorText: { fontFamily: fonts.body, fontSize: 12, color: colors.clay },
-  offlineBanner: {
-    flexDirection: 'row',
+  content: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, gap: 10 },
+  hero: {
+    backgroundColor: colors.pine,
+    borderRadius: 30,
+    paddingHorizontal: 22,
+    paddingTop: 20,
+    paddingBottom: 22,
     gap: 10,
-    alignItems: 'flex-start',
-    backgroundColor: colors.sevFyiBg,
-    borderRadius: 20,
-    padding: 12,
-    paddingHorizontal: 14,
+    marginBottom: 6,
   },
-  offlineIcon: { fontSize: 14 },
-  offlineText: { flex: 1, fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.sevFyiText },
-  progressCard: {
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  heroDate: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pineFoot },
+  heroWeather: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  heroWeatherText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onPine },
+  heroWeatherHL: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot },
+  heroTitle: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 41, color: colors.onPine },
+  heroNote: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.pineFoot },
+  heroChip: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.mustard,
+    borderRadius: radius.pill,
+    paddingVertical: 7,
+    paddingHorizontal: 13,
+  },
+  heroChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  noticeCard: {
+    flexDirection: 'row',
     gap: 12,
-    backgroundColor: colors.sevFyiBg,
-    borderRadius: radius.xl,
+    alignItems: 'flex-start',
+    backgroundColor: colors.card,
+    borderRadius: 20,
     padding: 14,
   },
-  progressTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
-  progressSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sevFyiText, marginTop: 2 },
+  noticeTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink, marginBottom: 2 },
+  noticeText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft },
+  errorText: { fontFamily: fonts.body, fontSize: 13, color: colors.clay },
   sectionLabel: {
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginBottom: -4,
+    marginTop: 8,
   },
-  taskRow: {
+  taskCard: {
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 11,
   },
-  taskRowDone: { opacity: 0.6 },
+  taskCardDone: { opacity: 0.6 },
+  taskMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  waterCard: { flexDirection: 'column', alignItems: 'stretch', gap: 6 },
+  waterLine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginLeft: 70 },
+  taskThumb: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.line },
+  taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 20, color: colors.ink },
+  taskTitleDone: { textDecorationLine: 'line-through', color: colors.inkSoft },
+  taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
   checkCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 20,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 2.5,
     borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkCircleDone: { backgroundColor: colors.pine, borderColor: colors.pine },
-  checkMark: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 13 },
-  taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  taskTitleDone: {
-    fontFamily: fonts.bodySemiBold,
-    color: colors.inkSoft,
-    textDecorationLine: 'line-through',
-  },
-  taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
-  taskDone: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
-  taskIcon: { fontSize: 19 },
-  buyNowPill: {
-    marginTop: 8,
-    alignSelf: 'flex-start',
-    borderWidth: 1.5,
-    borderColor: colors.clay,
-    borderRadius: radius.pill,
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-  },
-  buyNowText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.clay },
+  buyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+  buyNowPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 12 },
+  buyNowText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.clay },
+  affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft },
   guidePill: {
-    marginTop: 8,
     alignSelf: 'flex-start',
-    borderWidth: 1.5,
-    borderColor: colors.mossGreen,
+    marginTop: 8,
+    borderWidth: 2,
+    borderColor: colors.pine,
     borderRadius: radius.pill,
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
-  guideText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.mossGreen },
-  weatherCard: {
-    flexDirection: 'row',
-    gap: 11,
-    alignItems: 'flex-start',
-    backgroundColor: colors.sevSoonBg,
-    borderRadius: radius.xl,
-    padding: 13,
-    paddingHorizontal: 14,
-  },
-  weatherIcon: { fontSize: 15 },
-  weatherTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.clay },
-  weatherBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.ink, marginTop: 2 },
-  frostCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 18, alignItems: 'center' },
-  frostCountdown: { fontFamily: fonts.heading, fontSize: 36, color: colors.onPine },
-  frostSub: { fontFamily: fonts.body, fontSize: 13.5, color: colors.pineFoot, marginTop: 4, textAlign: 'center' },
-  frostFootnote: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.inkSoft },
-  reasonCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 18 },
-  reasonTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 26, color: colors.onPine, marginBottom: 6 },
-  reasonBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.pineFoot },
-  shortcutRow: { flexDirection: 'row', gap: space.sm },
-  shortcut: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: radius.xl,
-    paddingVertical: 15,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    gap: 6,
-  },
-  shortcutHighlight: { borderWidth: 2, borderColor: colors.pine },
-  shortcutLabel: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  shortcutSub: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, textAlign: 'center' },
-  pickRow: {
+  guideText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine },
+  chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
+  nextUpCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 4 },
+  nextUpHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  nextUpLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine },
+  nextUpDate: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.inkSoft },
+  nextUpTitle: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 25, color: colors.ink },
+  nextUpBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft, marginTop: 4 },
+  frostFootnote: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.inkSoft, marginTop: 6 },
+  seedCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, gap: 10 },
+  seedClose: { position: 'absolute', top: 10, right: 10, padding: 4, zIndex: 1 },
+  seedHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: -10, paddingRight: 24 },
+  seedEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 3 },
+  seedTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 26, color: colors.ink },
+  seedBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
+  seedButtons: { flexDirection: 'row', gap: 10 },
+  recipeCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 11,
+    gap: 14,
+    backgroundColor: colors.blush,
+    borderRadius: 24,
+    padding: 12,
+    marginTop: 6,
   },
-  pickTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
-  nextUpCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.xl,
-    padding: 14,
+  recipeThumb: {
+    width: 92,
+    height: 104,
+    borderTopLeftRadius: 46,
+    borderTopRightRadius: 46,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
+    backgroundColor: colors.line,
   },
-  nextUpHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
-  nextUpLabel: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 12,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-    color: colors.pine,
-  },
-  nextUpDate: { fontFamily: fonts.monoSemiBold, fontSize: 11, color: colors.inkSoft },
-  nextUpTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  nextUpBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 3 },
-  spacer: { height: space.sm },
+  recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.pine },
+  recipeTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 25, color: colors.ink, marginTop: 3 },
+  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
   diagnoseRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.card,
-    borderRadius: radius.xl,
-    padding: 13,
-    paddingHorizontal: 14,
-  },
-  diagnoseIconWrap: {
-    width: 40,
-    height: 40,
     borderRadius: 20,
-    backgroundColor: colors.selectedBg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.line,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
-  diagnoseIconText: { fontSize: 17 },
-  diagnoseTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  diagnoseSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
-  chevron: { fontFamily: fonts.body, fontSize: 20, color: colors.inkSoft },
-  pickerBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(42,24,16,0.45)',
-    justifyContent: 'flex-end',
-  },
-  pickerSheet: {
-    backgroundColor: colors.paper,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    padding: space.xl,
-    paddingBottom: space.xl + 16,
-  },
-  pickerTitle: {
-    fontFamily: fonts.heading,
-    fontSize: 18,
-    color: colors.pine,
-    marginBottom: space.md,
-  },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  diagnoseTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
+  diagnoseSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 1 },
+  spacer: { flex: 1, minHeight: 6 },
+  buttonRow: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  pickerBackdrop: { flex: 1, backgroundColor: 'rgba(42,24,16,0.45)', justifyContent: 'flex-end' },
+  pickerSheet: { backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, paddingBottom: 40 },
+  pickerTitle: { fontFamily: fonts.heading, fontSize: 26, color: colors.ink, marginBottom: 14 },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     borderRadius: radius.pill,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-  },
-  pillText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.ink },
-  waterIconWrap: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: colors.onPine,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  waterTitleDone: { textDecorationLine: 'line-through' },
-  waterCardDone: { opacity: 0.75 },
-  waterCheck: {
-    width: 30,
-    height: 30,
-    borderRadius: 20,
-    borderWidth: 2.5,
-    borderColor: colors.onPine,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  waterCheckDone: { backgroundColor: colors.onPine },
-  waterCheckMark: { color: colors.pine, fontFamily: fonts.bodyBold, fontSize: 14 },
-  taskGroup: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 14, paddingVertical: 3 },
-  groupDivider: { borderTopWidth: 1, borderTopColor: colors.line },
-  taskThumb: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.line },
-  taskThumbTile: { backgroundColor: colors.sevLowBg, alignItems: 'center', justifyContent: 'center' },
-  recipeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.pea,
-    borderRadius: 24,
-    padding: 10,
+    paddingVertical: 6,
+    paddingLeft: 6,
     paddingRight: 14,
   },
-  recipeThumb: { width: 70, height: 82, borderTopLeftRadius: 35, borderTopRightRadius: 35, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.line },
-  recipeEyebrow: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11.5,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-    color: colors.peaInk,
-  },
-  recipeTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 23, color: colors.ink, marginTop: 2 },
-  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 3 },
-  recipeChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
-  pillButton: {
-    flex: 1,
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-  },
-  pillButtonText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
 });

@@ -71,6 +71,7 @@ describe('formatFlowGph', () => {
 describe('formatWeightLbs', () => {
   it('drops the decimal for whole-number imperial values', () => {
     expect(formatWeightLbs(3, 'imperial')).toBe('3 lbs');
+    expect(formatWeightLbs(1, 'imperial')).toBe('1 lb');
   });
 
   it('keeps one decimal for fractional imperial values', () => {

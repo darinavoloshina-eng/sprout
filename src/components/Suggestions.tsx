@@ -8,8 +8,9 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { Suggestions, SuggestionGroup } from '../engines/suggestions';
 import { cropLabel } from '../cropMeta';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius } from '../theme';
 import { CropIcon } from './ui';
+import { LineIcon } from './icons';
 
 const GROUP_TITLE: Record<'indoors' | 'outside', string> = {
   indoors: 'Start indoors now',
@@ -50,33 +51,34 @@ export function SuggestionsList({
       </Text>
     );
   }
+  // One card, like the design: each group's title sits inside it.
   return (
-    <View style={{ gap: space.md }}>
-      {groups.map((g) => (
+    <View style={styles.card}>
+      {groups.map((g, gi) => (
         <View key={g.title}>
-          <Text style={styles.groupTitle}>{g.title}</Text>
-          <View style={styles.card}>
-            {g.items.map((s, i) => {
-              const added = isAdded(s.crop);
-              return (
-                <View key={s.crop} style={[styles.row, i > 0 && styles.rowBorder]}>
-                  <CropIcon crop={s.crop} size={22} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{cropLabel(s.crop)}</Text>
-                    <Text style={styles.reason}>{s.reason}</Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => onToggle(s.crop)}
-                    style={[styles.add, added && styles.added]}
-                    accessibilityRole="button"
-                    accessibilityLabel={added ? `Remove ${cropLabel(s.crop)}` : `Add ${cropLabel(s.crop)}`}
-                  >
-                    <Text style={[styles.addText, added && styles.addedText]}>{added ? '✓ Added' : '+ Add'}</Text>
-                  </TouchableOpacity>
+          <Text style={[styles.groupTitle, gi === 0 ? styles.groupTitleFirst : styles.groupTitleNext]}>{g.title}</Text>
+          {g.items.map((s) => {
+            const added = isAdded(s.crop);
+            return (
+              <View key={s.crop} style={styles.row}>
+                <CropIcon crop={s.crop} size={30} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.name}>{cropLabel(s.crop)}</Text>
+                  <Text style={styles.reason}>{s.reason}</Text>
                 </View>
-              );
-            })}
-          </View>
+                <TouchableOpacity
+                  onPress={() => onToggle(s.crop)}
+                  style={[styles.add, added && styles.added]}
+                  accessibilityRole="button"
+                  accessibilityLabel={added ? `Remove ${cropLabel(s.crop)}` : `Add ${cropLabel(s.crop)}`}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  <LineIcon name={added ? 'check' : 'plus'} size={14} color={added ? colors.onPine : colors.ink} strokeWidth={2.4} />
+                  <Text style={[styles.addText, added && styles.addedText]}>{added ? 'Added' : 'Add'}</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
         </View>
       ))}
     </View>
@@ -85,33 +87,42 @@ export function SuggestionsList({
 
 const styles = StyleSheet.create({
   groupTitle: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
-    color: colors.inkSoft,
-    marginBottom: space.sm,
+    paddingBottom: 4,
   },
+  groupTitleFirst: { color: colors.pine, paddingTop: 12 },
+  groupTitleNext: { color: colors.inkSoft, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.line },
   card: {
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
+    borderRadius: 22,
     paddingHorizontal: 14,
+    paddingBottom: 4,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
-  rowBorder: { borderTopWidth: 1, borderTopColor: colors.line },
-  name: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  reason: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  name: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  reason: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.inkSoft, marginTop: 1 },
   add: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderWidth: 1.5,
-    borderColor: colors.mossGreen,
+    borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 5,
+    paddingVertical: 6,
     paddingHorizontal: 12,
   },
-  added: { backgroundColor: colors.mossGreen },
-  addText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.mossGreen },
+  added: { backgroundColor: colors.pine, borderColor: colors.pine },
+  addText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
   addedText: { color: colors.onPine },
-  empty: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.inkSoft },
+  empty: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
 });

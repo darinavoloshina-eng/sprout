@@ -19,6 +19,7 @@ import { OwlMark } from '../components/OwlMark';
 import { APP_STORE_URL } from '../appLinks';
 import { ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GardenProfile } from '../types';
+import { LineIcon } from '../components/icons';
 import { colors, fonts, radius, space } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
@@ -87,7 +88,7 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.topRow}>
           <TouchableOpacity onPress={onClose} accessibilityRole="button" style={styles.closeCircle}>
-            <Text style={styles.closeText}>✕</Text>
+            <LineIcon name="close" size={20} color={colors.pineFoot} strokeWidth={2.2} />
           </TouchableOpacity>
           <Text style={styles.seasonLabel}>{year} season</Text>
         </View>
@@ -195,14 +196,14 @@ const styles = StyleSheet.create({
     color: colors.mossGreen,
   },
   cardMark: { fontFamily: fonts.monoSemiBold, fontSize: 10, color: colors.inkSoft },
-  headline: { fontFamily: fonts.heading, fontSize: 27, lineHeight: 31, color: colors.ink, marginBottom: 16 },
+  headline: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 35, color: colors.ink, marginBottom: 16 },
   statTileRow: { flexDirection: 'row', gap: 9, marginBottom: 16 },
   statTile: { flex: 1, backgroundColor: colors.paper, borderRadius: 20, padding: 13, paddingHorizontal: 12 },
-  statTileValue: { fontFamily: fonts.monoSemiBold, fontSize: 20, color: colors.pine },
-  statTileLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft, marginTop: 3 },
+  statTileValue: { fontFamily: fonts.heading, fontSize: 26, color: colors.ink },
+  statTileLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 3 },
   numberRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
-  numberValue: { width: 40, fontFamily: fonts.monoSemiBold, fontSize: 16, color: colors.mossGreen },
-  numberLabel: { flex: 1, fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft },
+  numberValue: { width: 46, fontFamily: fonts.heading, fontSize: 22, color: colors.pine },
+  numberLabel: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, color: colors.inkSoft },
   emptyNote: {
     fontFamily: fonts.body,
     fontSize: 12,

@@ -134,8 +134,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backChevron: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
-  title: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 22, color: colors.pine },
-  warning: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: colors.inkSoft },
+  title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
+  warning: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft },
   loseCard: {
     backgroundColor: colors.sevSoonBg,
     borderRadius: radius.xl,
@@ -150,9 +150,9 @@ const styles = StyleSheet.create({
     marginBottom: 11,
   },
   loseRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
-  loseNumber: { fontFamily: fonts.monoSemiBold, fontSize: 15, color: colors.clay, width: 32 },
-  loseNumberSmall: { fontFamily: fonts.monoSemiBold, fontSize: 15, color: colors.clay, width: 32 },
-  loseText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.ink },
+  loseNumber: { fontFamily: fonts.heading, fontSize: 20, color: colors.clay, width: 36 },
+  loseNumberSmall: { fontFamily: fonts.heading, fontSize: 20, color: colors.clay, width: 36 },
+  loseText: { fontFamily: fonts.body, fontSize: 14.5, color: colors.ink },
   confirmBlock: {},
   confirmLabel: {
     fontFamily: fonts.bodySemiBold,

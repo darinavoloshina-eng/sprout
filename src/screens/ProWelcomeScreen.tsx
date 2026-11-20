@@ -17,6 +17,7 @@ import { GardenProfile } from '../types';
 import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
 import { colors, fonts, radius, space } from '../theme';
+import { LineIcon } from '../components/icons';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,7 +59,7 @@ export default function ProWelcomeScreen({ profile, isPreview, onProfileChange, 
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.eyebrow}>{isPreview ? 'GardenWise Pro · preview' : 'GardenWise Pro'}</Text>
-        <Text style={styles.headline}>Welcome to Pro 🌱</Text>
+        <Text style={styles.headline}>Welcome to Pro</Text>
         <Text style={styles.sub}>
           {isPreview
             ? "This is a local preview with no payment behind it, but every crop is unlocked to try."
@@ -92,7 +93,7 @@ export default function ProWelcomeScreen({ profile, isPreview, onProfileChange, 
             accessibilityState={{ checked: weekly }}
           >
             <View style={[styles.checkbox, weekly && styles.checkboxChecked]}>
-              {weekly ? <Text style={styles.checkboxMark}>✓</Text> : null}
+              {weekly ? <LineIcon name="check" size={14} color={colors.pine} strokeWidth={2.6} /> : null}
             </View>
             <Text style={styles.checkLabel}>Email me my garden's jobs every Sunday</Text>
           </TouchableOpacity>
@@ -104,7 +105,7 @@ export default function ProWelcomeScreen({ profile, isPreview, onProfileChange, 
             accessibilityState={{ checked: tips }}
           >
             <View style={[styles.checkbox, tips && styles.checkboxChecked]}>
-              {tips ? <Text style={styles.checkboxMark}>✓</Text> : null}
+              {tips ? <LineIcon name="check" size={14} color={colors.pine} strokeWidth={2.6} /> : null}
             </View>
             <Text style={styles.checkLabel}>Also send occasional garden tips and product news</Text>
           </TouchableOpacity>
@@ -140,21 +141,21 @@ const styles = StyleSheet.create({
     paddingBottom: space.xl,
   },
   eyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1.2,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12.5,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.mustard,
     marginBottom: 9,
   },
   headline: {
     fontFamily: fonts.heading,
-    fontSize: 30,
-    lineHeight: 34,
+    fontSize: 40,
+    lineHeight: 43,
     color: colors.onPine,
     marginBottom: 10,
   },
-  sub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 21, color: colors.pineFoot, marginBottom: 24 },
+  sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.pineFoot, marginBottom: 24 },
   card: {
     backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1.5,
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
-  cardBody: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.pineFoot },
+  cardBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.pineFoot },
   input: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
   },
   checkboxChecked: { backgroundColor: colors.mustard },
   checkboxMark: { color: colors.pine, fontFamily: fonts.bodyBold, fontSize: 12 },
-  checkLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18, color: colors.onPine },
+  checkLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 19, color: colors.onPine },
   spacer: { flex: 1, minHeight: space.xl },
   ctaButton: {
     backgroundColor: colors.mustard,

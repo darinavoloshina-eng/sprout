@@ -198,7 +198,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     stats: [
       {
         value: cropLbs > 0 ? formatWeightLbs(cropLbs, units).split(' ')[0] : '0',
-        label: `${units === 'metric' ? 'kg picked' : 'lbs picked'}${cropValue > 0 ? `, about ${formatDollars(cropValue)}` : ''}`,
+        label: `${cropLbs > 0 ? formatWeightLbs(cropLbs, units).split(' ')[1] : units === 'metric' ? 'kg' : 'lbs'} picked${cropValue > 0 ? `, about ${formatDollars(cropValue)}` : ''}`,
       },
       { value: `${cropTaskCount}`, label: 'tasks done' },
       { value: `~${SEASON_SHAPE[crop]?.weeks ?? '–'}`, label: 'wk season' },
@@ -241,10 +241,10 @@ export default function App() {
   const [triageCrop, setTriageCrop] = useState<CropKey | null>(null);
   // The recipe page's crop, and where it was opened from so Back returns there.
   const [recipeCrop, setRecipeCrop] = useState<CropKey | null>(null);
-  const [recipeFrom, setRecipeFrom] = useState<'home' | 'plant' | 'nicePick'>('home');
+  const [recipeFrom, setRecipeFrom] = useState<'home' | 'plant' | 'nicePick' | 'log'>('home');
   // The pick just saved, for the "Nice pick!" screen.
   const [nicePickId, setNicePickId] = useState<string | null>(null);
-  function openRecipe(crop: CropKey, from: 'home' | 'plant' | 'nicePick') {
+  function openRecipe(crop: CropKey, from: 'home' | 'plant' | 'nicePick' | 'log') {
     setRecipeCrop(crop);
     setRecipeFrom(from);
     setScreen('recipe');
@@ -693,12 +693,22 @@ export default function App() {
               ? `Back to ${cropLabel(selectedCrop)}`
               : recipeFrom === 'nicePick'
                 ? 'Back'
-                : 'Back to today'
+                : recipeFrom === 'log'
+                  ? 'Back to harvest'
+                  : 'Back to today'
           }
           onBack={() =>
-            setScreen(recipeFrom === 'plant' && selectedCrop ? 'plant' : recipeFrom === 'nicePick' && nicePickId ? 'nicePick' : 'home')
+            setScreen(
+              recipeFrom === 'plant' && selectedCrop
+                ? 'plant'
+                : recipeFrom === 'nicePick' && nicePickId
+                  ? 'nicePick'
+                  : recipeFrom === 'log'
+                    ? 'log'
+                    : 'home'
+            )
           }
-          activeTab={recipeFrom === 'plant' ? 'garden' : recipeFrom === 'nicePick' ? 'log' : 'home'}
+          activeTab={recipeFrom === 'plant' ? 'garden' : recipeFrom === 'nicePick' || recipeFrom === 'log' ? 'log' : 'home'}
           onTabPress={handleTabPress}
         />
       )}
@@ -749,6 +759,7 @@ export default function App() {
             setScreen('addHarvest');
           }}
           onDeleteHarvest={handleDeleteHarvest}
+          onOpenRecipe={(c) => openRecipe(c, 'log')}
           activeTab="log"
           onTabPress={handleTabPress}
         />
@@ -809,7 +820,7 @@ export default function App() {
       )}
 
       {paywallOpen && profile && (
-        <SafeAreaView style={StyleSheet.absoluteFill}>
+        <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: colors.pine }]}>
           <PaywallScreen
             profile={profile}
             onProfileChange={handleProfileChange}
@@ -824,7 +835,7 @@ export default function App() {
       )}
 
       {proWelcome && profile && (
-        <SafeAreaView style={StyleSheet.absoluteFill}>
+        <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: colors.pine }]}>
           <ProWelcomeScreen
             profile={profile}
             isPreview={proWelcome.isPreview}

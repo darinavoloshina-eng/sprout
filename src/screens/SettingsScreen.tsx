@@ -27,20 +27,21 @@ import {
   WateringMethod,
 } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
 import { syncGarden } from '../api/gardenSync';
 import { formatFlowGph, formatLengthIn, UnitSystem } from '../utils/units';
-import { TabBar, TabKey } from '../components/ui';
+import { IconCircle, ScreenHeader, TabBar, TabKey } from '../components/ui';
+import { IconName, LineIcon } from '../components/icons';
 import { PRIVACY_POLICY_URL } from '../legal';
 import { isConfigured as isPurchasesConfigured } from '../purchases';
 import { AFFILIATE_DISCLOSURE } from '../affiliate';
 
-const METHOD_OPTIONS: { key: WateringMethod; icon: string; label: string }[] = [
-  { key: 'drip', icon: '💧', label: 'Drip' },
-  { key: 'hand', icon: '🪣', label: 'Hand' },
+const METHOD_OPTIONS: { key: WateringMethod; icon: IconName; label: string }[] = [
+  { key: 'drip', icon: 'drop', label: 'Drip' },
+  { key: 'hand', icon: 'can', label: 'Hand' },
 ];
 
 const UNIT_OPTIONS: { key: UnitSystem; label: string }[] = [
@@ -170,17 +171,16 @@ export default function SettingsScreen({
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Settings</Text>
+        <ScreenHeader eyebrow="GardenWise" title="Settings" />
 
         {!profile.isPro ? (
           <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
-            <View style={styles.proIconWrap}>
-              <Text style={styles.proIconText}>🌟</Text>
-            </View>
+            <IconCircle name="star" size={40} bg={colors.mustard} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={styles.proTitle}>Try Pro free for 14 days</Text>
-              <Text style={styles.proSub}>Grow every crop you want · then $2.99/mo</Text>
+              <Text style={styles.proSub}>Every crop you want · then $2.99/mo</Text>
             </View>
+            <Text style={styles.proChevron}>›</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -287,9 +287,8 @@ export default function SettingsScreen({
                     accessibilityRole="radio"
                     accessibilityState={{ selected: sel }}
                   >
-                    <Text style={sel ? styles.fieldPillTextSelected : styles.fieldPillText}>
-                      {m.icon} {m.label}
-                    </Text>
+                    <LineIcon name={m.icon} size={15} color={sel ? colors.onPine : colors.ink} />
+                    <Text style={sel ? styles.fieldPillTextSelected : styles.fieldPillText}>{m.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -402,9 +401,10 @@ export default function SettingsScreen({
               <Text style={styles.rowLabel}>Grow-more tips</Text>
               <Text style={styles.rowSub}>When to feed, prune, and pick for a bigger harvest</Text>
             </View>
-            <Text style={styles.includedTag}>
-              ✓ Included
-            </Text>
+            <View style={styles.includedRow}>
+              <LineIcon name="check" size={14} color={colors.pine} strokeWidth={2.4} />
+              <Text style={styles.includedTag}>Included</Text>
+            </View>
           </View>
         </View>
 
@@ -436,124 +436,67 @@ export default function SettingsScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: 8,
-  },
-  title: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 26, color: colors.pine },
+  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 10 },
   proBanner: {
     backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: 14,
+    borderRadius: 22,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    marginTop: -6,
   },
-  proIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    backgroundColor: 'rgba(241,177,59,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  proIconText: { fontSize: 16 },
-  proTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
-  proSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.pineFoot, marginTop: 2 },
+  proTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.onPine },
+  proSub: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot, marginTop: 1 },
+  proChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.onPine },
   sectionLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 10.5,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginTop: 2,
+    marginTop: 10,
   },
-  group: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 11,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-  },
+  group: { backgroundColor: colors.card, borderRadius: 20, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52 },
   rowBordered: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  fieldRow: {
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    gap: 8,
-  },
+  fieldRow: { paddingVertical: 14, paddingHorizontal: 16, gap: 10 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fieldPill: {
-    backgroundColor: colors.paper,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 7,
+    paddingHorizontal: 13,
   },
   fieldPillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  fieldPillText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.ink },
-  fieldPillTextSelected: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.onPine },
+  fieldPillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  fieldPillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   emailInput: {
     backgroundColor: colors.paper,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
     fontFamily: fonts.body,
-    fontSize: 12.5,
+    fontSize: 15,
     color: colors.ink,
   },
-  divider: { height: 1, backgroundColor: colors.line, marginHorizontal: 14 },
-  rowLabel: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.ink },
-  optionalHint: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft },
-  rowSub: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 1 },
-  rowValue: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft },
-  switch: {
-    width: 38,
-    height: 23,
-    borderRadius: 12,
-    backgroundColor: colors.line,
-    justifyContent: 'center',
-  },
-  switchOn: { backgroundColor: colors.mossGreen },
-  knob: {
-    width: 17,
-    height: 17,
-    borderRadius: 9,
-    backgroundColor: '#fff',
-    marginLeft: 3,
-  },
-  knobOn: { marginLeft: 18 },
-  lockIcon: { fontSize: 13 },
-  proTag: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-  },
-  includedTag: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11.5,
-    color: colors.mossGreen,
-  },
-  deleteLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.clay },
-  deleteChevron: { fontFamily: fonts.body, fontSize: 11.5, color: colors.clay },
-  footer: {
-    textAlign: 'center',
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    color: colors.inkSoft,
-    paddingBottom: 8,
-  },
+  divider: { height: 1, backgroundColor: colors.line, marginHorizontal: 16 },
+  rowLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  optionalHint: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
+  rowSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  rowValue: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
+  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.line, justifyContent: 'center' },
+  switchOn: { backgroundColor: colors.pine },
+  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card, marginLeft: 3 },
+  knobOn: { marginLeft: 23 },
+  includedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  includedTag: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
+  deleteLabel: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: colors.clay },
+  deleteChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.clay },
+  footer: { textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, paddingVertical: 8 },
 });

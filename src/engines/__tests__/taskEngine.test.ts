@@ -88,7 +88,7 @@ describe('getTasksForDate', () => {
     });
     const tasks = getTasksForDate(profile, TUE);
     expect(tasks).toHaveLength(1);
-    expect(tasks[0]).toMatchObject({ id: 'harvested-h1', title: 'Picked Tomatoes', detail: '4 tomatoes', category: 'harvest' });
+    expect(tasks[0]).toMatchObject({ id: 'harvested-h1', title: 'Picked tomatoes', detail: '4 tomatoes', category: 'harvest' });
   });
 
   it('falls back to a weight-based detail when a harvest has no note', () => {
@@ -350,7 +350,7 @@ describe('getTodayTasks', () => {
     const water = merged.filter((t) => isWateringTask(t.id));
     expect(water).toHaveLength(1);
     expect(water[0].title).toBe('Water the garden');
-    expect(water[0].detail).toContain('Check the soil: Lemon tree');
+    expect(water[0].detail).toContain('Check the soil: lemon tree');
   });
 
   it('excludes low-severity crop-stage alerts even for Pro', () => {
@@ -721,7 +721,7 @@ describe('getSuccessionReminders', () => {
     const twoWeeksLater = new Date(2024, 0, 15);
     const cycle1 = getSuccessionReminders(profile, twoWeeksLater);
     expect(cycle1).toHaveLength(1);
-    expect(cycle1[0].title).toBe('Sow more Arugula');
+    expect(cycle1[0].title).toBe('Sow more arugula');
     expect(cycle1[0].id).toBe('succession-arugula-1');
 
     const fourWeeksLater = new Date(2024, 0, 29);
@@ -808,7 +808,7 @@ describe('getSuccessionReminders', () => {
       });
       const twoWeeksOut = new Date(2024, 8, 23); // Sep 23
       const tasks = getTasksForDate(profile, twoWeeksOut, plantedToday);
-      expect(tasks.some((t) => t.id === 'succession-arugula-1' && t.title === 'Sow more Arugula')).toBe(true);
+      expect(tasks.some((t) => t.id === 'succession-arugula-1' && t.title === 'Sow more arugula')).toBe(true);
     });
 
     it('marks every future round through the season, not just the first one', () => {
@@ -843,10 +843,10 @@ describe('getSuccessionReminders', () => {
       });
       // Corn: every 2 weeks -> first round Apr 29.
       const cornRound = getTasksForDate(profile, new Date(2024, 3, 29), plantedToday);
-      expect(cornRound.some((t) => t.id === 'succession-corn-1' && t.title === 'Sow more Corn')).toBe(true);
+      expect(cornRound.some((t) => t.id === 'succession-corn-1' && t.title === 'Sow more corn')).toBe(true);
       // Basil: every 4 weeks -> first round May 13.
       const basilRound = getTasksForDate(profile, new Date(2024, 4, 13), plantedToday);
-      expect(basilRound.some((t) => t.id === 'succession-basil-1' && t.title === 'Sow more Basil')).toBe(true);
+      expect(basilRound.some((t) => t.id === 'succession-basil-1' && t.title === 'Sow more basil')).toBe(true);
     });
 
     it('does not mark any other day in between', () => {
@@ -953,7 +953,7 @@ describe('getFeedReminders', () => {
     const tasks = getFeedReminders(profile, new Date(2024, 4, 8));
     expect(tasks).toHaveLength(1);
     expect(tasks[0].category).toBe('feed');
-    expect(tasks[0].title).toBe('Fertilize Lemon tree');
+    expect(tasks[0].title).toBe('Fertilize lemon tree');
   });
 
   it('includes a tagged Amazon "buy now" link for that kind of plant', () => {
@@ -973,7 +973,7 @@ describe('getFeedReminders', () => {
     const base = { crops: ['apple'] as any, frostDates, isPro: true }; // last frost 05-01
     const springFeed = new Date(2024, 3, 10); // 3 weeks before
     const established = makeProfile({ ...base, plantedDates: { apple: new Date(2022, 3, 1).toISOString() } });
-    expect(getFeedReminders(established, springFeed).map((t) => t.title)).toEqual(['Fertilize Apple tree']);
+    expect(getFeedReminders(established, springFeed).map((t) => t.title)).toEqual(['Fertilize apple tree']);
     expect(getFeedReminders(established, new Date(2024, 5, 1))).toEqual([]); // a missed spring feed drops off after 4 weeks
     const plantedThisSpring = makeProfile({ ...base, plantedDates: { apple: new Date(2024, 3, 20).toISOString() } });
     expect(getFeedReminders(plantedThisSpring, new Date(2024, 3, 20))).toEqual([]);
@@ -1239,7 +1239,7 @@ describe('getTreeWateringReminders', () => {
     const dueDay = getTreeWateringReminders(profile, jan3);
     const offDay = getTreeWateringReminders(profile, jan4);
     expect(
-      dueDay.some((t) => t.id === `treewater-lemon-${dateKey(jan3)}` && t.title === 'Water Lemon tree')
+      dueDay.some((t) => t.id === `treewater-lemon-${dateKey(jan3)}` && t.title === 'Water lemon tree')
     ).toBe(true);
     expect(offDay).toEqual([]);
   });
@@ -1306,7 +1306,7 @@ describe('getSeedCollectionReminders', () => {
     const dueDate = new Date(2024, 6, 22); // 3 weeks later
     const tasks = getSeedCollectionReminders(profile, dueDate);
     expect(tasks).toHaveLength(1);
-    expect(tasks[0]).toMatchObject({ id: 'seeds-h1', title: 'Collect seeds from Tomatoes', category: 'seed' });
+    expect(tasks[0]).toMatchObject({ id: 'seeds-h1', title: 'Collect seeds from tomatoes', category: 'seed' });
     expect(getSeedCollectionReminders(profile, new Date(2024, 6, 21))).toEqual([]);
     expect(getSeedCollectionReminders(profile, new Date(2024, 6, 23))).toEqual([]);
   });

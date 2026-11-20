@@ -14,9 +14,9 @@ import {
 } from 'react-native';
 import { colors, fonts, radius, space } from '../theme';
 import { CropKey } from '../engines/scheduleEngine';
-import { CROP_BADGE, cropIcon } from '../cropMeta';
+import { CROP_BADGE } from '../cropMeta';
 import { cropPhoto } from '../cropPhotos';
-import { IconName, LineIcon } from './icons';
+import { GlyphIcon, IconName, LineIcon } from './icons';
 
 /** A crop's visual identity, wherever it's more than decorative (grids,
  * cards, pickers). Every food crop shows its close-up photo in a circle
@@ -39,7 +39,7 @@ export function CropIcon({ crop, size = 22 }: { crop: CropKey | string; size?: n
   }
   const badge = CROP_BADGE[crop as CropKey];
   if (!badge) {
-    return <Text style={{ fontSize: size }}>{cropIcon(crop)}</Text>;
+    return <IconCircle name="sprout" size={d} bg={colors.selectedBg} color={colors.pine} />;
   }
   return (
     <View
@@ -95,6 +95,127 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   return <Text style={styles.sectionLabel}>{children}</Text>;
 }
 
+/** A round tile holding a drawn icon: an IconName, or an emoji icon key
+ * from content (turned into its drawn icon, never shown as an emoji). */
+export function IconCircle({
+  name,
+  glyph,
+  size = 42,
+  bg = colors.selectedBg,
+  color = colors.pine,
+}: {
+  name?: IconName;
+  glyph?: string;
+  size?: number;
+  bg?: string;
+  color?: string;
+}) {
+  const icon = Math.round(size * 0.52);
+  return (
+    <View style={[styles.iconCircle, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
+      {name ? <LineIcon name={name} size={icon} color={color} /> : <GlyphIcon glyph={glyph ?? ''} size={icon} color={color} />}
+    </View>
+  );
+}
+
+/** The screen title block every screen shares (D direction): a back link,
+ * a small green eyebrow, a big serif title and a short line under it. */
+export function ScreenHeader({
+  eyebrow,
+  title,
+  sub,
+  onBack,
+  backLabel = 'Back',
+  right,
+}: {
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  onBack?: () => void;
+  backLabel?: string;
+  right?: React.ReactNode;
+}) {
+  return (
+    <View style={styles.header}>
+      {onBack ? (
+        <TouchableOpacity onPress={onBack} accessibilityRole="button" hitSlop={10} style={styles.backWrap}>
+          <Text style={styles.back}>‹ {backLabel}</Text>
+        </TouchableOpacity>
+      ) : null}
+      <View style={styles.headerRow}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
+          <Text style={styles.title}>{title}</Text>
+        </View>
+        {right}
+      </View>
+      {sub ? <Text style={styles.sub}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+type PillVariant = 'pine' | 'dark' | 'outline' | 'mustard' | 'cream';
+
+/** The rounded buttons from the designs: filled green, filled dark, an
+ * outline, mustard on green, or cream on green. */
+export function PillButton({
+  label,
+  onPress,
+  variant = 'pine',
+  icon,
+  disabled,
+  busy,
+  small,
+  style,
+  accessibilityLabel,
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: PillVariant;
+  icon?: IconName;
+  disabled?: boolean;
+  busy?: boolean;
+  small?: boolean;
+  style?: ViewStyle;
+  accessibilityLabel?: string;
+}) {
+  const v = PILL[variant];
+  const off = disabled || busy;
+  return (
+    <TouchableOpacity
+      style={[
+        styles.pillButton,
+        small && styles.pillButtonSmall,
+        { backgroundColor: v.bg, borderColor: v.border },
+        off && styles.pillButtonOff,
+        style,
+      ]}
+      onPress={onPress}
+      disabled={off}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!off }}
+      accessibilityLabel={accessibilityLabel ?? label}
+    >
+      {busy ? (
+        <ActivityIndicator color={v.text} />
+      ) : (
+        <>
+          {icon ? <LineIcon name={icon} size={small ? 16 : 19} color={v.text} /> : null}
+          <Text style={[styles.pillButtonText, small && styles.pillButtonTextSmall, { color: v.text }]}>{label}</Text>
+        </>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+const PILL: Record<PillVariant, { bg: string; border: string; text: string }> = {
+  pine: { bg: colors.pine, border: colors.pine, text: colors.onPine },
+  dark: { bg: colors.ink, border: colors.ink, text: colors.onPine },
+  outline: { bg: 'transparent', border: colors.ink, text: colors.ink },
+  mustard: { bg: colors.mustard, border: colors.mustard, text: colors.ink },
+  cream: { bg: colors.onPine, border: colors.onPine, text: colors.pine },
+};
+
 export function Chip({
   label,
   icon,
@@ -114,7 +235,11 @@ export function Chip({
       accessibilityState={{ checked: selected }}
       accessibilityLabel={label}
     >
-      {icon ? <Text style={styles.chipIcon}>{icon}</Text> : null}
+      {icon ? (
+        <View style={{ marginBottom: space.xs }}>
+          <GlyphIcon glyph={icon} size={20} color={colors.pine} />
+        </View>
+      ) : null}
       <Text style={styles.chipLabel}>{label}</Text>
     </TouchableOpacity>
   );
@@ -142,14 +267,21 @@ export function Pill({
   );
 }
 
+/** A tappable choice: a cream card with a photo (for a crop) or a drawn
+ * icon in a circle, a label, an optional line under it, and a chevron. */
 export function OptionRow({
   icon,
+  iconName,
+  crop,
   label,
   description,
   selected,
   onPress,
 }: {
+  /** An emoji icon key from content; drawn as its line icon. */
   icon?: string;
+  iconName?: IconName;
+  crop?: CropKey | string;
   label: string;
   description?: string;
   selected?: boolean;
@@ -163,11 +295,20 @@ export function OptionRow({
       accessibilityState={{ selected: !!selected }}
       accessibilityLabel={label}
     >
-      {icon ? <Text style={styles.optionIcon}>{icon}</Text> : null}
+      {crop ? (
+        <CropIcon crop={crop} size={32} />
+      ) : iconName || icon ? (
+        <IconCircle name={iconName} glyph={icon} size={42} />
+      ) : null}
       <View style={styles.optionText}>
         <Text style={styles.optionLabel}>{label}</Text>
         {description ? <Text style={styles.optionDescription}>{description}</Text> : null}
       </View>
+      {selected ? (
+        <IconCircle name="check" size={26} bg={colors.pine} color={colors.onPine} />
+      ) : (
+        <Text style={styles.optionChevron}>›</Text>
+      )}
     </TouchableOpacity>
   );
 }
@@ -185,21 +326,7 @@ export function PrimaryButton({
   busy?: boolean;
   style?: ViewStyle;
 }) {
-  return (
-    <TouchableOpacity
-      style={[styles.button, (disabled || busy) && styles.buttonDisabled, style]}
-      onPress={onPress}
-      disabled={disabled || busy}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!(disabled || busy) }}
-    >
-      {busy ? (
-        <ActivityIndicator color={colors.onPine} />
-      ) : (
-        <Text style={styles.buttonText}>{label}</Text>
-      )}
-    </TouchableOpacity>
-  );
+  return <PillButton label={label} onPress={onPress} disabled={disabled} busy={busy} style={style} />;
 }
 
 export function Row({ children }: { children: React.ReactNode }) {
@@ -208,19 +335,41 @@ export function Row({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   sectionLabel: {
+    fontFamily: fonts.bodyBold,
     fontSize: 12,
-    fontWeight: '700',
     color: colors.inkSoft,
     marginTop: space.xl,
     marginBottom: space.sm,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.7,
   },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
+  iconCircle: { alignItems: 'center', justifyContent: 'center', flex: 0 },
+  header: { marginBottom: space.lg },
+  backWrap: { alignSelf: 'flex-start', marginBottom: space.md },
+  back: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginBottom: 4 },
+  title: { fontFamily: fonts.heading, fontSize: 36, lineHeight: 40, color: colors.ink },
+  sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft, marginTop: 8 },
+  pillButton: {
+    minHeight: 54,
+    borderRadius: radius.pill,
+    borderWidth: 2.5,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  pillButtonSmall: { minHeight: 40, paddingHorizontal: 14, borderWidth: 2 },
+  pillButtonOff: { opacity: 0.45 },
+  pillButtonText: { fontFamily: fonts.bodyBold, fontSize: 15.5 },
+  pillButtonTextSmall: { fontSize: 13.5 },
   chip: {
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.card,
     borderRadius: radius.lg,
     paddingVertical: space.md,
     paddingHorizontal: space.lg,
@@ -229,13 +378,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minWidth: 96,
   },
-  chipSelected: { borderColor: colors.mossGreen, backgroundColor: colors.selectedBg },
-  chipIcon: { fontSize: 20, marginBottom: space.xs },
-  chipLabel: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  chipSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
+  chipLabel: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.ink },
   pill: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    backgroundColor: 'transparent',
+    borderWidth: 2,
+    borderColor: colors.ink,
     borderRadius: radius.pill,
     paddingVertical: 7,
     paddingHorizontal: 14,
@@ -243,31 +391,26 @@ const styles = StyleSheet.create({
     marginBottom: space.sm,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  pillTextSelected: { fontSize: 13, fontWeight: '600', color: colors.onPine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   option: {
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    padding: space.lg,
-    marginBottom: space.sm,
+    borderWidth: 2,
+    borderColor: colors.card,
+    borderRadius: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
+    minHeight: 62,
   },
-  optionSelected: { borderColor: colors.mossGreen, backgroundColor: colors.selectedBg },
-  optionIcon: { fontSize: 20, marginRight: space.md },
-  optionText: { flex: 1 },
-  optionLabel: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  optionDescription: { fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  button: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.xl,
-    padding: space.lg,
-    alignItems: 'center',
-  },
-  buttonDisabled: { backgroundColor: colors.disabled },
-  buttonText: { color: colors.onPine, fontWeight: '700', fontSize: 15 },
+  optionSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
+  optionText: { flex: 1, minWidth: 0 },
+  optionLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
+  optionChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
   tabBar: {
     flexDirection: 'row',
     backgroundColor: colors.card,

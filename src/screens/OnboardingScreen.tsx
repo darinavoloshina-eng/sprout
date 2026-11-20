@@ -33,6 +33,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Linking,
   ScrollView,
   StyleSheet,
@@ -53,11 +54,12 @@ import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
 import { CURRENT_SCHEMA_VERSION, FrostEstimate, GardenProfile, LocationInfo } from '../types';
 import { colors, fonts, radius, space } from '../theme';
+import { recipePhoto } from '../content/recipePhotos';
+import { OwlMark } from '../components/OwlMark';
 import { cropPhoto } from '../cropPhotos';
-import { LineIcon } from '../components/icons';
-import { CROP_CATEGORY, CropCategory, cropIcon, cropIconBg, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
-import { CropIcon } from '../components/ui';
-import { SuggestionsList } from '../components/Suggestions';
+import { GlyphIcon, IconName, LineIcon } from '../components/icons';
+import { CROP_CATEGORY, CropCategory, cropInSentence, cropLabel, FREE_CROP_LIMIT, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
+import { CropIcon, IconCircle, PillButton } from '../components/ui';
 import { suggestCrops, Suggestions } from '../engines/suggestions';
 import { estimateFrostDates, FROST_METHOD } from '../api/frost';
 import { plantingGuidanceFor } from '../engines/plantingGuide';
@@ -138,36 +140,123 @@ const PRO_CROPS: CropKey[] = [
   'greenonions',
   'tomatillos',
 ];
-const SUN_OPTIONS: { key: SunExposure; icon: string; label: string; description: string }[] = [
-  { key: 'full', icon: '☀️', label: 'Full sun all day', description: '6+ hours, no real shade' },
-  { key: 'morning', icon: '🌤️', label: 'Morning sun, afternoon shade', description: 'Common in coastal fog areas' },
-  { key: 'shade', icon: '⛅', label: 'Mostly shade', description: 'Dappled or under 4 hrs direct' },
+const SUN_OPTIONS: { key: SunExposure; icon: IconName; label: string; description: string }[] = [
+  { key: 'full', icon: 'sun', label: 'Full sun all day', description: '6+ hours, no real shade' },
+  { key: 'morning', icon: 'partSun', label: 'Morning sun, afternoon shade', description: 'Common in coastal fog areas' },
+  { key: 'shade', icon: 'cloud', label: 'Mostly shade', description: 'Dappled or under 4 hrs direct' },
 ];
-const WATER_OPTIONS: { key: WateringMethod; icon: string; label: string; description: string }[] = [
-  { key: 'hand', icon: '🚿', label: 'I water by hand', description: "Hose or watering can. We'll tell you how much." },
-  { key: 'drip', icon: '💧', label: 'I turn it on and let it run', description: "Drip line, soaker hose, or a timer. We'll tell you how long." },
+const WATER_OPTIONS: { key: WateringMethod; icon: IconName; label: string; description: string }[] = [
+  { key: 'hand', icon: 'can', label: 'I water by hand', description: "Hose or watering can. We'll tell you how much." },
+  { key: 'drip', icon: 'drop', label: 'I turn it on and let it run', description: "Drip line, soaker hose, or a timer. We'll tell you how long." },
 ];
 const STEP_LABELS = ['seed', 'sprout', 'leaf', 'bloom'];
-const STEP_JUSTIFY = ['flex-start', 'center', 'center', 'flex-end'] as const;
 
-type Step = 'crops' | 'payoff' | 'location' | 'space' | 'save' | 'email';
+type Step = 'welcome' | 'crops' | 'payoff' | 'location' | 'space' | 'save' | 'email';
 
 function StepDots({ current }: { current: 0 | 1 | 2 | 3 }) {
-  const fillPct = (current + 1) * 25;
   return (
-    <View style={styles.dotsWrap}>
-      <View style={styles.dotsRow}>
-        <View style={styles.dotsTrack} />
-        <View style={[styles.dotsFill, { width: `${fillPct}%` }]} />
+    <View style={styles.dotsWrap} accessibilityLabel={`Step ${current + 1} of 4`}>
+      <View style={styles.barsRow}>
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[styles.dotSlot, { justifyContent: STEP_JUSTIFY[i] }]}>
-            <View style={[styles.dot, i < current && styles.dotFilled, i === current && styles.dotCurrent]} />
-          </View>
+          <View key={i} style={[styles.bar, i <= current && styles.barOn]} />
         ))}
       </View>
       <Text style={styles.dotsLabel}>
         {STEP_LABELS[current]} · step {current + 1} of 4
       </Text>
+    </View>
+  );
+}
+
+/** The welcome card's three promises. */
+const WELCOME_CHIPS = ['Timed to your frost dates', 'Free to start', 'Made by a gardener'];
+
+/** Card colors for the suggestion grid, in turn. */
+const CARD_TINTS: { bg: string; text: string; sub: string }[] = [
+  { bg: colors.pine, text: colors.onPine, sub: colors.pineFoot },
+  { bg: colors.mustard, text: colors.ink, sub: colors.sevFyiText },
+  { bg: colors.pea, text: colors.ink, sub: colors.peaInk },
+  { bg: colors.blush, text: colors.ink, sub: colors.inkSoft },
+];
+
+/** "What sounds delicious?": the suggestions as photo cards, two across,
+ * each with a + to add it (a check once added). */
+function SuggestionCards({
+  suggestions,
+  isAdded,
+  onToggle,
+}: {
+  suggestions: Suggestions;
+  isAdded: (c: CropKey) => boolean;
+  onToggle: (c: CropKey) => void;
+}) {
+  const nowGroups = [
+    { title: 'Start indoors now', items: suggestions.indoors },
+    { title: 'Plant outside now', items: suggestions.outside },
+  ].filter((g) => g.items.length > 0);
+  const nowCount = nowGroups.reduce((n, g) => n + g.items.length, 0);
+  const groups = nowGroups.length > 0 ? nowGroups : suggestions.soon.length > 0 ? [{ title: 'Best to plant next', items: suggestions.soon }] : [];
+  if (nowCount > 0 && nowCount < 4 && suggestions.soon.length > 0) groups.push({ title: 'Coming up', items: suggestions.soon });
+  if (groups.length === 0) {
+    return (
+      <Text style={styles.suggestHint}>
+        Nothing new to plant right now. Tap "Browse all crops" to pick anything you'd love to eat, and GardenWise will
+        tell you when.
+      </Text>
+    );
+  }
+  let n = 0;
+  return (
+    <View style={{ gap: 14 }}>
+      {groups.map((g) => (
+        <View key={g.title} style={{ gap: 8 }}>
+          {groups.length > 1 ? <Text style={styles.sectionLabel}>{g.title}</Text> : null}
+          <View style={styles.cardGrid}>
+            {g.items.map((item) => {
+              const tint = CARD_TINTS[n++ % CARD_TINTS.length];
+              const added = isAdded(item.crop);
+              const photo = cropPhoto(item.crop);
+              return (
+                <TouchableOpacity
+                  key={item.crop}
+                  style={[styles.pickCard, { backgroundColor: tint.bg }]}
+                  onPress={() => onToggle(item.crop)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: added }}
+                  accessibilityLabel={`${cropLabel(item.crop)}. ${item.reason}`}
+                >
+                  {photo ? <Image source={photo} style={styles.pickPhoto} accessibilityIgnoresInvertColors /> : null}
+                  <View style={styles.pickFoot}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={[styles.pickName, { color: tint.text }]} numberOfLines={2}>
+                        {cropLabel(item.crop)}
+                      </Text>
+                      <Text style={[styles.pickReason, { color: tint.sub }]} numberOfLines={3}>
+                        {item.reason}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.pickBadge,
+                        added
+                          ? { backgroundColor: tint.bg === colors.pine ? colors.onPine : colors.pine, borderColor: 'transparent' }
+                          : { borderColor: tint.text },
+                      ]}
+                    >
+                      <LineIcon
+                        name={added ? 'check' : 'plus'}
+                        size={13}
+                        strokeWidth={2.6}
+                        color={added ? (tint.bg === colors.pine ? colors.pine : colors.onPine) : tint.text}
+                      />
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
@@ -195,7 +284,7 @@ export default function OnboardingScreen({
   // A new garden starts with where it is, so the crop step can open on
   // what grows well there right now (most beginners don't know what to
   // pick). Editing a saved garden goes straight to its crops.
-  const [step, setStep] = useState<Step>(existing ? 'crops' : 'location');
+  const [step, setStep] = useState<Step>(existing ? 'crops' : 'welcome');
   const [crops, setCrops] = useState<Set<CropKey>>(new Set(existing?.crops ?? []));
   const [plantedWeeks, setPlantedWeeks] = useState<Partial<Record<CropKey, PlantedBackdate>>>(
     existing?.plantedWeeks ?? {}
@@ -444,7 +533,7 @@ export default function OnboardingScreen({
   // reusing the same stage copy My Garden and Plant Detail show.
   const payoffFrost = (location && suggestFrost?.lat === location.lat && suggestFrost?.lon === location.lon ? suggestFrost.frost : null) ?? existing?.frostDates ?? null;
   // "green onions, chard and bok choy"
-  const cropNames = cropList.map((c) => cropLabel(c).toLowerCase());
+  const cropNames = cropList.map((c) => cropInSentence(c));
   const cropListText =
     cropNames.length === 0 ? 'crops' : cropNames.length === 1 ? cropNames[0] : `${cropNames.slice(0, -1).join(', ')} and ${cropNames[cropNames.length - 1]}`;
   const previewCrops = cropList.slice(0, FREE_CROP_LIMIT);
@@ -464,18 +553,53 @@ export default function OnboardingScreen({
       onPress={() => setShowSuggestions((v) => !v)}
       accessibilityRole="button"
     >
-      <Text style={styles.suggestIcon}>{showSuggestions ? '🔎' : '🌱'}</Text>
-      <Text style={styles.suggestLabel}>
-        {showSuggestions ? 'Know what you want? Browse all crops' : 'Not sure? See what grows well near you right now'}
-      </Text>
-      <Text style={styles.categoryDropdownChevron}>›</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.suggestSmall}>{showSuggestions ? 'Know what you want?' : 'Not sure?'}</Text>
+        <Text style={styles.suggestLabel}>
+          {showSuggestions ? 'Browse all crops' : 'See what grows well near you right now'}
+        </Text>
+      </View>
+      <Text style={styles.suggestChevron}>›</Text>
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {step !== 'payoff' && (
+      {step === 'welcome' ? (
+        <ScrollView style={styles.welcome} contentContainerStyle={styles.welcomeContent}>
+          <View style={styles.welcomeBrand}>
+            <View style={styles.welcomeOwl}>
+              <OwlMark size={46} />
+            </View>
+            <Text style={styles.welcomeName}>GardenWise</Text>
+          </View>
+          {recipePhoto('chard') ? (
+            <Image source={recipePhoto('chard')!} style={styles.welcomePhoto} accessibilityLabel="Rainbow chard stems" />
+          ) : null}
+          <View style={{ gap: 8 }}>
+            <Text style={styles.welcomeTitle}>Grow your own food.</Text>
+            <Text style={styles.welcomeBody}>
+              GardenWise tells you what thrives where you live, when to plant it, and how to keep it loaded with food
+              all season.
+            </Text>
+          </View>
+          <View style={styles.welcomeChips}>
+            {WELCOME_CHIPS.map((c) => (
+              <View key={c} style={styles.welcomeChip}>
+                <Text style={styles.welcomeChipText}>{c}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={styles.spacer} />
+          <PillButton variant="cream" label="Find my garden" onPress={() => setStep('location')} />
+        </ScrollView>
+      ) : null}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        style={step === 'welcome' ? styles.hidden : undefined}
+      >
+        {step !== 'payoff' && step !== 'welcome' && (
           <StepDots current={step === 'location' ? 0 : step === 'crops' ? 1 : step === 'space' ? 2 : 3} />
         )}
 
@@ -497,19 +621,21 @@ export default function OnboardingScreen({
                 </TouchableOpacity>
               )}
             </View>
-            <Text style={styles.eyebrow}>Your crops</Text>
-            <Text style={styles.h1}>What would you love to grow?</Text>
+            <Text style={styles.eyebrow}>{location?.label ?? 'Your crops'}</Text>
+            <Text style={styles.h1}>What sounds delicious?</Text>
             <Text style={styles.sub}>
               {showSuggestions && location
-                ? `Here's what grows well near ${location.label} right now. Add a few, or browse everything.`
+                ? `All of these grow well near you right now.${existing?.isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}.`}`
                 : "Pick a few foods you'd love to eat from your garden. We'll show you when and how to grow each one."}
             </Text>
             {!existing?.isPro ? (
-              <Text style={styles.freeCountText}>
-                {crops.size === 0
-                  ? `Start with up to ${FREE_CROP_LIMIT}. You can change them anytime.`
-                  : `${crops.size} of ${FREE_CROP_LIMIT} picked · change them anytime`}
-              </Text>
+              <View style={styles.countChip}>
+                <Text style={styles.countChipText}>
+                  {crops.size === 0
+                    ? `Start with up to ${FREE_CROP_LIMIT}. Change them anytime.`
+                    : `${crops.size} of ${FREE_CROP_LIMIT} picked · change them anytime`}
+                </Text>
+              </View>
             ) : null}
 
             {!showSuggestions ? suggestToggle : null}
@@ -520,7 +646,7 @@ export default function OnboardingScreen({
                   <>
                     <Text style={styles.suggestHint}>First, where's your garden?</Text>
                     <TouchableOpacity style={styles.locationCard} onPress={useMyLocation} accessibilityRole="button">
-                      <Text style={styles.locationIcon}>📍</Text>
+                      <IconCircle name="pin" size={42} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.locationTitle}>{locating ? 'Locating…' : 'Use my location'}</Text>
                         <Text style={styles.locationSub}>Or type your city below</Text>
@@ -553,16 +679,20 @@ export default function OnboardingScreen({
                   <>
                     {(existing?.isPro || crops.size < FREE_CROP_LIMIT) &&
                     [...suggestions.outside, ...suggestions.indoors, ...suggestions.soon].some((x) => !crops.has(x.crop)) ? (
-                      <TouchableOpacity style={styles.starterButton} onPress={addStarterPicks} accessibilityRole="button">
-                        <Text style={styles.starterButtonText}>
-                          {crops.size === 0 || existing?.isPro
-                            ? `✨ Add ${FREE_CROP_LIMIT} easy picks for me`
-                            : `✨ Fill my last ${FREE_CROP_LIMIT - crops.size === 1 ? 'spot' : `${FREE_CROP_LIMIT - crops.size} spots`} with easy picks`}
-                        </Text>
-                      </TouchableOpacity>
+                      <PillButton
+                        small
+                        variant="outline"
+                        icon="sparkle"
+                        onPress={addStarterPicks}
+                        style={{ alignSelf: 'flex-start' }}
+                        label={
+                          crops.size === 0 || existing?.isPro
+                            ? `Add ${FREE_CROP_LIMIT} easy picks for me`
+                            : `Fill my last ${FREE_CROP_LIMIT - crops.size === 1 ? 'spot' : `${FREE_CROP_LIMIT - crops.size} spots`} with easy picks`
+                        }
+                      />
                     ) : null}
-                    <Text style={styles.suggestHint}>Good picks for {location.label}:</Text>
-                    <SuggestionsList suggestions={suggestions} isAdded={(c) => crops.has(c)} onToggle={toggleSuggested} />
+                    <SuggestionCards suggestions={suggestions} isAdded={(c) => crops.has(c)} onToggle={toggleSuggested} />
                   </>
                 ) : (
                   <Text style={styles.suggestHint}>
@@ -580,9 +710,7 @@ export default function OnboardingScreen({
               accessibilityRole="button"
               accessibilityLabel={`Category: ${CATEGORY_OPTIONS.find((o) => o.key === category)!.label}`}
             >
-              <Text style={styles.categoryDropdownIcon}>
-                {CATEGORY_OPTIONS.find((o) => o.key === category)!.icon}
-              </Text>
+              <GlyphIcon glyph={CATEGORY_OPTIONS.find((o) => o.key === category)!.icon} size={18} color={colors.pine} />
               <Text style={styles.categoryDropdownLabel}>
                 {CATEGORY_OPTIONS.find((o) => o.key === category)!.label}
               </Text>
@@ -608,11 +736,11 @@ export default function OnboardingScreen({
                       accessibilityRole="menuitem"
                       accessibilityState={{ selected: sel }}
                     >
-                      <Text style={styles.categoryMenuIcon}>{opt.icon}</Text>
+                      <GlyphIcon glyph={opt.icon} size={18} color={colors.pine} />
                       <Text style={sel ? styles.categoryMenuLabelSelected : styles.categoryMenuLabel}>
                         {opt.label}
                       </Text>
-                      {sel ? <Text style={styles.categoryMenuCheck}>✓</Text> : null}
+                      {sel ? <LineIcon name="check" size={16} color={colors.pine} strokeWidth={2.4} /> : null}
                     </TouchableOpacity>
                   );
                 })}
@@ -635,11 +763,11 @@ export default function OnboardingScreen({
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: false, disabled: atFreeLimit }}
                     >
-                      <CropIcon crop={c} size={23} />
-                      <Text style={styles.cropLabel}>
-                        {cropLabel(c)}
-                        {atFreeLimit ? ' 🔒' : ''}
-                      </Text>
+                      <CropIcon crop={c} size={36} />
+                      <View style={styles.cropLabelRow}>
+                        <Text style={styles.cropLabel}>{cropLabel(c)}</Text>
+                        {atFreeLimit ? <LineIcon name="lock" size={13} color={colors.inkSoft} strokeWidth={2.2} /> : null}
+                      </View>
                     </TouchableOpacity>
                   );
                 }
@@ -652,11 +780,9 @@ export default function OnboardingScreen({
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: true }}
                     >
-                      <CropIcon crop={c} size={22} />
+                      <CropIcon crop={c} size={30} />
                       <Text style={styles.cropLabelExpanded}>{cropLabel(c)}</Text>
-                      <View style={styles.cropCheck}>
-                        <Text style={styles.cropCheckText}>✓</Text>
-                      </View>
+                      <IconCircle name="check" size={26} bg={colors.pine} color={colors.onPine} />
                     </TouchableOpacity>
 
                     <Text style={styles.bucketPrompt}>When did you plant it?</Text>
@@ -722,7 +848,8 @@ export default function OnboardingScreen({
                         accessibilityRole="button"
                         accessibilityLabel={`Mark ${cropLabel(c)} as planted today`}
                       >
-                        <Text style={styles.markPlantedButtonText}>Just planted it? ✓ Mark as planted today</Text>
+                        <LineIcon name="check" size={15} color={colors.onPine} strokeWidth={2.4} />
+                        <Text style={styles.markPlantedButtonText}>Just planted it? Mark as planted today</Text>
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -732,12 +859,10 @@ export default function OnboardingScreen({
 
             {!existing?.isPro && (
               <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
-                <View style={styles.proBannerIconWrap}>
-                  <LineIcon name="lock" size={19} color={colors.ink} />
-                </View>
-                <View style={{ flex: 1 }}>
+                <IconCircle name="lock" size={38} bg={colors.mustard} color={colors.ink} />
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
-                  <Text style={styles.proBannerSub}>Grow every crop you want · $2.99/mo</Text>
+                  <Text style={styles.proBannerSub}>Every crop you want · $2.99/mo</Text>
                 </View>
                 <View style={styles.proBannerCta}>
                   <Text style={styles.proBannerCtaText}>Try free</Text>
@@ -746,16 +871,11 @@ export default function OnboardingScreen({
             )}
 
             <View style={styles.spacer} />
-            <TouchableOpacity
-              style={[styles.cta, !step0Valid && styles.ctaDisabled]}
+            <PillButton
               onPress={() => setStep('payoff')}
               disabled={!step0Valid}
-              accessibilityRole="button"
-            >
-              <Text style={styles.ctaText}>
-                Continue{crops.size > 0 ? ` · ${crops.size} selected` : ''}
-              </Text>
-            </TouchableOpacity>
+              label={`Continue${crops.size > 0 ? ` with ${crops.size} ${crops.size === 1 ? 'crop' : 'crops'}` : ''}`}
+            />
           </>
         )}
 
@@ -775,9 +895,7 @@ export default function OnboardingScreen({
                 {previewCrops.length > 0 ? (
                   previewCrops.map((c) => (
                     <View key={c} style={styles.previewRow}>
-                      <View style={[styles.previewIconWrap, { backgroundColor: cropIconBg(c) }]}>
-                        <CropIcon crop={c} size={cropPhoto(c) ? 26 : 15} />
-                      </View>
+                      <CropIcon crop={c} size={34} />
                       <View style={{ flex: 1 }}>
                         {(plantedWeeks[c] ?? 'w2') === 'w0' ? (
                           <>
@@ -801,7 +919,7 @@ export default function OnboardingScreen({
 
             {!payoffFrost ? (
             <View style={styles.estimateNote}>
-              <Text style={styles.estimateIcon}>📍</Text>
+              <LineIcon name="pin" size={18} color={colors.pine} />
               <Text style={styles.estimateText}>
                 These dates are estimates until GardenWise knows where you garden.{' '}
                 <Text style={styles.estimateBold}>Your frost date can move them by up to 5 weeks.</Text>
@@ -812,9 +930,7 @@ export default function OnboardingScreen({
             <View style={styles.spacer} />
             {/* A new garden already gave its location (the first step); an
                 edit confirms it next. */}
-            <TouchableOpacity style={styles.cta} onPress={() => setStep(existing ? 'location' : 'space')} accessibilityRole="button">
-              <Text style={styles.ctaText}>Continue</Text>
-            </TouchableOpacity>
+            <PillButton label="Continue" onPress={() => setStep(existing ? 'location' : 'space')} />
           </>
         )}
 
@@ -838,7 +954,7 @@ export default function OnboardingScreen({
               onPress={useMyLocation}
               accessibilityRole="button"
             >
-              <Text style={styles.locationIcon}>📍</Text>
+              <IconCircle name="pin" size={42} bg={location ? colors.pine : colors.selectedBg} color={location ? colors.onPine : colors.pine} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.locationTitle}>
                   {location ? location.label : locating ? 'Locating…' : 'Use my location'}
@@ -848,11 +964,7 @@ export default function OnboardingScreen({
                 </Text>
                 {profileWeatherChips(location)}
               </View>
-              {location ? (
-                <View style={styles.locationCheck}>
-                  <Text style={styles.locationCheckText}>✓</Text>
-                </View>
-              ) : null}
+              {location ? <IconCircle name="check" size={26} bg={colors.pine} color={colors.onPine} /> : null}
             </TouchableOpacity>
             {locating ? <ActivityIndicator style={styles.spinner} /> : null}
 
@@ -901,7 +1013,7 @@ export default function OnboardingScreen({
                   accessibilityRole="radio"
                   accessibilityState={{ selected: sel }}
                 >
-                  <Text style={styles.optionIcon}>{s.icon}</Text>
+                  <IconCircle name={s.icon} size={42} bg={sel ? colors.pine : colors.selectedBg} color={sel ? colors.onPine : colors.pine} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.optionLabel}>{s.label}</Text>
                     <Text style={styles.optionDescription}>{s.description}</Text>
@@ -911,14 +1023,7 @@ export default function OnboardingScreen({
             })}
 
             <View style={styles.spacer} />
-            <TouchableOpacity
-              style={[styles.cta, !step1Valid && styles.ctaDisabled]}
-              onPress={() => setStep(existing ? 'space' : 'crops')}
-              disabled={!step1Valid}
-              accessibilityRole="button"
-            >
-              <Text style={styles.ctaText}>Continue</Text>
-            </TouchableOpacity>
+            <PillButton label="Continue" onPress={() => setStep(existing ? 'space' : 'crops')} disabled={!step1Valid} />
           </>
         )}
 
@@ -943,7 +1048,7 @@ export default function OnboardingScreen({
                   accessibilityRole="radio"
                   accessibilityState={{ selected: sel }}
                 >
-                  <Text style={styles.optionIcon}>{o.icon}</Text>
+                  <IconCircle name={o.icon} size={42} bg={sel ? colors.pine : colors.selectedBg} color={sel ? colors.onPine : colors.pine} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.optionLabel}>{o.label}</Text>
                     <Text style={styles.optionDescription}>{o.description}</Text>
@@ -954,9 +1059,7 @@ export default function OnboardingScreen({
             <Text style={styles.recapFoot}>You can change this anytime in Settings.</Text>
 
             <View style={styles.spacer} />
-            <TouchableOpacity style={styles.cta} onPress={() => setStep('save')} accessibilityRole="button">
-              <Text style={styles.ctaText}>Continue</Text>
-            </TouchableOpacity>
+            <PillButton label="Continue" onPress={() => setStep('save')} />
           </>
         )}
 
@@ -995,9 +1098,10 @@ export default function OnboardingScreen({
                 <Text style={styles.notifTitle}>Grow-more tips</Text>
                 <Text style={styles.notifSub}>When to feed, prune, and pick each crop for a bigger harvest</Text>
               </View>
-              <Text style={styles.includedTag}>
-                ✓ Included
-              </Text>
+              <View style={styles.includedTagRow}>
+                <LineIcon name="check" size={14} color={colors.pine} strokeWidth={2.4} />
+                <Text style={styles.includedTag}>Included</Text>
+              </View>
             </View>
 
             <TouchableOpacity style={styles.trialCard} onPress={onOpenPaywall} accessibilityRole="button">
@@ -1008,15 +1112,18 @@ export default function OnboardingScreen({
               </View>
               <Text style={styles.trialTitle}>Try Pro free for 14 days</Text>
               <View style={{ gap: 6, marginBottom: 13 }}>
-                <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Grow as many crops as you like
-                </Text>
-                <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Room for the whole garden: veggies, herbs, berries and trees
-                </Text>
-                <Text style={styles.trialBullet}>
-                  <Text style={styles.trialCheck}>✓</Text> Supports an independent app
-                </Text>
+                <View style={styles.trialBulletRow}>
+                  <LineIcon name="check" size={15} color={colors.mustard} strokeWidth={2.4} />
+                  <Text style={styles.trialBullet}>Grow as many crops as you like</Text>
+                </View>
+                <View style={styles.trialBulletRow}>
+                  <LineIcon name="check" size={15} color={colors.mustard} strokeWidth={2.4} />
+                  <Text style={styles.trialBullet}>Room for the whole garden: veggies, herbs, berries and trees</Text>
+                </View>
+                <View style={styles.trialBulletRow}>
+                  <LineIcon name="check" size={15} color={colors.mustard} strokeWidth={2.4} />
+                  <Text style={styles.trialBullet}>Supports an independent app</Text>
+                </View>
               </View>
               <View style={styles.trialCta}>
                 <Text style={styles.trialCtaText}>Start free trial</Text>
@@ -1024,9 +1131,7 @@ export default function OnboardingScreen({
             </TouchableOpacity>
 
             <View style={styles.spacer} />
-            <TouchableOpacity style={styles.cta} onPress={() => setStep('email')} accessibilityRole="button">
-              <Text style={styles.ctaText}>See your growing plan</Text>
-            </TouchableOpacity>
+            <PillButton label="See your growing plan" onPress={() => setStep('email')} />
           </>
         )}
 
@@ -1045,7 +1150,7 @@ export default function OnboardingScreen({
             </Text>
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, { flex: 0 }]}
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
@@ -1063,7 +1168,7 @@ export default function OnboardingScreen({
               accessibilityState={{ checked: emailOptIn }}
             >
               <View style={[styles.checkbox, emailOptIn && styles.checkboxChecked]}>
-                {emailOptIn ? <Text style={styles.checkboxMark}>✓</Text> : null}
+                {emailOptIn ? <LineIcon name="check" size={15} color={colors.onPine} strokeWidth={2.6} /> : null}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.emailOptInTitle}>Send me occasional tips and updates</Text>
@@ -1075,19 +1180,12 @@ export default function OnboardingScreen({
             </TouchableOpacity>
 
             <View style={styles.spacer} />
-            <TouchableOpacity
-              style={[styles.cta, !emailValid && styles.ctaDisabled]}
+            <PillButton
+              label="Save and finish"
               onPress={() => finish(sun ?? 'full', location, email, emailOptIn)}
-              disabled={saving || !emailValid}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: saving || !emailValid }}
-            >
-              {saving ? (
-                <ActivityIndicator color={colors.onPine} />
-              ) : (
-                <Text style={styles.ctaText}>Save and finish</Text>
-              )}
-            </TouchableOpacity>
+              disabled={!emailValid}
+              busy={saving}
+            />
             <TouchableOpacity
               onPress={() => finish(sun ?? 'full', location)}
               accessibilityRole="button"
@@ -1119,406 +1217,296 @@ function profileWeatherChips(location: LocationInfo | null) {
 }
 
 const styles = StyleSheet.create({
-  // The suggestions view replaces the full catalog until "See all crops".
+  // The suggestions view replaces the full catalog until "Browse all crops".
   hidden: { display: 'none' },
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl },
-  topRow: { minHeight: 20, marginBottom: space.xs, justifyContent: 'center' },
-  back: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
-  dotsWrap: { marginBottom: space.sm },
-  dotsRow: { flexDirection: 'row', alignItems: 'center', position: 'relative', height: 26, gap: 6 },
-  dotsTrack: { position: 'absolute', left: 0, right: 0, top: 12, height: 2, backgroundColor: colors.line },
-  dotsFill: { position: 'absolute', left: 0, top: 12, height: 2, backgroundColor: colors.mossGreen },
-  dotSlot: { flex: 1, flexDirection: 'row' },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.line, borderWidth: 4, borderColor: colors.paper },
-  dotFilled: { backgroundColor: colors.mossGreen },
-  dotCurrent: { width: 11, height: 11, borderRadius: 6, borderWidth: 3, backgroundColor: colors.mossGreen },
-  dotsLabel: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.2,
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
+  topRow: { minHeight: 20, marginBottom: 6, justifyContent: 'center' },
+  back: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine },
+
+  welcome: { flex: 1, backgroundColor: colors.pine },
+  welcomeContent: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 14, paddingBottom: 20, gap: 16 },
+  welcomeBrand: { alignItems: 'center', gap: 8 },
+  welcomeOwl: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.iconCream,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  welcomeName: { fontFamily: fonts.heading, fontSize: 26, color: colors.onPine },
+  welcomePhoto: {
+    alignSelf: 'center',
+    width: 236,
+    height: 250,
+    borderTopLeftRadius: 118,
+    borderTopRightRadius: 118,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+  welcomeTitle: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 41, color: colors.onPine, textAlign: 'center' },
+  welcomeBody: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22, color: colors.pineFoot, textAlign: 'center' },
+  welcomeChips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  welcomeChip: { borderWidth: 1.5, borderColor: colors.onPine, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 12 },
+  welcomeChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+
+  dotsWrap: { marginBottom: 18, gap: 8 },
+  barsRow: { flexDirection: 'row', gap: 6 },
+  bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.line },
+  barOn: { backgroundColor: colors.pine },
+  dotsLabel: { fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.inkSoft },
+
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginBottom: 4 },
+  h1: { fontFamily: fonts.heading, fontSize: 36, lineHeight: 39, color: colors.ink },
+  sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft, marginTop: 8, marginBottom: 12 },
+  sectionLabel: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    textAlign: 'center',
-    marginTop: 2,
+    marginTop: 18,
+    marginBottom: 8,
   },
-  eyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10.5,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-    marginBottom: 7,
+  countChip: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.mustard,
+    borderRadius: radius.pill,
+    paddingVertical: 6,
+    paddingHorizontal: 13,
+    marginBottom: 14,
   },
-  h1: { fontFamily: fonts.heading, fontSize: 25, lineHeight: 29, color: colors.pine, marginBottom: 6 },
-  sub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: colors.inkSoft, marginBottom: 15 },
+  countChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+
   suggestToggle: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.selectedBg,
-    borderWidth: 1.5,
-    borderColor: colors.mossGreen,
-    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.pine,
+    borderRadius: 20,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    marginBottom: space.md,
+    marginTop: 4,
+    marginBottom: 14,
   },
-  suggestIcon: { fontSize: 18 },
-  suggestLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13.5, lineHeight: 18, color: colors.pine },
-  starterButton: {
-    backgroundColor: colors.pine,
-    borderRadius: radius.pill,
-    minHeight: 48,
-    paddingHorizontal: space.lg,
+  suggestSmall: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
+  suggestLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.pine, marginTop: 1 },
+  suggestChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.pine },
+  suggestPanel: { gap: 12, marginBottom: 14 },
+  suggestHint: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
+  suggestLoading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
+
+  cardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  pickCard: { width: '47.9%', borderRadius: 22, padding: 12, gap: 10 },
+  pickPhoto: {
+    width: '100%',
+    height: 116,
+    borderTopLeftRadius: 60,
+    borderTopRightRadius: 60,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
+    backgroundColor: colors.line,
+  },
+  pickFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  pickName: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 23 },
+  pickReason: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, marginTop: 3 },
+  pickBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // A fixed line height centers the text: the emoji otherwise makes the
-  // line taller and the words sit low in the button.
-  starterButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.onPine, textAlign: 'center' },
-  suggestPanel: { marginBottom: space.lg, gap: space.sm },
-  suggestHint: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18, color: colors.ink },
-  suggestLoading: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
+
   categoryDropdown: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    alignSelf: 'flex-start',
+    minHeight: 46,
+    paddingHorizontal: 16,
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
     borderRadius: radius.pill,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
     marginBottom: 10,
   },
-  categoryDropdownIcon: { fontSize: 15 },
-  categoryDropdownLabel: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  categoryDropdownChevron: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.inkSoft },
-  categoryMenu: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    marginTop: -4,
-    marginBottom: 10,
-    overflow: 'hidden',
-  },
+  categoryDropdownLabel: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
+  categoryDropdownChevron: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
+  categoryMenu: { backgroundColor: colors.card, borderRadius: 20, overflow: 'hidden', marginBottom: 10 },
   categoryMenuItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
   categoryMenuItemLast: { borderBottomWidth: 0 },
   categoryMenuItemSelected: { backgroundColor: colors.selectedBg },
-  categoryMenuIcon: { fontSize: 16 },
-  categoryMenuLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: colors.ink },
-  categoryMenuLabelSelected: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.mossGreen },
-  categoryMenuCheck: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.mossGreen },
-  freeCountText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11.5,
-    letterSpacing: 0.2,
-    color: colors.mossGreen,
-    marginBottom: 16,
-  },
+  categoryMenuLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14.5, color: colors.ink },
+  categoryMenuLabelSelected: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.pine },
+
   cropGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   cropCard: {
-    width: '47%',
+    width: '48.4%',
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     borderRadius: 20,
     paddingVertical: 14,
     paddingHorizontal: 12,
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
-  cropCardLocked: { opacity: 0.55 },
-  cropLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  cropCardLocked: { opacity: 0.6 },
+  cropLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  cropLabel: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
   cropCardExpanded: {
     width: '100%',
     backgroundColor: colors.selectedBg,
-    borderWidth: 1.5,
-    borderColor: colors.mossGreen,
+    borderWidth: 2,
+    borderColor: colors.pine,
     borderRadius: 20,
-    padding: 13,
+    padding: 14,
     gap: 10,
   },
   cropCardExpandedHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cropLabelExpanded: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  cropCheck: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.mossGreen,
+  cropLabelExpanded: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
+  bucketPrompt: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pill: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 11 },
+  pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+  markPlantedButton: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  cropCheckText: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 11 },
-  bucketPrompt: { fontFamily: fonts.bodySemiBold, fontSize: 11, letterSpacing: 0.3, color: colors.inkSoft },
-  sectionLabel: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.inkSoft,
-    marginBottom: 9,
-    marginTop: 13,
-  },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  pill: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    gap: 6,
+    backgroundColor: colors.pine,
     borderRadius: radius.pill,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-  },
-  pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.ink },
-  pillTextSelected: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.onPine },
-  markPlantedButton: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.mossGreen,
-    borderRadius: 12,
     paddingVertical: 10,
-    alignItems: 'center',
   },
-  markPlantedButtonText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.mossGreen },
+  markPlantedButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
+
   proBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.pine,
     borderRadius: 20,
-    padding: 14,
-    marginTop: 3,
+    paddingVertical: 12,
+    paddingLeft: 14,
+    paddingRight: 12,
+    marginTop: 16,
   },
-  proBannerIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.mustard,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  proBannerIcon: { fontSize: 16 },
-  proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
-  proBannerSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.pineFoot, marginTop: 2 },
-  proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
-  proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.ink },
-  spacer: { height: space.xl },
-  cta: { backgroundColor: colors.pine, borderRadius: radius.xl, padding: 16, alignItems: 'center' },
-  ctaDisabled: { backgroundColor: colors.disabled },
-  ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
-  skipText: {
-    textAlign: 'center',
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 12.5,
-    color: colors.inkSoft,
-    paddingVertical: 11,
-  },
-  privacyLink: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    color: colors.inkSoft,
-    textDecorationLine: 'underline',
-    paddingVertical: 6,
-  },
-  payoffCard: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 15,
-    marginBottom: 13,
-  },
-  chartCaption: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 10.5,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.inkSoft,
-    marginBottom: 8,
-  },
-  previewRow: { flexDirection: 'row', gap: 11, alignItems: 'center' },
-  previewIconWrap: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  previewIconText: { fontSize: 15 },
-  previewTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  previewSub: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 2 },
-  estimateNote: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'flex-start',
-    backgroundColor: colors.sevSoonBg,
-    borderRadius: 20,
-    padding: 13,
-  },
-  estimateIcon: { fontSize: 14 },
-  estimateText: { flex: 1, fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft },
-  estimateBold: { fontFamily: fonts.bodyBold, color: colors.ink },
+  proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.onPine },
+  proBannerSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 1 },
+  proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 13 },
+  proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+
+  spacer: { flex: 1, minHeight: 8 },
+  skipText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.inkSoft, textAlign: 'center', paddingVertical: 14 },
+  privacyLink: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: 'underline' },
+
+  payoffCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, marginTop: 4 },
+  chartCaption: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 10 },
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  previewTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
+  previewSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  estimateNote: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.selectedBg, borderRadius: 18, padding: 14, marginTop: 12 },
+  estimateText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.ink },
+  estimateBold: { fontFamily: fonts.bodyBold },
+
   locationCard: {
     flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: radius.xl,
-    padding: 15,
-    marginBottom: 9,
-  },
-  locationCardSelected: { backgroundColor: colors.selectedBg, borderColor: colors.mossGreen },
-  locationIcon: { fontSize: 19 },
-  locationTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  locationSub: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  locationCoords: { fontFamily: fonts.mono, fontSize: 11, color: colors.inkSoft, marginTop: 6 },
-  locationCheck: {
-    width: 19,
-    height: 19,
-    borderRadius: 10,
-    backgroundColor: colors.mossGreen,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderColor: colors.card,
+    borderRadius: 20,
+    padding: 14,
+    marginTop: 4,
   },
-  locationCheckText: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 11 },
-  spinner: { marginBottom: space.sm },
-  link: {
-    fontFamily: fonts.bodySemiBold,
-    color: colors.mossGreen,
-    fontSize: 13,
-    textDecorationLine: 'underline',
-    marginBottom: space.sm,
-  },
-  manualRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 },
+  locationCardSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
+  locationTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
+  locationSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  locationCoords: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.inkSoft, marginTop: 3 },
+  spinner: { marginTop: 10 },
+  link: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine, textDecorationLine: 'underline', marginTop: 12 },
+  manualRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   input: {
     flex: 1,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 13,
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 15.5,
     color: colors.ink,
-  },
-  emailOptInRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.line,
-    borderRadius: radius.md,
-    padding: space.md,
-    marginTop: space.md,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
   },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colors.mossGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkboxChecked: { backgroundColor: colors.mossGreen },
-  checkboxMark: { color: colors.onPine, fontFamily: fonts.bodyBold, fontSize: 12 },
-  emailOptInTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  emailOptInSub: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.inkSoft, marginTop: 2 },
-  findButton: {
-    backgroundColor: colors.pine,
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 15,
-    minWidth: 72,
-    alignItems: 'center',
-  },
-  findButtonText: { fontFamily: fonts.bodyBold, color: colors.onPine, fontSize: 13 },
-  hint: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginBottom: 16, lineHeight: 18 },
-  privacyNote: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.inkSoft, marginBottom: 16 },
+  findButton: { backgroundColor: colors.pine, borderRadius: radius.pill, paddingHorizontal: 20, justifyContent: 'center' },
+  findButtonText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
+  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.clay, marginTop: 10 },
+  privacyNote: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft, marginTop: 12 },
+
   optionRow: {
     flexDirection: 'row',
-    gap: 12,
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderRadius: 20,
-    padding: 13,
-    marginBottom: 9,
-  },
-  optionRowSelected: { backgroundColor: colors.selectedBg, borderColor: colors.mossGreen },
-  optionIcon: { fontSize: 18 },
-  optionLabel: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  optionDescription: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  recapFoot: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.inkSoft, marginBottom: 14 },
-  notifRow: {
-    flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.card,
     borderRadius: 20,
-    padding: 13,
+    paddingVertical: 12,
     paddingHorizontal: 14,
-    marginBottom: 9,
+    marginBottom: 10,
   },
-  notifTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  notifSub: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 2 },
-  switch: { width: 42, height: 25, borderRadius: 20, backgroundColor: colors.line, justifyContent: 'center' },
-  switchOn: { backgroundColor: colors.mossGreen },
-  knob: { width: 19, height: 19, borderRadius: 10, backgroundColor: '#fff', marginLeft: 3 },
-  knobOn: { marginLeft: 20 },
-  lockedRow: {
-    flexDirection: 'row',
+  optionRowSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
+  optionLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  recapFoot: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
+
+  notifRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 4 },
+  notifTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  notifSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
+  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.line, padding: 3, justifyContent: 'center' },
+  switchOn: { backgroundColor: colors.pine },
+  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card },
+  knobOn: { alignSelf: 'flex-end' },
+  lockedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 10 },
+  includedTagRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  includedTag: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
+
+  trialCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 18, marginTop: 12 },
+  trialHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  trialEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.mustard },
+  trialRule: { flex: 1, height: 1, backgroundColor: 'rgba(246,235,221,0.25)' },
+  trialPrice: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
+  trialTitle: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 30, color: colors.onPine, marginBottom: 10 },
+  trialBulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  trialBullet: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.pineFoot },
+  trialCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 13, alignItems: 'center' },
+  trialCtaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+
+  emailOptInRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 12 },
+  checkbox: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.ink,
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    borderStyle: 'dashed',
-    borderRadius: 20,
-    padding: 13,
-    paddingHorizontal: 14,
-    marginBottom: 15,
+    justifyContent: 'center',
+    marginTop: 1,
   },
-  lockIcon: { fontSize: 15 },
-  proTag: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.mossGreen,
-  },
-  includedTag: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11.5,
-    color: colors.mossGreen,
-  },
-  trialCard: { backgroundColor: colors.pine, borderRadius: radius.xl, padding: 16 },
-  trialHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 11 },
-  trialEyebrow: {
-    fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.mustard,
-  },
-  trialRule: { flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.14)' },
-  trialPrice: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.pineFoot },
-  trialTitle: { fontFamily: fonts.heading, fontSize: 16, lineHeight: 20, color: colors.onPine, marginBottom: 10 },
-  trialBullet: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.pineFoot },
-  trialCheck: { color: colors.mustard },
-  trialCta: { backgroundColor: colors.mustard, borderRadius: 20, padding: 13, alignItems: 'center' },
-  trialCtaText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
+  checkboxChecked: { backgroundColor: colors.pine, borderColor: colors.pine },
+  emailOptInTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
+  emailOptInSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
 });

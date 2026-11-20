@@ -11,7 +11,7 @@ import { GardenProfile, HarvestEntry } from '../types';
 import { CropKey } from './scheduleEngine';
 import { KITCHEN, PickMeasure, Scoop } from '../content/kitchen';
 import { recipeFor } from '../content/recipes';
-import { cropLabel } from '../cropMeta';
+import { cropInSentence, cropLabel } from '../cropMeta';
 
 export function measureFor(crop: CropKey | string): PickMeasure | null {
   return KITCHEN[crop as CropKey]?.measure ?? null;
@@ -56,12 +56,9 @@ export function formatDollars(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
 
-/** A crop's name mid-sentence: "spinach", but "Swiss chard" and
- * "Brussels sprouts" keep their capitals. */
-function inSentence(crop: CropKey | string): string {
-  const label = cropLabel(crop);
-  return /^(Swiss|Brussels)\b/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
-}
+/** A crop's name mid-sentence: "spinach", but "Brussels sprouts" keeps
+ * its capital. */
+const inSentence = cropInSentence;
 
 export type CountInput = { count: number } | { scoop: Scoop };
 
