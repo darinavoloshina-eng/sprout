@@ -208,7 +208,7 @@ describe('getTasksForDate', () => {
         isPro: true,
       });
       const tasks = getTasksForDate(profile, target);
-      expect(tasks.some((t) => t.title.includes('Tomatoes'))).toBe(true);
+      expect(tasks.some((t) => t.title.toLowerCase().includes('tomatoes'))).toBe(true);
     });
 
     it('omits it on a date other than the calculated target', () => {
@@ -228,7 +228,7 @@ describe('getTasksForDate', () => {
         frostDates,
         isPro: false,
       });
-      expect(getTasksForDate(profile, target).some((t) => t.title.includes('Tomatoes'))).toBe(true);
+      expect(getTasksForDate(profile, target).some((t) => t.title.toLowerCase().includes('tomatoes'))).toBe(true);
     });
 
     it('excludes crops that are already planted', () => {
@@ -262,7 +262,7 @@ describe('getTasksForDate', () => {
         isPro: true,
       });
       const todayTasks = getTasksForDate(profile, FIXED_NOW, FIXED_NOW);
-      expect(todayTasks.some((t) => t.title.includes('Broccoli'))).toBe(true);
+      expect(todayTasks.some((t) => t.title.toLowerCase().includes('broccoli'))).toBe(true);
     });
 
     it("shows an already-planted crop's soon-severity stage alert on today", () => {

@@ -179,7 +179,15 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     crop,
     metaLine: notPlanted ? stage.toUpperCase() : `${bucketLabel} · ${stage.toUpperCase()}`,
     instructionTitle: stage,
-    instructionDetail: seedStep ? seedStep.task.detail : notPlanted ? guidance!.detail : season?.detail ?? NEXT_ACTION[crop]?.[bucket] ?? '',
+    // A step that's still weeks away isn't "this week" (TestFlight note
+    // 2026-11-20: celery said to sow indoors now, with the date in December).
+    instructionDetail: seedStep
+      ? seedStep.upcoming
+        ? `Nothing to do yet. ${seedStep.task.title} around ${shortDate(seedStep.date)}: ${seedStep.task.detail.charAt(0).toLowerCase()}${seedStep.task.detail.slice(1)}`
+        : seedStep.task.detail
+      : notPlanted
+        ? guidance!.detail
+        : season?.detail ?? NEXT_ACTION[crop]?.[bucket] ?? '',
     seedSteps,
     seedStartSkipped: !!profile.skipIndoorStart?.includes(crop),
     fertilizer: fertilizerFor(crop),

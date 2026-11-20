@@ -80,9 +80,9 @@ describe('seedStartPlan', () => {
 describe('seed-start tasks', () => {
   it('shows each step on its own date in Calendar, for free users too', () => {
     const profile = makeProfile();
-    expect(titles(getTasksForDate(profile, START, JAN_15))).toContain('Sow Peppers indoors');
-    expect(titles(getTasksForDate(profile, HARDEN, JAN_15))).toContain('Start hardening off Peppers');
-    expect(titles(getTasksForDate(profile, TRANSPLANT, JAN_15))).toContain('Transplant Peppers into the garden');
+    expect(titles(getTasksForDate(profile, START, JAN_15))).toContain('Sow peppers indoors');
+    expect(titles(getTasksForDate(profile, HARDEN, JAN_15))).toContain('Start hardening off peppers');
+    expect(titles(getTasksForDate(profile, TRANSPLANT, JAN_15))).toContain('Transplant peppers into the garden');
   });
 
   it('replaces the single Pro "plant" task rather than doubling up', () => {
@@ -93,9 +93,9 @@ describe('seed-start tasks', () => {
 
   it('keeps a step on Home after its date until the next step takes over', () => {
     const profile = makeProfile();
-    expect(titles(getTodayTasks(profile, new Date(2026, 2, 20, 9)))).toContain('Sow Peppers indoors');
-    expect(titles(getTodayTasks(profile, new Date(2026, 4, 10, 9)))).toContain('Start hardening off Peppers');
-    expect(titles(getTodayTasks(profile, new Date(2026, 4, 10, 9)))).not.toContain('Sow Peppers indoors');
+    expect(titles(getTodayTasks(profile, new Date(2026, 2, 20, 9)))).toContain('Sow peppers indoors');
+    expect(titles(getTodayTasks(profile, new Date(2026, 4, 10, 9)))).toContain('Start hardening off peppers');
+    expect(titles(getTodayTasks(profile, new Date(2026, 4, 10, 9)))).not.toContain('Sow peppers indoors');
     expect(getTodayTasks(profile, JAN_15).filter((t) => t.id.startsWith('seedstart-'))).toHaveLength(0);
   });
 
@@ -103,9 +103,9 @@ describe('seed-start tasks', () => {
     const profile = makeProfile();
     const sow = getTasksForDate(profile, START, JAN_15).find((t) => t.id.startsWith('seedstart-'))!;
     const dayAfter = new Date(START.getTime() + 86400000);
-    expect(currentSeedStep(profile, 'peppers', dayAfter)!.task.title).toBe('Sow Peppers indoors');
+    expect(currentSeedStep(profile, 'peppers', dayAfter)!.task.title).toBe('Sow peppers indoors');
     const next = currentSeedStep(toggleTask(profile, sow.id), 'peppers', dayAfter)!;
-    expect(next.task.title).toBe('Start hardening off Peppers');
+    expect(next.task.title).toBe('Start hardening off peppers');
     expect(next.upcoming).toBe(true);
   });
 
@@ -124,7 +124,7 @@ describe('seed-start tasks', () => {
 
   it("points Home's Next up at the soonest step still ahead", () => {
     const next = nextSeedStep(makeProfile(), JAN_15)!;
-    expect(next.task.title).toBe('Sow Peppers indoors');
+    expect(next.task.title).toBe('Sow peppers indoors');
     expect(next.date.toDateString()).toBe(START.toDateString());
   });
 });
@@ -133,8 +133,8 @@ describe('seed-start reminders', () => {
   const twoWeeksBeforeStart = new Date(2026, 1, 20, 9);
 
   it('work on the free plan too', () => {
-    expect(planNudges(makeProfile(), twoWeeksBeforeStart).some((n) => n.title === 'Sow Peppers indoors')).toBe(true);
-    expect(planNudges(makeProfile({ isPro: true }), twoWeeksBeforeStart).some((n) => n.title === 'Sow Peppers indoors')).toBe(true);
+    expect(planNudges(makeProfile(), twoWeeksBeforeStart).some((n) => n.title === 'Sow peppers indoors')).toBe(true);
+    expect(planNudges(makeProfile({ isPro: true }), twoWeeksBeforeStart).some((n) => n.title === 'Sow peppers indoors')).toBe(true);
   });
 });
 

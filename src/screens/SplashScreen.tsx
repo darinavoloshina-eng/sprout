@@ -26,7 +26,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, space } from '../theme';
 import { OwlMark } from '../components/OwlMark';
 
-// The tagline is fully in by ~1s; this leaves a beat to read it.
+// The mark is fully in by ~0.6s; this leaves a beat to see it.
 const MIN_DISPLAY_MS = 1750;
 
 // If the fonts somehow never load, start anyway rather than hang here.
@@ -51,7 +51,6 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
   const ready = fontsLoaded || fontWaitOver;
   const markOpacity = useRef(new Animated.Value(0)).current;
   const markRise = useRef(new Animated.Value(14)).current;
-  const taglineOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!ready) return;
@@ -70,12 +69,6 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
           useNativeDriver: true,
         }),
       ]),
-      Animated.timing(taglineOpacity, {
-        toValue: 1,
-        duration: 420,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
     ]).start();
 
     const timer = setTimeout(onFinish, MIN_DISPLAY_MS);
@@ -101,9 +94,6 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
         </View>
         <Text style={styles.wordmark}>GardenWise</Text>
       </Animated.View>
-      <Animated.Text style={[styles.tagline, { opacity: taglineOpacity }]}>
-        Grow your own food.
-      </Animated.Text>
     </View>
   );
 }

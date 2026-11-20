@@ -1379,7 +1379,7 @@ export type SeedStep = 'start' | 'harden' | 'transplant';
 /** The task for one step of a crop's plan. Ids are keyed by the season's
  * transplant date, so a check-off sticks for that season only. */
 export function seedStepTask(crop: CropKey, plan: SeedStartPlan, step: SeedStep): DailyTask {
-  const label = cropLabel(crop);
+  const label = cropInSentence(crop);
   const key = dateKey(plan.transplant);
   const base = { icon: cropIcon(crop), iconBg: cropIconBg(crop), crop, category: 'tend' as const };
   if (step === 'start') {

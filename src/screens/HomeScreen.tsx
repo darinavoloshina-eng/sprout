@@ -325,10 +325,11 @@ export default function HomeScreen({
   // Only planted crops can be photographed. "Plant it" (the featured crop
   // isn't planted yet) opens that crop's page instead of the photo picker.
   const photoCrops = gardenCrops.filter((c) => effectiveBucket(profile, c, today) !== 'w0');
+  // Always a photo (TestFlight note 2026-11-20): it used to turn into
+  // "Plant it" and open the crop page whenever Home's featured crop wasn't
+  // planted yet. Planting has its own card above.
   function openAddPhoto() {
-    if (topNotPlanted && topCrop) {
-      onAddPhotoFor(topCrop);
-    } else if (photoCrops.length > 1) {
+    if (photoCrops.length > 1) {
       setPhotoPickerOpen(true);
     } else if (photoCrops.length === 1) {
       (onTakePhotoFor ?? onAddPhotoFor)(photoCrops[0]);
@@ -522,7 +523,7 @@ export default function HomeScreen({
         ) : (
           <>
             {topCrop && topBucket && topNotPlanted ? (
-              <TouchableOpacity style={styles.taskCard} onPress={openAddPhoto} accessibilityRole="button">
+              <TouchableOpacity style={styles.taskCard} onPress={() => onAddPhotoFor(topCrop)} accessibilityRole="button">
                 <CropThumb crop={topCrop} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.taskTitle}>{`Plant the ${cropInSentence(topCrop)}`}</Text>
@@ -626,9 +627,9 @@ export default function HomeScreen({
         <View style={styles.buttonRow}>
           <PillButton label="Log a pick" variant="dark" icon="basket" onPress={onOpenAddHarvest} style={{ flex: 1 }} />
           <PillButton
-            label={topNotPlanted ? 'Plant it' : 'Add a photo'}
+            label="Add a photo"
             variant="outline"
-            icon={topNotPlanted ? 'sprout' : 'camera'}
+            icon="camera"
             onPress={openAddPhoto}
             style={{ flex: 1 }}
           />
@@ -658,7 +659,9 @@ export default function HomeScreen({
                   style={styles.pill}
                   onPress={() => {
                     setPhotoPickerOpen(false);
-                    (onTakePhotoFor ?? onAddPhotoFor)(c);
+                    // Let the sheet finish closing first: an alert shown
+                    // while it animates away can vanish on a real phone.
+                    setTimeout(() => (onTakePhotoFor ?? onAddPhotoFor)(c), 450);
                   }}
                   accessibilityRole="button"
                 >
