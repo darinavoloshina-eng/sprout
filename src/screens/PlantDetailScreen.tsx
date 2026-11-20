@@ -439,18 +439,21 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 12 },
   hero: { backgroundColor: colors.pine, borderRadius: 30, padding: 20, gap: 14 },
   heroBack: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
-  heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
+  // The photo stretches to the text column's height so the green box stays
+  // only as tall as the words beside it.
+  heroRow: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
   heroPhoto: {
-    width: 140,
-    height: 168,
-    borderTopLeftRadius: 70,
-    borderTopRightRadius: 70,
+    width: 100,
+    minHeight: 110,
+    alignSelf: 'stretch',
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
     borderBottomLeftRadius: 18,
     borderBottomRightRadius: 18,
     backgroundColor: colors.line,
   },
   heroPhotoEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.selectedBg },
-  heroText: { flex: 1, minWidth: 0, paddingBottom: 4 },
+  heroText: { flex: 1, minWidth: 0, justifyContent: 'flex-end', paddingVertical: 2 },
   heroEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pineFoot },
   heroName: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 40, color: colors.onPine, marginTop: 2 },
   heroChip: {

@@ -347,9 +347,10 @@ const styles = StyleSheet.create({
   iconCircle: { alignItems: 'center', justifyContent: 'center', flex: 0 },
   header: { marginBottom: space.lg },
   backWrap: { alignSelf: 'flex-start', marginBottom: space.md },
-  back: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine },
+  back: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine },
   headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginBottom: 4 },
+  // Same size and slot as the Back link, so titles line up on every screen.
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine, marginBottom: space.md },
   title: { fontFamily: fonts.heading, fontSize: 36, lineHeight: 40, color: colors.ink },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft, marginTop: 8 },
   pillButton: {

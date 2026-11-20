@@ -136,7 +136,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
           </View>
         ) : useCount && measure?.kind === 'scoop' ? (
           <View style={styles.pillRow}>
-            {(['handful', 'bowl', 'bigBowl'] as Scoop[]).map((sc) => (
+            {(['handful', 'bowl'] as Scoop[]).map((sc) => (
               <TouchableOpacity
                 key={sc}
                 style={[styles.pill, scoop === sc && styles.pillSelected]}

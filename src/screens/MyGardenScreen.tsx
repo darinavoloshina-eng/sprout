@@ -434,7 +434,7 @@ function seasonProgress(profile: GardenProfile, crop: CropKey, weeks: number | u
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 12 },
+  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   categoryDropdown: {
     flexDirection: 'row',

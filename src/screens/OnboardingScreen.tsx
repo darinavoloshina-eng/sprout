@@ -625,7 +625,7 @@ export default function OnboardingScreen({
             <Text style={styles.h1}>What sounds delicious?</Text>
             <Text style={styles.sub}>
               {showSuggestions && location
-                ? `All of these grow well near you right now.${existing?.isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}.`}`
+                ? `These grow well near you now.${existing?.isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}.`}`
                 : "Pick a few foods you'd love to eat from your garden. We'll show you when and how to grow each one."}
             </Text>
             {!existing?.isPro ? (
@@ -891,12 +891,13 @@ export default function OnboardingScreen({
 
             <View style={styles.payoffCard}>
               <Text style={styles.chartCaption}>What's next</Text>
-              <View style={{ gap: space.sm }}>
+              <View>
                 {previewCrops.length > 0 ? (
-                  previewCrops.map((c) => (
-                    <View key={c} style={styles.previewRow}>
-                      <CropIcon crop={c} size={34} />
-                      <View style={{ flex: 1 }}>
+                  previewCrops.map((c, idx) => (
+                    <View key={c} style={[styles.previewRow, idx > 0 && styles.previewBorder]}>
+                      <CropIcon crop={c} size={48} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.previewCrop}>{cropLabel(c)}</Text>
                         {(plantedWeeks[c] ?? 'w2') === 'w0' ? (
                           <>
                             <Text style={styles.previewTitle}>{plantingGuidanceFor(c, payoffFrost).headline}</Text>
@@ -1075,7 +1076,7 @@ export default function OnboardingScreen({
             <Text style={styles.sub}>
               {existing
                 ? 'Your plan is ready. This updates the garden already saved on your phone.'
-                : 'Your plan is ready and saves to your phone from here.'}
+                : 'Your plan is ready and saves to your phone.'}
             </Text>
 
             <TouchableOpacity
@@ -1412,11 +1413,13 @@ const styles = StyleSheet.create({
   skipText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.inkSoft, textAlign: 'center', paddingVertical: 14 },
   privacyLink: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: 'underline' },
 
-  payoffCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, marginTop: 4 },
-  chartCaption: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 10 },
-  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  previewTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
-  previewSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  payoffCard: { backgroundColor: colors.card, borderRadius: 24, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6, marginTop: 8 },
+  chartCaption: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 4 },
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
+  previewBorder: { borderTopWidth: 1, borderTopColor: colors.line },
+  previewCrop: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 23, color: colors.ink },
+  previewTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, lineHeight: 20, color: colors.pine, marginTop: 2 },
+  previewSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft, marginTop: 2 },
   estimateNote: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.selectedBg, borderRadius: 18, padding: 14, marginTop: 12 },
   estimateText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.ink },
   estimateBold: { fontFamily: fonts.bodyBold },

@@ -70,7 +70,7 @@ export default function RecipeScreen({
             <Text style={styles.gardenEyebrow}>From your garden</Text>
             {fromGarden.map((i, idx) => (
               <View key={`${idx}-${i.text}`} style={[styles.gardenRow, idx > 0 && styles.gardenBorder]}>
-                <CropIcon crop={ingredientCrop(i.text, recipe.crop)} size={34} />
+                <CropIcon crop={ingredientCrop(i.text, recipe.crop)} size={28} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.gardenText}>{i.text}</Text>
                   {i.from === 'tree' ? <Text style={styles.gardenSub}>From your tree</Text> : null}
@@ -82,7 +82,7 @@ export default function RecipeScreen({
 
         {pantry.length > 0 ? (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{fromGarden.length > 0 ? 'And from the kitchen' : "You'll need"}</Text>
+            <Text style={styles.cardTitle}>{fromGarden.length > 0 ? 'From the kitchen' : "You'll need"}</Text>
             {pantry.map((i, idx) => (
               <View key={`${idx}-${i.text}`} style={[styles.ingredientRow, idx > 0 && styles.rowBorder]}>
                 <View style={styles.bullet} />
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   rowBorder: { borderTopWidth: 1, borderTopColor: colors.line },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.pine },
   ingredientText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
-  gardenCard: { backgroundColor: colors.pine, borderRadius: 24, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  gardenCard: { backgroundColor: colors.pine, borderRadius: 20, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   gardenEyebrow: {
     fontFamily: fonts.bodyBold,
     fontSize: 12.5,
@@ -151,9 +151,9 @@ const styles = StyleSheet.create({
     color: colors.mustard,
     marginBottom: 6,
   },
-  gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
   gardenBorder: { borderTopWidth: 1, borderTopColor: 'rgba(246,235,221,0.18)' },
-  gardenText: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24, color: colors.onPine },
+  gardenText: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 21, color: colors.onPine },
   gardenSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 1 },
   stepRow: { flexDirection: 'row', gap: 12, paddingVertical: 8, alignItems: 'flex-start' },
   stepNum: {
