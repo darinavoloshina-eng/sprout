@@ -30,7 +30,10 @@ What changed from 1.1.0:
 
 ## Spanish (Mexico) localization: a second keyword field
 
-In App Store Connect: App Information > Localizations > add **Spanish (Mexico)**. The app is in
+In App Store Connect: open the 1.1.4 version page (it must say "Prepare for Submission"), click the
+language menu at the top right (it says "English (U.S.)"), and pick **Spanish (Mexico)** to add it.
+Keywords, description and screenshots go on that version page. Name and subtitle go on
+App Information (under General), with the same language menu at the top right. The app is in
 English, so keep the name and subtitle in English. People in Mexico see them, and they're accurate.
 
 - **Name:** GardenWise: Grow Your Own Food
