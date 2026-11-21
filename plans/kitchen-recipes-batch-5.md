@@ -200,31 +200,34 @@ freezes well, with no need to blanch.
 
 ---
 
-## 45. Green onions: Green onion and potato soup
-35 min · serves 4
+## 45. Green onions: Green goddess dip
+10 min · makes about 1 1/2 cups
 
-A gentle, creamy soup that uses a whole bunch of green onions, whites and greens. Cut them about an
-inch above the soil and they'll grow back for another round.
+A cool, herby dip that uses a whole bunch of green onions, whites and greens. Cut them about an inch
+above the soil and they'll grow back for another round.
 
 **You'll need**
-- 2 bunches green onions, about 12 *(from your garden)*
-- 2 tablespoons butter
-- 1 lb potatoes, peeled and diced
-- 4 cups vegetable or chicken stock
-- 1/2 cup sour cream, plus a little to serve
+- 1 bunch green onions, about 6 *(from your garden)*
+- 1 cup Greek yogurt or sour cream
+- 1/4 cup mayonnaise
+- A big handful of soft herbs: parsley, basil, dill or tarragon
+- 1 small garlic clove
+- 1 lemon
 - Salt and black pepper
+- Vegetables, crackers or bread, to serve
 
 **Make it**
 1. Slice the green onions. Keep a small handful of the dark green tops aside for the top.
-2. Melt the butter in a pot and cook the rest of the onions gently for 5 minutes, until soft.
-3. Add the potatoes and stock. Simmer 15 to 20 minutes, until the potatoes are very soft.
-4. Blend until smooth, then stir in the sour cream and season well. Serve warm or chilled, topped
-   with the green onions you kept back.
+2. Blend the rest with the yogurt, mayonnaise, herbs, garlic, the juice of half the lemon and a good
+   pinch of salt until smooth and pale green.
+3. Taste and add more lemon or salt. Chill 20 minutes if you have time; the flavor settles.
+4. Spoon into a bowl, scatter the green onions you kept back, and serve with vegetables, crackers or
+   bread.
 
 **Keep it:** Stand them in a glass with an inch of water in the fridge, or wrap them in a damp paper
-towel in a bag. They keep about a week. The soup keeps 4 days.
+towel in a bag. They keep about a week. The dip keeps 4 days.
 
-**Reminder:** Your green onions are ready to cut / A silky green onion and potato soup, as good cold as it is warm. Read full recipe...
+**Reminder:** Your green onions are ready to cut / A cool, herby green goddess dip, bright with lemon. Read full recipe...
 
 **Photo:** Green onion.jpg
 
@@ -476,31 +479,30 @@ for up to 5 days.
 
 ---
 
-## 54. Pears: Pear, brie and walnut flatbread
-25 min · serves 4
+## 54. Pears: Pears, brie and walnuts with honey
+10 min · serves 4
 
-Thin slices of pear turn soft and jammy against melting brie. Pick pears while still firm and let
-them ripen indoors; ripened on the tree, they go gritty.
+A simple plate where ripe pear does the work: sweet and juicy against creamy brie and toasty
+walnuts. Pick pears while still firm and let them ripen indoors; ripened on the tree, they go gritty.
 
 **You'll need**
-- 2 pears, thinly sliced *(from your tree)*
-- 1 store-bought pizza dough or flatbread
-- 6 oz brie, sliced
-- A handful of walnuts, roughly broken
-- 1 small sprig of rosemary, leaves finely chopped
-- 1 tablespoon olive oil
-- Honey, to drizzle
+- 2 ripe pears *(from your tree)*
+- 6 oz brie, at room temperature
+- A handful of walnuts
+- 1 to 2 tablespoons honey
+- A few rosemary or thyme leaves (optional)
+- Flaky salt and black pepper
 
 **Make it**
-1. Heat the oven to 475°F. Stretch the dough thin on a lined sheet pan and brush it with the oil.
-2. Lay the brie and pears over it, then scatter the walnuts and rosemary.
-3. Bake 10 to 14 minutes, until the crust is golden and the cheese bubbles.
-4. Drizzle with a little honey and cut into pieces.
+1. Toast the walnuts in a dry pan for 3 to 4 minutes, until they smell nutty. Break them up roughly.
+2. Core the pears and cut them into thin slices. Cut the brie into slices.
+3. Lay the pears and brie on a plate, scatter the walnuts and herbs, and drizzle with honey.
+4. Finish with a pinch of salt and a grind of pepper. Serve with bread or crackers.
 
-**Keep it:** Keep firm pears in the fridge for weeks. Ripen them on the counter for a few days; they're
-ready when the neck gives a little when pressed.
+**Keep it:** Keep firm pears in the fridge for weeks. Ripen them on the counter for a few days;
+they're ready when the neck gives a little when pressed.
 
-**Reminder:** Your pears are almost ready / A crisp flatbread with sweet pear, melting brie and walnuts. Read full recipe...
+**Reminder:** Your pears are almost ready / Sweet pear, creamy brie and toasted walnuts with a drizzle of honey. Read full recipe...
 
 **Photo:** pears.jpg
 
