@@ -139,8 +139,10 @@ Suggested schedule: **Jan 10 to Feb 9** (peppers and onions go in early), then a
 - **Deep link:** none (opens the app normally)
 - **Event card media (16:9):** `app-store/event-seed-starting-1920x1080.jpg` (no text on it, as Apple
   asks: it shows the name and description itself)
-- **Event details page media (9:16):** use App Store screenshot 3 ("Never started a seed?"),
-  `app-store/screenshots/warm-and-bold/GardenWise-6.9in-3.jpg`
+- **Event details page media (9:16, 1080x1920):** `app-store/event-details-1080x1920.jpg` (four
+  produce cards on pine, no text; the bottom third is left empty for Apple's name and description)
+- **Publish date:** Dec 27, 9:00 AM (14 days before the start, so the event shows as "Upcoming")
+- **Event start:** Jan 10, 12:00 AM. **Event end:** Feb 9, 11:59 PM
 
 ## Apple Search Ads (optional, small budget)
 
