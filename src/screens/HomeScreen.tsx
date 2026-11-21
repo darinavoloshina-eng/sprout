@@ -853,11 +853,13 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, gap: 10 },
   hero: {
     backgroundColor: colors.pine,
-    borderRadius: 30,
-    paddingHorizontal: 22,
-    paddingTop: 20,
-    paddingBottom: 22,
-    gap: 10,
+    // Smaller and calmer than build 35 (TestFlight 2026-11-20: the big
+    // headline and box felt overwhelming).
+    borderRadius: 24,
+    paddingHorizontal: 18,
+    paddingTop: 15,
+    paddingBottom: 16,
+    gap: 7,
     marginBottom: 6,
   },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
@@ -865,8 +867,8 @@ const styles = StyleSheet.create({
   heroWeather: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   heroWeatherText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onPine },
   heroWeatherHL: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot },
-  heroTitle: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 41, color: colors.onPine },
-  heroNote: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.pineFoot },
+  heroTitle: { fontFamily: fonts.heading, fontSize: 27, lineHeight: 31, color: colors.onPine },
+  heroNote: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.pineFoot },
   heroChip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

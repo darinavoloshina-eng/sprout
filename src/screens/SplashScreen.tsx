@@ -90,7 +90,7 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
         }}
       >
         <View style={styles.owlCircle}>
-          <OwlMark size={78} />
+          <OwlMark size={52} />
         </View>
         <Text style={styles.wordmark}>GardenWise</Text>
       </Animated.View>
@@ -99,10 +99,12 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
 }
 
 const styles = StyleSheet.create({
+  // Smaller mark and wordmark read quieter and more upscale
+  // (TestFlight 2026-11-20).
   owlCircle: {
-    width: 128,
-    height: 128,
-    borderRadius: 64,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: colors.onPine,
     alignItems: 'center',
     justifyContent: 'center',
@@ -125,9 +127,10 @@ const styles = StyleSheet.create({
   // for either font sidesteps the reflow entirely.
   wordmark: {
     fontFamily: fonts.heading,
-    fontSize: 42,
+    fontSize: 28,
+    letterSpacing: 0.3,
     color: colors.onPine,
-    marginTop: space.lg,
+    marginTop: space.md,
     width: 300,
     textAlign: 'center',
   },

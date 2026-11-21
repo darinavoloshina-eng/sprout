@@ -212,7 +212,7 @@ export default function LogScreen({
           <Text style={styles.totalSub}>
             {totalLbs > 0
               ? `${formatWeightLbs(season.lbs, units)} from ${cropCount} ${cropCount === 1 ? 'crop' : 'crops'}. What it would cost to buy at the store.`
-              : 'Log what you pick, even a few leaves, and watch the season add up.'}
+              : 'Each time you pick something, log it here and watch your season add up.'}
           </Text>
           {season.dollars > 0 ? (
             <View style={styles.totalButtons}>
