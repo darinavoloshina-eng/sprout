@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as StoreReview from 'expo-store-review';
 import * as Notifications from 'expo-notifications';
 import { isReviewMoment } from './src/reviewPrompt';
-import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
+import { Linking, SafeAreaView, StatusBar, StyleSheet } from 'react-native';
 import { useFonts } from 'expo-font';
 import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display';
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
@@ -349,6 +349,27 @@ export default function App() {
       setScreen(profile ? 'home' : 'onboarding');
     }
   }, [profileLoaded, fontsLoaded, splashDone, screen, profile]);
+
+  // Deep links (io.gardenwise.app://seed-starting, used by the App Store
+  // In-App Event). Held until a garden exists and the splash is done, the
+  // same way a recipe notification waits. Unknown paths just open the app.
+  const [pendingSeedGuide, setPendingSeedGuide] = useState(false);
+  useEffect(() => {
+    const handle = (url: string | null) => {
+      if (url && /seed-?starting/i.test(url)) setPendingSeedGuide(true);
+    };
+    Linking.getInitialURL().then(handle).catch(() => {});
+    const sub = Linking.addEventListener('url', (e) => handle(e.url));
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    if (pendingSeedGuide && profile && screen !== 'splash' && screen !== 'onboarding') {
+      openSeedGuide('home');
+      setPendingSeedGuide(false);
+    }
+    // openSeedGuide is a plain function redefined each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSeedGuide, profile, screen]);
 
   useEffect(() => {
     if (pendingRecipe && profile && screen !== 'splash' && screen !== 'onboarding') {

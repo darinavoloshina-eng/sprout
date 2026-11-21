@@ -594,3 +594,68 @@ tree for weeks once ripe. The candied kumquats keep a month in the fridge.
 **Reminder:** Your kumquats are ripening / Glossy candied kumquats, sweet and tart, for yogurt, cheese or tea. Read full recipe...
 
 **Photo:** kumquat.jpg
+
+---
+
+## 58. Rosemary: Crispy rosemary potatoes
+50 min · serves 4
+
+Rosemary and potatoes are a classic for a reason: the oil carries the piney scent into every crisp
+edge. Snip soft green tips rather than woody stems; the plant keeps growing all year.
+
+**You'll need**
+- 2 sprigs of rosemary, plus 1 to serve *(from your garden)*
+- 2 lb small potatoes, halved
+- 3 tablespoons olive oil
+- 3 garlic cloves, lightly crushed
+- Flaky salt and black pepper
+
+**Make it**
+1. Heat the oven to 425°F. Boil the potatoes in salted water for 8 minutes, until just tender at the
+   edges. Drain and let them steam dry for a few minutes.
+2. Strip the leaves from 2 sprigs of rosemary and chop them roughly.
+3. Toss the potatoes with the oil, chopped rosemary, garlic and a good pinch of salt. Spread them
+   cut-side down on a sheet pan.
+4. Roast 30 to 35 minutes, until deep golden and crisp. Finish with flaky salt, pepper and the last
+   sprig of rosemary.
+
+**Keep it:** Rosemary keeps 2 weeks wrapped in a damp paper towel in the fridge, or hang sprigs
+upside down in a dry spot to dry them.
+
+**Reminder:** Your rosemary is ready to snip / Golden, crispy potatoes roasted with fresh rosemary and garlic. Read full recipe...
+
+**Photo:** rosemary.jpg
+
+---
+
+## 59. Mint: Fresh mint tea
+5 min · serves 2
+
+The simplest way to use a mint patch, and mint always needs using. Pick the top few leaves of each
+stem; it grows back bushier.
+
+**You'll need**
+- A big handful of mint sprigs *(from your garden)*
+- 2 cups just-boiled water
+- Honey, to taste (optional)
+- A slice of lemon (optional)
+
+**Make it**
+1. Rinse the mint and bruise the leaves gently in your hands to wake up the oils.
+2. Put it in a teapot or two glasses and pour over the hot water.
+3. Steep 5 minutes, until pale gold. Sweeten with a little honey and add lemon if you like.
+
+**Keep it:** Stand stems in a glass of water on the counter like flowers, or wrap them in a damp paper
+towel in the fridge. They keep about a week.
+
+**Reminder:** Your mint is ready to pick / A calm cup of fresh mint tea, straight from the garden. Read full recipe...
+
+**Photo:** mint.jpg
+
+---
+
+## Changes to earlier recipes (new photos, 2026-11-21)
+
+- **Strawberries:** now "Strawberries with sour cream and sugar" (was honey and black pepper).
+- **Lemon:** now "Lemon pasta with parmesan and basil" (was lemon curd).
+- **Radishes:** new photo, same recipe (butter and flaky salt).

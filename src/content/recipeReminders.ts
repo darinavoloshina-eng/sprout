@@ -1,6 +1,6 @@
 // recipeReminders.ts
 // The "almost ready" notification for each star recipe, as written and
-// approved with the recipes (plans/kitchen-recipes-batch-1..4.md,
+// approved with the recipes (plans/kitchen-recipes-batch-1..5.md,
 // "Reminder:" lines). Title, then a line that leads with flavor.
 
 import { CropKey } from '../engines/scheduleEngine';
@@ -13,7 +13,7 @@ export const RECIPE_REMINDERS: Partial<Record<CropKey, { title: string; body: st
   basil: { title: "Your basil is ready to pick", body: "Fresh basil pesto twirled through spaghetti. Dinner's almost ready." },
   beans: { title: "Your green beans are almost ready", body: "Blistered, nutty green beans with golden garlic." },
   peppers: { title: "Your peppers are almost ready", body: "Sweet, blistered peppers, soft and a little smoky." },
-  strawberries: { title: "Your strawberries are ripening", body: "Juicy strawberries with honey and a crack of black pepper. Dessert's almost ready." },
+  strawberries: { title: "Your strawberries are ripening", body: "Juicy strawberries with cool sour cream and a sprinkle of sugar. Dessert's almost ready." },
   kale: { title: "Your kale is ready to pick", body: "Creamy, lemony kale with warm crispy chickpeas." },
   radishes: { title: "Your radishes are ready to pull", body: "Crisp, peppery radishes with soft butter and flaky salt." },
   carrots: { title: "Your carrots are almost ready", body: "Sweet roasted carrots with salty feta and pistachios." },
@@ -26,8 +26,8 @@ export const RECIPE_REMINDERS: Partial<Record<CropKey, { title: string; body: st
   brusselssprouts: { title: "Your Brussels sprouts are almost ready", body: "Crispy, nutty sprouts with a glossy honey finish." },
   arugula: { title: "Your arugula is ready to pick", body: "Peppery greens, sweet tomatoes and shaved parmesan. Lunch is almost ready." },
   bokchoy: { title: "Your bok choy is ready to pick", body: "Smoky, charred bok choy with garlic and soy." },
-  lemon: { title: "Your lemons are ripening", body: "Silky, tangy lemon curd from your own tree." },
-  turnips: { title: "Your turnips are ready to pull", body: "Sweet, glossy roasted turnips with honey and thyme." },
+  lemon: { title: "Your lemons are ripening", body: "Silky lemon pasta with parmesan and basil. Dinner's almost ready." },
+  turnips: { title: "Your turnips are almost ready", body: "Silky, buttery turnip purée, lighter than mash, with a gentle peppery edge." },
   beets: { title: "Your beets are almost ready", body: "Deep ruby borscht with sour cream and dill. Dinner's almost ready." },
   squash: { title: "Your squash is ready to pick", body: "Golden squash wedges under nutty brown butter and sage." },
   onions: { title: "Your onions are ready to pick", body: "Sticky, sweet onions roasted whole in a balsamic glaze." },
@@ -44,4 +44,24 @@ export const RECIPE_REMINDERS: Partial<Record<CropKey, { title: string; body: st
   celery: { title: "Your celery is almost ready", body: "Cool, crunchy celery and cucumber with lots of fresh parsley. Salad's almost ready." },
   avocado: { title: "Your avocados are almost ready", body: "Creamy avocado halves filled with tomato, feta and pomegranate." },
   cantaloupe: { title: "Your cantaloupe is almost ready", body: "Sweet, smoky grilled melon with lime and a little chili." },
+  corn: { title: "Your corn is almost ready", body: "Sweet corn roasted until it curls, brushed with smoky butter and lime." },
+  pumpkin: { title: "Your pumpkin is almost ready", body: "A silky roasted pumpkin soup, sweet and deep, finished with a swirl of cream." },
+  watermelon: { title: "Your watermelon is almost ready", body: "Ice-cold watermelon with salty feta, mint and lime." },
+  tomatillos: { title: "Your tomatillos are almost ready", body: "Smoky, tangy salsa verde from the broiler, made for a bowl of chips." },
+  asparagus: { title: "Your asparagus is almost ready", body: "Tender spring spears roasted with bursting tomatoes and a squeeze of lemon." },
+  rhubarb: { title: "Your rhubarb is ready to pull", body: "Tart rhubarb and sweet strawberries baked in a crisp, golden galette." },
+  greenonions: { title: "Your green onions are ready to cut", body: "A cool, herby green goddess dip, bright with lemon." },
+  collards: { title: "Your collards are ready to pick", body: "Tender collard leaves rolled around herby rice and simmered with lemon." },
+  kohlrabi: { title: "Your kohlrabi is almost ready", body: "Crisp, juicy kohlrabi in a bright lemon salad with radishes." },
+  dill: { title: "Your dill is ready to snip", body: "Eggs fried crisp on a bed of fresh dill and tomatoes." },
+  raspberries: { title: "Your raspberries are ripening", body: "Creamy cheesecake jars layered with a quick raspberry sauce. No oven needed." },
+  blackberries: { title: "Your blackberries are ripening", body: "Sweet blackberries and salty feta with olive oil and a little chili heat." },
+  figs: { title: "Your figs are almost ripe", body: "Soft figs on ricotta toast with honey and thyme." },
+  peach: { title: "Your peaches are almost ripe", body: "Grilled peaches with whipped ricotta, crispy bacon and honey." },
+  pear: { title: "Your pears are almost ready", body: "Sweet pear, creamy brie and toasted walnuts with a drizzle of honey." },
+  cherry: { title: "Your cherries are almost ripe", body: "A stack of pancakes under warm, glossy cherry compote." },
+  pomegranate: { title: "Your pomegranates are ripening", body: "Creamy yogurt jars with granola and bright, juicy pomegranate seeds." },
+  kumquat: { title: "Your kumquats are ripening", body: "Glossy candied kumquats, sweet and tart, for yogurt, cheese or tea." },
+  rosemary: { title: "Your rosemary is ready to snip", body: "Golden, crispy potatoes roasted with fresh rosemary and garlic." },
+  mint: { title: "Your mint is ready to pick", body: "A calm cup of fresh mint tea, straight from the garden." },
 };
