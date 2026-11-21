@@ -88,15 +88,20 @@ p { margin: 0; }
 .hero-art .arch-a { position: absolute; left: 0; top: 70px; width: 230px; height: 300px; }
 .hero-art .arch-b { position: absolute; left: 30px; top: 390px; width: 190px; height: 230px; }
 .hero-art .chip { position: absolute; z-index: 3; }
-.hero-art .chip-1 { left: 6%; top: 18px; }
-.hero-art .chip-2 { right: 0; bottom: 70px; }
+.hero-art .chip-1 { right: -60px; top: 196px; }
 
 /* ---------- produce strip ---------- */
 .produce { background: var(--cream); padding-block: 40px 0; }
 .produce-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-.produce-row .arch { aspect-ratio: 3 / 4; }
-.produce-row figcaption { text-align: center; font-weight: 700; font-size: 15px; margin-top: 10px; }
-.produce-row figure { margin: 0; }
+/* colored cards, like the crop cards in the app (and App Store shot 1) */
+.produce-row figure { margin: 0; background: var(--card); border-radius: 22px; padding: 12px 12px 14px; }
+.produce-row figure:nth-child(6n+1) { background: var(--pine); color: var(--cream); }
+.produce-row figure:nth-child(6n+2) { background: var(--mustard); }
+.produce-row figure:nth-child(6n+3) { background: var(--blush); }
+.produce-row figure:nth-child(6n+4) { background: var(--pea); }
+.produce-row figure:nth-child(6n+6) { background: var(--mustard); }
+.produce-row .arch { aspect-ratio: 1 / 1; box-shadow: none; }
+.produce-row figcaption { font-family: var(--serif); font-size: 21px; line-height: 1.1; margin-top: 10px; padding-left: 4px; }
 
 /* ---------- why ---------- */
 .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -178,8 +183,14 @@ p { margin: 0; }
 .cta-band .eyebrow { color: var(--mustard); }
 .cta-band h2 { max-width: 820px; margin: 0 auto; }
 .cta-band .store-badge { display: inline-block; margin-top: 32px; }
-.cta-arches { display: flex; justify-content: center; gap: 16px; margin-top: 52px; }
-.cta-arches .arch { width: 120px; height: 160px; }
+.cta-arches { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 52px; }
+/* colored cards, like the crop row near the top */
+.cta-arches figure { margin: 0; width: 150px; border-radius: 22px; padding: 10px 10px 12px; text-align: left; color: var(--ink); background: var(--mustard); }
+.cta-arches figure:nth-child(2) { background: var(--blush); }
+.cta-arches figure:nth-child(3) { background: var(--pea); }
+.cta-arches figure:nth-child(4) { background: var(--card); }
+.cta-arches .arch { width: 100%; aspect-ratio: 1 / 1; height: auto; box-shadow: none; }
+.cta-arches figcaption { font-family: var(--serif); font-size: 19px; line-height: 1.1; margin-top: 8px; padding-left: 3px; }
 .tips-lead { margin-top: 40px; color: var(--foot); }
 .waitlist { max-width: 480px; margin: 14px auto 0; }
 .waitlist-row { display: flex; gap: 10px; }
@@ -216,9 +227,11 @@ p { margin: 0; }
   .hero-art .phone { width: 250px; transform: translateX(-30%); }
   .hero-art .arch-a { width: 160px; height: 220px; top: 90px; }
   .hero-art .arch-b { width: 140px; height: 170px; top: 330px; left: 0; }
-  .hero-art .chip-2 { right: auto; left: 0; bottom: 40px; }
-  .produce-row { grid-template-columns: repeat(6, 150px); overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
-  .produce-row figure { scroll-snap-align: start; }
+  .hero-art .chip-1 { right: 0; top: 146px; }
+  /* all six cards in two rows of three, so none are cut off at the edge */
+  .produce-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .produce-row figure { padding: 7px 7px 9px; border-radius: 16px; }
+  .produce-row figcaption { font-size: 15px; margin-top: 7px; padding-left: 2px; }
   .why-grid, .zone-grid, .care-grid, .recipe-pair { grid-template-columns: minmax(0, 1fr); }
   .chip { white-space: normal; }
   .feature-art { gap: 14px; }
@@ -227,5 +240,7 @@ p { margin: 0; }
   .feature-art .phone::after { top: 12px; width: 52px; height: 15px; }
   .feature-art .phone:nth-child(2) { margin-top: 40px; }
   .waitlist-row { flex-direction: column; }
-  .cta-arches .arch { width: 84px; height: 112px; }
+  .cta-arches { gap: 10px; }
+  .cta-arches figure { width: calc((100% - 20px) / 3); padding: 7px 7px 9px; border-radius: 16px; }
+  .cta-arches figcaption { font-size: 15px; margin-top: 7px; padding-left: 2px; }
 }
