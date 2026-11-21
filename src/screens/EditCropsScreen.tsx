@@ -25,7 +25,7 @@
 // combined catalog at this point — they no longer gate visibility.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { PlantedBackdate } from '../engines/alertsEngine';
 import { GardenProfile } from '../types';
@@ -268,8 +268,17 @@ export default function EditCropsScreen({
   // Everyone browses the full catalog now — free is a cap on how many
   // crops total, not which specific ones are visible. See atFreeLimit
   // above for where that cap actually bites.
+  // Search (TestFlight note 2026-11-21: scrolling ~70 crops is slow). A
+  // search looks through every crop, whatever category is picked.
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const matchesQuery = (c: CropKey) => {
+    if (!q) return true;
+    const label = cropLabel(c).toLowerCase();
+    return label.includes(q) || label.split(/\s+/).some((w) => w.startsWith(q)) || c.includes(q.replace(/\s+/g, ''));
+  };
   const visibleCrops = [...FREE_CROPS, ...PRO_CROPS]
-    .filter((c) => (category === 'all' || CROP_CATEGORY[c] === category) && isOfferedCrop(c, profile.crops))
+    .filter((c) => (q ? true : category === 'all' || CROP_CATEGORY[c] === category) && isOfferedCrop(c, profile.crops) && matchesQuery(c))
     .sort((a, b) => cropLabel(a).localeCompare(cropLabel(b)));
 
   const suggestToggle = (
@@ -301,7 +310,7 @@ export default function EditCropsScreen({
 
   return (
     <View style={styles.screen}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Opened on the suggestions and then browsed: Back returns to them first. */}
         <ScreenHeader
           onBack={() => (openOnSuggestions && !showSuggestions ? setShowSuggestions(true) : onBack())}
@@ -341,8 +350,32 @@ export default function EditCropsScreen({
         ) : null}
         {suggestToggle}
 
+        <View style={[styles.searchBox, showSuggestions && styles.hidden]}>
+          <LineIcon name="search" size={18} color={colors.inkSoft} strokeWidth={2.2} />
+          <TextInput
+            style={styles.searchInput}
+            value={query}
+            onChangeText={(t) => {
+              setQuery(t);
+              setCategoryMenuOpen(false);
+            }}
+            placeholder="Search crops"
+            placeholderTextColor={colors.inkSoft}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            clearButtonMode="never"
+            accessibilityLabel="Search crops"
+          />
+          {query ? (
+            <TouchableOpacity onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+              <LineIcon name="close" size={16} color={colors.inkSoft} strokeWidth={2.4} />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+
         <TouchableOpacity
-          style={[styles.categoryDropdown, showSuggestions && styles.hidden]}
+          style={[styles.categoryDropdown, (showSuggestions || !!q) && styles.hidden]}
           onPress={() => setCategoryMenuOpen((o) => !o)}
           accessibilityRole="button"
           accessibilityLabel={`Category: ${activeCategoryOption.label}`}
@@ -352,7 +385,7 @@ export default function EditCropsScreen({
           <Text style={styles.categoryDropdownChevron}>{categoryMenuOpen ? '▴' : '▾'}</Text>
         </TouchableOpacity>
 
-        {categoryMenuOpen && !showSuggestions ? (
+        {categoryMenuOpen && !showSuggestions && !q ? (
           <View style={styles.categoryMenu}>
             {categoryOptions.map((opt, i) => {
               const sel = opt.key === category;
@@ -374,6 +407,10 @@ export default function EditCropsScreen({
               );
             })}
           </View>
+        ) : null}
+
+        {q && visibleCrops.length === 0 && !showSuggestions ? (
+          <Text style={styles.searchEmpty}>No crops match "{query.trim()}". Try a shorter word, like "bean" or "berry".</Text>
         ) : null}
 
         <View style={[styles.cropGrid, showSuggestions && styles.hidden]}>
@@ -494,6 +531,19 @@ const styles = StyleSheet.create({
   suggestSmall: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
   suggestLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.pine, marginTop: 1 },
   suggestChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.pine },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 46,
+    paddingHorizontal: 16,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    borderRadius: radius.pill,
+  },
+  searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.ink, paddingVertical: 10 },
+  searchEmpty: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.inkSoft, paddingHorizontal: 4 },
   categoryDropdown: {
     flexDirection: 'row',
     alignItems: 'center',
