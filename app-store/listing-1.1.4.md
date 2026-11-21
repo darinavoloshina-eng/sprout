@@ -69,6 +69,55 @@ A whole new look, and a kitchen to go with your garden.
 • Lots of small fixes and polish
 ```
 
+## Description (2547/4000), updated for 1.1.4
+
+Not searched, but it's what people read before downloading. Changes from 1.1.0: 69 crops, warm-night
+seed timing, "Rained? Skip watering", logging by count/handful/weight with store prices, recipes and
+storage, dated notes.
+
+```
+Grow your own food. Start with a seed. End with a meal.
+
+GardenWise is the garden planner for anyone who wants to grow their own vegetables, herbs, and fruit, even if you've never grown anything before. Tell it where you live and what you'd like to grow. It tells you what to plant, when to start seeds, and what to do each week, all timed to the real frost history in your backyard, not a generic zone map.
+
+KNOW WHAT TO GROW
+• Suggestions for what grows well where you live, sorted by when to plant
+• 69 crops: vegetables, herbs, berries, and fruit trees, from tomatoes and kale to lemons and figs
+• Spring and fall planting windows worked out from your local frost dates
+
+START WITH A SEED
+• Start-indoors, harden-off, and transplant dates for every crop
+• Warm-weather crops wait for warm nights, not just the last frost
+• Seed Starting 101: what you need and how to do it, in five short steps
+• Buying seedlings instead? Skip the indoor steps with one tap
+
+GROW MORE FOOD
+• A watering plan for your bed size, sun, and drip or hand watering. Rained? Skip watering.
+• Feeding reminders for each crop, with an organic fertilizer suggestion
+• Frost alerts that name exactly which plants to cover tonight
+• Diagnose a plant: a quick step-by-step check when something looks wrong, and what to do about it
+
+END WITH A MEAL
+• Harvest alerts so you pick at the right time
+• Log a pick by count, by the handful, or by weight, and see what it would cost at the store
+• A simple recipe for each crop, plus how to keep it fresh
+• Dated garden notes and photos, to look back on next year
+
+REMINDERS THAT DON'T NAG
+• A notification only on days there's a real job to do
+• Nothing due? No notification
+
+FREE AND PRO
+GardenWise is free for up to four crops, with every feature included: suggestions for what to grow, planting and seed-starting dates, a watering plan, reminders to feed, protect, and harvest, Diagnose a plant, recipes, and your harvest log.
+
+GardenWise Pro removes the four-crop limit, so you can grow everything you want, including apples, citrus, figs, olives, and avocado. Pro is available monthly or yearly, each starting with a 14-day free trial, or as a one-time lifetime purchase.
+
+After the free trial, subscriptions are charged to your Apple ID account and renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your Apple ID settings.
+
+Privacy Policy: https://gardenwise.io/privacy.html
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
 ## In-App Event: seed-starting season
 
 In App Store Connect: your app > In-App Events > Create. An event gets its own card in search
