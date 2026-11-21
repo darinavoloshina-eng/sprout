@@ -396,7 +396,8 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   // Same size and slot as the Back link, so titles line up on every screen.
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine, marginBottom: space.md },
-  title: { fontFamily: fonts.heading, fontSize: 36, lineHeight: 40, color: colors.ink },
+  // Same size as the Calendar month title, so page titles match (TestFlight 2026-11-21).
+  title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft, marginTop: 8 },
   pillButton: {
     minHeight: 54,

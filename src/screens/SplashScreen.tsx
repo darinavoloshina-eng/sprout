@@ -22,7 +22,7 @@
 // any device scale with nothing extra to ship.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, space } from '../theme';
 import { OwlMark } from '../components/OwlMark';
 
@@ -95,6 +95,38 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
         <Text style={styles.wordmark}>GardenWise</Text>
       </Animated.View>
     </View>
+  );
+}
+
+/** The splash, drawn on top of the first real screen and dissolving away.
+ * Swapping straight from the green splash to Home read as a flash
+ * (TestFlight 2026-11-21), so App.tsx shows the next screen underneath
+ * this and lets it fade through. The mark drifts up and fades a little
+ * ahead of the green so it doesn't linger as a ghost. */
+export function SplashFadeOut({ onGone }: { onGone: () => void }) {
+  const fade = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: 0,
+      duration: 520,
+      easing: Easing.inOut(Easing.quad),
+      useNativeDriver: true,
+    }).start(() => onGone());
+    // Runs once on mount; see the note in SplashScreen above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const markOpacity = fade.interpolate({ inputRange: [0.4, 1], outputRange: [0, 1], extrapolate: 'clamp' });
+  const markLift = fade.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] });
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.screen, { opacity: fade }]}>
+      <StatusBar barStyle="light-content" />
+      <Animated.View style={{ opacity: markOpacity, transform: [{ translateY: markLift }], alignItems: 'center' }}>
+        <View style={styles.owlCircle}>
+          <OwlMark size={52} />
+        </View>
+        <Text style={styles.wordmark}>GardenWise</Text>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

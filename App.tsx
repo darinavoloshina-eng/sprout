@@ -6,7 +6,7 @@ import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
 import { useFonts } from 'expo-font';
 import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display';
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
-import SplashScreen from './src/screens/SplashScreen';
+import SplashScreen, { SplashFadeOut } from './src/screens/SplashScreen';
 import RecipeScreen from './src/screens/RecipeScreen';
 import { formatDollars, pickValue } from './src/engines/kitchenEngine';
 import NicePickScreen from './src/screens/NicePickScreen';
@@ -242,6 +242,9 @@ export default function App() {
   // both, so a slow load holds the brand screen a little longer instead of
   // cutting away mid-animation, and a fast load doesn't skip the beat.
   const [splashDone, setSplashDone] = useState(false);
+  // After the splash, its fade-out layer stays on top of the first screen
+  // until it has dissolved (see SplashFadeOut).
+  const [splashFading, setSplashFading] = useState(true);
   const [selectedCrop, setSelectedCrop] = useState<CropKey | null>(null);
   // Set when the plant check is opened from a plant's page (see
   // PlantDetailScreen's onDiagnose), so it starts on that crop and Back
@@ -572,6 +575,7 @@ export default function App() {
   }
 
   return (
+    <>
     <SafeAreaView
       style={[styles.container, screen === 'onboarding' && welcomeShowing && { backgroundColor: colors.pine }]}
     >
@@ -903,6 +907,8 @@ export default function App() {
         </SafeAreaView>
       )}
     </SafeAreaView>
+    {splashFading && <SplashFadeOut onGone={() => setSplashFading(false)} />}
+    </>
   );
 }
 

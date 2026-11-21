@@ -426,7 +426,8 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   totalCard: { backgroundColor: colors.mustard, borderRadius: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
   totalEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sevFyiText },
-  totalTitle: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 41, color: colors.ink, marginTop: 6 },
+  // Page-title size (32, like Calendar), not bigger (TestFlight 2026-11-21).
+  totalTitle: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink, marginTop: 6 },
   totalSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.sevFyiText, marginTop: 8 },
   totalButtons: { flexDirection: 'row', gap: 8, marginTop: 14 },
   sectionTitle: { fontFamily: fonts.heading, fontSize: 23, color: colors.ink, marginTop: 6 },
