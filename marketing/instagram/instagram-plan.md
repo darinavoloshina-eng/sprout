@@ -15,11 +15,13 @@ What to plant, when & how, for where you live
 - **Link:** https://gardenwise.io/?ref=instagram (the ?ref=instagram part tags waitlist signups that came from Instagram)
 - **Category:** App Page (Business or Creator account)
 
-## About highlight ("Grow your own food" version)
-Files in highlight-about/: about-1.jpg … about-5.jpg (stories, 1080×1920) and about-cover.jpg (unchanged). The launch-era set is in highlight-about/previous-launch/.
-1. Post about-1 to about-5 as stories, in order.
-2. On about-5, optionally add a Link sticker → https://gardenwise.io/?ref=instagram, below "Tap the link in our bio".
-3. Open the About highlight → ⋯ → Edit highlight → under Selected, untick the old five → under Stories, tick the new five → Done. The cover stays.
+## About highlight ("New look" version, 2026-11-22)
+Files in highlight-about/: about-1.jpg … about-6.jpg (stories, 1080×1920) and a new about-cover.jpg (owl on pine). The 2026-11-11 set is in highlight-about/previous-2026-11-11/.
+1. about-1: the announcement ("First, we made it work. Then we made it beautiful.").
+2. about-2: what GardenWise is (Today screen, "Rained? Skip watering").
+3. about-3: seed starting. 4. about-4: NEW, recipes. 5. about-5: NEW, harvest log. 6. about-6: download.
+Post them as stories in order. On about-6, optionally add a Link sticker → https://gardenwise.io/?ref=instagram below "Tap the link in our bio".
+Then open the About highlight → ⋯ → Edit highlight → untick the old stories → tick the new six → Edit cover → pick about-cover.jpg from your camera roll → Done.
 
 ## The grid: post in this order
 Instagram shows the newest post top-left, so post 1 goes first and ends up bottom-right. Post all nine in one sitting, in order, so the puzzle lines up. Upload at full 3:4 size (don't crop to square or 4:5). Five hashtags per post (Instagram's current limit).
