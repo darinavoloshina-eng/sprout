@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as StoreReview from 'expo-store-review';
 import * as Notifications from 'expo-notifications';
-import { isReviewMoment } from './src/reviewPrompt';
+import { reviewMomentKind } from './src/reviewPrompt';
 import { Linking, SafeAreaView, StatusBar, StyleSheet } from 'react-native';
 import { useFonts } from 'expo-font';
 import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display';
@@ -221,20 +221,28 @@ export default function App() {
 
   // Ask for a rating right after a happy moment (see reviewPrompt.ts),
   // with a short pause so the harvest or checkmark lands first.
+  // A logged harvest waits for Nice pick's Done (reviewAfterPick), so the
+  // prompt follows the celebration instead of covering it.
   const prevProfileRef = useRef<GardenProfile | null>(null);
-  useEffect(() => {
-    const prev = prevProfileRef.current;
-    prevProfileRef.current = profile;
-    if (!profile || !isReviewMoment(prev, profile)) return;
-    const asked: GardenProfile = { ...profile, reviewAskedAt: new Date().toISOString() };
-    prevProfileRef.current = asked;
-    setProfile(asked);
-    saveProfile(asked).catch(() => {});
+  const reviewAfterPick = useRef(false);
+  function askForReview(delayMs: number) {
     setTimeout(() => {
       StoreReview.hasAction()
         .then((ok) => (ok ? StoreReview.requestReview() : undefined))
         .catch(() => {});
-    }, 1200);
+    }, delayMs);
+  }
+  useEffect(() => {
+    const prev = prevProfileRef.current;
+    prevProfileRef.current = profile;
+    const kind = profile ? reviewMomentKind(prev, profile) : null;
+    if (!profile || !kind) return;
+    const asked: GardenProfile = { ...profile, reviewAskedAt: new Date().toISOString() };
+    prevProfileRef.current = asked;
+    setProfile(asked);
+    saveProfile(asked).catch(() => {});
+    if (kind === 'harvest') reviewAfterPick.current = true;
+    else askForReview(1200);
   }, [profile]);
   const [profileLoaded, setProfileLoaded] = useState(false);
   // The splash's own fade-in-and-hold timer, independent of profile/font
@@ -851,7 +859,13 @@ export default function App() {
         <NicePickScreen
           profile={profile}
           entry={(profile.harvests ?? []).find((h) => h.id === nicePickId)!}
-          onDone={() => setScreen('log')}
+          onDone={() => {
+            setScreen('log');
+            if (reviewAfterPick.current) {
+              reviewAfterPick.current = false;
+              askForReview(600);
+            }
+          }}
           onLogAnother={openAddHarvest}
           onOpenRecipe={() => {
             const pick = (profile.harvests ?? []).find((h) => h.id === nicePickId);
