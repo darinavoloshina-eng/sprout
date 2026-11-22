@@ -280,7 +280,9 @@ fs.writeFileSync(path.join(OUT, 'index.html'), page({
 const smPath = path.join(ROOT, 'docs', 'sitemap.xml');
 const sm = fs.readFileSync(smPath, 'utf8').split('\n').filter((l) => !l.includes('/planting-calendar/'));
 const end = sm.findIndex((l) => l.includes('</urlset>'));
-sm.splice(end, 0, `  <url><loc>${SITE}/planting-calendar/</loc></url>`, ...cities.map((c) => `  <url><loc>${SITE}/planting-calendar/${c.slug}.html</loc></url>`));
+// lastmod = the day the pages were rebuilt, so Google knows to look again.
+const today = new Date().toISOString().slice(0, 10);
+sm.splice(end, 0, `  <url><loc>${SITE}/planting-calendar/</loc><lastmod>${today}</lastmod></url>`, ...cities.map((c) => `  <url><loc>${SITE}/planting-calendar/${c.slug}.html</loc><lastmod>${today}</lastmod></url>`));
 fs.writeFileSync(smPath, sm.join('\n'));
 
 console.log(`built ${cities.length} city pages; skipped (frost-free or no data): ${skipped.join('; ') || 'none'}`);

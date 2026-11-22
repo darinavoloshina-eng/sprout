@@ -4,7 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { CITIES, STATES, COORD_OVERRIDE } from './cities';
-import { estimateFrostDates } from '../../src/api/frost';
+import { estimateFrostDates, FROST_METHOD } from '../../src/api/frost';
 
 const DATA = path.join(__dirname, 'data');
 const geoPath = path.join(DATA, 'geo.json');
@@ -30,7 +30,9 @@ async function geocode(name: string, st: string) {
     const key = `${name},${st}`;
     try {
       if (!geo[key]) { geo[key] = await geocode(name, st); await wait(300); }
-      if (!(key in frost) || frost[key] === null) {
+      // Refetch estimates made with an older method (3 added warm nights).
+      const saved = frost[key] as { method?: number } | null | undefined;
+      if (!saved || (saved.method ?? 1) < FROST_METHOD) {
         frost[key] = await estimateFrostDates(geo[key].lat, geo[key].lon);
         await wait(6000);
       }
