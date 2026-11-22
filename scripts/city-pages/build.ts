@@ -4,6 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { CITIES, STATES, DISPLAY } from './cities';
+import { LOCAL_NOTES } from './local';
 import { plantingWindowsFor, parseMonthDay } from '../../src/engines/plantingGuide';
 import { cropLabel } from '../../src/cropMeta';
 import { CropKey } from '../../src/engines/scheduleEngine';
@@ -203,7 +204,7 @@ for (const c of cities) {
     <div><span>Frost-free days</span><strong>${c.seasonDays ?? 'Most of the year'}</strong></div>
   </div>
 ${intro(c).map((p) => `  <p>${p}</p>`).join('\n')}
-
+${LOCAL_NOTES[c.slug] ? `\n  <h2>${LOCAL_NOTES[c.slug].heading}</h2>\n  <p>${LOCAL_NOTES[c.slug].text}</p>\n` : ''}
   <a class="cta-slim" href="${APP_URL}">
     <span><strong>Never miss a planting date in ${c.name}.</strong> GardenWise reminds you the day each one is due, timed to your exact backyard.</span>
     <span class="cta-slim-btn">Get the free app</span>
