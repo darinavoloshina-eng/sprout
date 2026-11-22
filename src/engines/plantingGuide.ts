@@ -379,7 +379,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Plant seedlings, or start seeds indoors',
       outdoorWeeksFromFrost: -12,
       indoorWeeksFromFrost: -18,
-      note: 'The best season for Brussels sprouts: they mature in cool weather, and a few light frosts make them sweeter. Harvest from the bottom of the stalk up.',
+      note: 'The best season for brussels sprouts: they mature in cool weather, and a few light frosts make them sweeter. Harvest from the bottom of the stalk up.',
     },
   },
   leeks: {

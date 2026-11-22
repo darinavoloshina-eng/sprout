@@ -118,7 +118,7 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
               {topCrops.map(([crop, lbs]) => (
                 <View key={crop} style={styles.statTile}>
                   <Text style={styles.statTileValue}>{formatWeightLbs(lbs, units)}</Text>
-                  <Text style={styles.statTileLabel}>{/^(Swiss|Brussels)\b/.test(cropLabel(crop)) ? cropLabel(crop) : cropLabel(crop).toLowerCase()}</Text>
+                  <Text style={styles.statTileLabel}>{/^Swiss\b/.test(cropLabel(crop)) ? cropLabel(crop) : cropLabel(crop).toLowerCase()}</Text>
                 </View>
               ))}
             </View>

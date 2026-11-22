@@ -23,7 +23,7 @@ export const RECIPE_REMINDERS: Partial<Record<CropKey, { title: string; body: st
   chard: { title: "Your chard is ready to pick", body: "Silky, garlicky chard with its rainbow stems." },
   spinach: { title: "Your spinach is ready to pick", body: "Silky, garlicky spinach with a bright squeeze of lemon." },
   broccoli: { title: "Your broccoli is almost ready", body: "Charred, tender broccoli under crispy parmesan crumbs. Dinner's almost ready." },
-  brusselssprouts: { title: "Your Brussels sprouts are almost ready", body: "Crispy, nutty sprouts with a glossy honey finish." },
+  brusselssprouts: { title: "Your brussels sprouts are almost ready", body: "Crispy, nutty sprouts with a glossy honey finish." },
   arugula: { title: "Your arugula is ready to pick", body: "Peppery greens, sweet tomatoes and shaved parmesan. Lunch is almost ready." },
   bokchoy: { title: "Your bok choy is ready to pick", body: "Smoky, charred bok choy with garlic and soy." },
   lemon: { title: "Your lemons are ripening", body: "Silky lemon pasta with parmesan and basil. Dinner's almost ready." },

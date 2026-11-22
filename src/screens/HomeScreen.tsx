@@ -328,11 +328,12 @@ export default function HomeScreen({
   // Always a photo (TestFlight note 2026-11-20): it used to turn into
   // "Plant it" and open the crop page whenever Home's featured crop wasn't
   // planted yet. Planting has its own card above.
+  // Always ask which crop, even with one planted (TestFlight note
+  // 2026-11-21: going straight to the camera felt like a random pick).
+  const unplantedCount = gardenCrops.length - photoCrops.length;
   function openAddPhoto() {
-    if (photoCrops.length > 1) {
+    if (photoCrops.length > 0) {
       setPhotoPickerOpen(true);
-    } else if (photoCrops.length === 1) {
-      (onTakePhotoFor ?? onAddPhotoFor)(photoCrops[0]);
     } else {
       onOpenMyGarden();
     }
@@ -670,6 +671,11 @@ export default function HomeScreen({
                 </TouchableOpacity>
               ))}
             </View>
+            {unplantedCount > 0 ? (
+              <Text style={styles.pickerNote}>
+                Only crops you've planted are listed. Mark one as planted on its page to add photos of it.
+              </Text>
+            ) : null}
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
@@ -993,6 +999,7 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 6 },
   pickerBackdrop: { flex: 1, backgroundColor: 'rgba(42,24,16,0.45)', justifyContent: 'flex-end' },
   pickerSheet: { backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, paddingBottom: 40 },
+  pickerNote: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft, marginTop: 14 },
   pickerTitle: { fontFamily: fonts.heading, fontSize: 26, color: colors.ink, marginBottom: 14 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: {

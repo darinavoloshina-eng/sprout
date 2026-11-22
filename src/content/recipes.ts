@@ -419,12 +419,12 @@ export const RECIPES: Recipe[] = [
   },
   {
     crop: "brusselssprouts",
-    title: "Crispy skillet Brussels sprouts with honey",
+    title: "Crispy skillet brussels sprouts with honey",
     time: "20 min",
     serves: "serves 2",
     intro: ["Sprouts picked after a frost taste sweeter. Searing the cut sides until deep brown turns them nutty; a little honey at the end makes them hard to stop eating."],
     ingredients: [
-      { text: "1 lb Brussels sprouts, halved", from: "garden" },
+      { text: "1 lb brussels sprouts, halved", from: "garden" },
       { text: "2 tablespoons olive oil" },
       { text: "1 tablespoon honey" },
       { text: "1 teaspoon cider vinegar" },

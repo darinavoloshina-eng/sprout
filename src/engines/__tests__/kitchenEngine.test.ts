@@ -97,7 +97,7 @@ describe('logging by count', () => {
     expect(countNote('sweetpotatoes', { count: 5 })).toBe('5 sweet potatoes');
     expect(countNote('zucchini', { count: 2 })).toBe('2 zucchini');
     expect(countNote('spinach', { scoop: 'bowl' })).toBe('A bowl of spinach');
-    expect(countNote('brusselssprouts', { scoop: 'handful' })).toBe('A handful of Brussels sprouts');
+    expect(countNote('brusselssprouts', { scoop: 'handful' })).toBe('A handful of brussels sprouts');
     expect(countNote('chard', { scoop: 'bigBowl' })).toBe('A big bowl of chard');
   });
 });

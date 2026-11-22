@@ -56,8 +56,7 @@ export function formatDollars(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
 
-/** A crop's name mid-sentence: "spinach", but "Brussels sprouts" keeps
- * its capital. */
+/** A crop's name mid-sentence: "spinach", "brussels sprouts". */
 const inSentence = cropInSentence;
 
 /** A scoop pick can carry a count too: "3 handfuls". */

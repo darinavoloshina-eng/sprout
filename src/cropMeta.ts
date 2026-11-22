@@ -349,10 +349,11 @@ export function cropLabel(crop: CropKey | string): string {
 }
 
 /** A crop's name inside a sentence: "Sow more radishes", "Fertilize lemon
- * tree", but "Brussels sprouts" keeps its capital. */
+ * tree", "brussels sprouts" (lowercase mid-sentence, Darina's call
+ * 2026-11-21). */
 export function cropInSentence(crop: CropKey | string): string {
   const label = cropLabel(crop);
-  return /^Brussels\b/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
+  return label.charAt(0).toLowerCase() + label.slice(1);
 }
 
 export function cropIcon(crop: CropKey | string): string {
