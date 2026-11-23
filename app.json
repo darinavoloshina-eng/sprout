@@ -12,9 +12,10 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSLocationWhenInUseUsageDescription": "GardenWise uses your location to fetch local rainfall and temperature so your watering schedule matches your garden. You can type your address instead."
       },
-      "buildNumber": "39"
+      "buildNumber": "40"
     },
     "plugins": [
+      "./plugins/withSceneDelegate",
       [
         "expo-location",
         {
