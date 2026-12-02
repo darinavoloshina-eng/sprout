@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Script'; src: url('Caveat.woff2'); font-weight: 700; }
+@font-face { font-family: 'Serif'; src: url('DMSerifDisplay_400Regular.ttf'); }
+@font-face { font-family: 'Sans'; src: url('DMSans_500Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'Sans'; src: url('DMSans_700Bold.ttf'); font-weight: 700; }
+:root { --pine:#1D6B57; --mustard:#F1B13B; --blush:#F3C9B5; --pea:#BFD67E; --cream:#F6EBDD; --card:#FFF8EF; --ink:#2A1810; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:7560px;height:1350px;overflow:hidden;background:#000}
+.s{position:absolute;top:0;width:1080px;height:1350px;overflow:hidden}
+.s > img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.28), rgba(0,0,0,0) 65%)}
+.script{position:absolute;font-family:'Script';font-weight:700;color:#fff;line-height:.9;white-space:nowrap;
+  text-shadow:0 4px 18px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.35)}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{position:absolute;left:0;right:0;bottom:64px;text-align:center;font-family:'Sans';font-weight:700;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.h{font-family:'Serif';letter-spacing:-.02em;line-height:1.02;text-wrap:balance}
+.t{font-family:'Sans';font-weight:500;line-height:1.4}
+</style></head><body>
+
+<!-- 1: Garden to -> -->
+<div class="s" style="left:0">
+ <img class="bg" src="img/chard.jpg"><div class="shade"></div>
+ <div class="script" style="font-size:250px;left:120px;top:430px">Garden to</div>
+</div>
+
+<!-- 2: table over a 2x2 grid -->
+<div class="s" style="left:1080px">
+ <div class="grid"><img src="img/g_tomatoes.jpg"><img src="img/g_peppers.jpg"><img src="img/g_watermelon.jpg"><img src="img/g_peaches.jpg"></div>
+ <div class="script" style="font-size:300px;left:0;right:0;text-align:center;top:500px">table</div>
+</div>
+
+<!-- arrow crossing the seam from slide 1 into slide 2 -->
+<svg style="position:absolute;left:560px;top:690px" width="820" height="120" viewBox="0 0 820 120">
+ <g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))">
+  <path d="M10 70 C 200 52, 480 78, 790 60"/><path d="M730 22 L 795 60 L 735 100"/>
+ </g>
+</svg>
+
+<!-- 3: pull a handful -->
+<div class="s" style="left:2160px">
+ <img class="bg" src="img/radishes_raw.jpg"><div class="shade"></div>
+ <div class="script" style="font-size:190px;left:0;right:0;text-align:center;top:470px">Pull a handful,</div>
+</div>
+
+<!-- 4: make lunch -->
+<div class="s" style="left:3240px">
+ <img class="bg" src="img/radish_toast.jpg"><div class="shade"></div>
+ <div class="script" style="font-size:210px;left:0;right:0;text-align:center;top:150px">make lunch.</div>
+ <div class="cap">Radishes, soft butter, flaky salt</div>
+</div>
+
+<!-- 5: pick a bowlful -->
+<div class="s" style="left:4320px">
+ <img class="bg" src="img/straw_raw.jpg"><div class="shade"></div>
+ <div class="script" style="font-size:190px;left:0;right:0;text-align:center;top:500px">Pick a bowlful,</div>
+</div>
+
+<!-- 6: call it dessert -->
+<div class="s" style="left:5400px">
+ <img class="bg" src="img/straw_cups.jpg"><div class="shade"></div>
+ <div class="script" style="font-size:200px;left:0;right:0;text-align:center;top:140px">call it dessert.</div>
+ <div class="cap">Strawberries, sour cream, a little sugar</div>
+</div>
+
+<!-- 7: end card -->
+<div class="s" style="left:6480px;background:var(--pine)">
+ <div style="position:absolute;left:0;right:0;top:170px;text-align:center">
+  <div style="display:inline-grid;place-items:center;width:150px;height:150px;border-radius:50%;background:var(--card)"><svg width="112" height="112" viewBox="0 0 1024 1024"><path transform="translate(406.02,347.75) rotate(-32)" d="M0,0 C-51.2,-19.71 -51.2,-92.93 0,-112.64 C51.2,-92.93 51.2,-19.71 0,0 Z" fill="#4C7A52"/><path transform="translate(617.98,347.75) rotate(32)" d="M0,0 C-51.2,-19.71 -51.2,-92.93 0,-112.64 C51.2,-92.93 51.2,-19.71 0,0 Z" fill="#1F3D2B"/><path d="M512,327.68 C281.6,327.68 240.13,704.0 350.72,829.44 C442.88,874.6 512,874.6 512,834.46 Z" fill="#1F3D2B"/><path d="M512,327.68 C742.4,327.68 782.87,704.0 673.28,829.44 C581.12,874.6 512,874.6 512,834.46 Z" fill="#4C7A52"/><circle cx="415.23" cy="548.45" r="76.8" fill="#F7F5EC"/><circle cx="608.77" cy="548.45" r="76.8" fill="#F7F5EC"/><circle cx="415.23" cy="548.45" r="32.77" fill="#1F3D2B"/><circle cx="608.77" cy="548.45" r="32.77" fill="#1F3D2B"/><path d="M487.42,593.61 L536.58,593.61 L512,623.72 Z" fill="#D9A62E"/></svg></div>
+  <div class="h" style="font-size:100px;color:var(--cream);margin:56px 90px 0">A recipe for everything you grow.</div>
+  <div class="t" style="font-size:38px;color:var(--cream);opacity:.88;margin:36px 120px 0">GardenWise tells you when each crop is ready to pick, then what to cook with it.</div>
+ </div>
+ <div style="position:absolute;left:0;right:0;bottom:250px;display:flex;justify-content:center;gap:22px">
+  <div style="background:var(--blush);border-radius:26px;padding:11px"><div style="width:130px;height:178px;clip-path:inset(0 round 65px 65px 16px 16px)"><img src="img/g_tomatoes.jpg" style="width:100%;height:100%;object-fit:cover"></div></div>
+  <div style="background:var(--mustard);border-radius:26px;padding:11px"><div style="width:130px;height:178px;clip-path:inset(0 round 65px 65px 16px 16px)"><img src="img/radish_toast.jpg" style="width:100%;height:100%;object-fit:cover"></div></div>
+  <div style="background:var(--pea);border-radius:26px;padding:11px"><div style="width:130px;height:178px;clip-path:inset(0 round 65px 65px 16px 16px)"><img src="img/g_peaches.jpg" style="width:100%;height:100%;object-fit:cover"></div></div>
+  <div style="background:var(--card);border-radius:26px;padding:11px"><div style="width:130px;height:178px;clip-path:inset(0 round 65px 65px 16px 16px)"><img src="img/straw_cups.jpg" style="width:100%;height:100%;object-fit:cover"></div></div>
+ </div>
+ <div style="position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:'Sans';font-weight:700;font-size:28px;letter-spacing:.16em;text-transform:uppercase;color:var(--mustard)">Free on iPhone &nbsp;·&nbsp; Link in bio</div>
+</div>
+</body></html>
