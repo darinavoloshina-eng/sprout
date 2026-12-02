@@ -87,16 +87,44 @@ function firstSentence(text: string): string {
   return (match ? match[0] : text).trim();
 }
 
+// Notification titles: an emoji and a warmer line that makes the job sound
+// like an occasion, with the plain instruction kept in the body. The task
+// titles on Home ("Fertilize blueberries") are written to be checked off;
+// read cold on a lock screen they were flat (TestFlight note 2026-12-01).
+// Each pattern matches a task title from taskEngine.ts; anything else
+// (a planting headline, a reminder the person wrote) keeps its own title
+// with a sprout in front.
+const TITLE_STYLES: { match: RegExp; title: (crop: string) => string }[] = [
+  { match: /^Sow (.+) indoors$/, title: (c) => `🌱 Seed-starting day for your ${c}` },
+  { match: /^Start hardening off (.+)$/, title: (c) => `☀️ Your ${c} are ready for some fresh air` },
+  { match: /^Transplant (.+) into the garden$/, title: (c) => `🪴 Moving day for your ${c}` },
+  { match: /^Fertilize (.+)$/, title: (c) => `🌿 Feeding day for your ${c}` },
+  { match: /^Sow more (.+)$/, title: (c) => `🌱 Time for another round of ${c}` },
+  { match: /^Net your (.+) against birds$/, title: (c) => `🐦 The birds have noticed your ${c}` },
+  { match: /^Collect seeds from (.+)$/, title: (c) => `🌻 Save some seeds from your ${c}` },
+];
+
+/** A task's lock-screen title and body. */
+export function nudgeCopy(task: DailyTask): { title: string; body: string } {
+  const detail = firstSentence(task.detail);
+  for (const style of TITLE_STYLES) {
+    const m = task.title.match(style.match);
+    if (m) return { title: style.title(m[1]), body: `${task.title}. ${detail}`.trim() };
+  }
+  if (task.id.startsWith('plant-')) return { title: `🌱 ${task.title}`, body: detail };
+  return { title: `🔔 ${task.title}`, body: detail };
+}
+
 function actionNudge(tasks: DailyTask[], fireAt: Date): PlannedNudge {
   const id = `nudge-${dateKey(fireAt)}`;
   if (tasks.length === 1) {
-    return { id, fireAt, title: tasks[0].title, body: firstSentence(tasks[0].detail) };
+    return { id, fireAt, ...nudgeCopy(tasks[0]) };
   }
   return {
     id,
     fireAt,
-    title: `${tasks.length} garden jobs today`,
-    body: `${joinNames(tasks.map((t, i) => (i === 0 ? t.title : lowerFirst(t.title))))}.`,
+    title: `☀️ ${tasks.length} garden jobs this morning`,
+    body: `${joinNames(tasks.map((t, i) => (i === 0 ? t.title : lowerFirst(t.title))))}. Open GardenWise for the details.`,
   };
 }
 
@@ -171,13 +199,13 @@ export function planNudges(profile: GardenProfile, now: Date = new Date()): Plan
     const tasks = nudgeWorthyTasks(profile, day, now);
     if (firstSowing && dateKey(day) === seedSeasonDay) {
       const when = firstSowing.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-      const seedLine = `Your first seeds go in on ${when}. Open GardenWise for what to get ready.`;
+      const seedLine = `Your first seeds go in on ${when}. Tap to see what to get ready.`;
       if (tasks.length > 0) {
         const nudge = actionNudge(tasks, day);
         nudge.body = `${nudge.body} Also: seed season starts in 2 weeks.`;
         nudges.push(nudge);
       } else {
-        nudges.push({ id: `nudge-${dateKey(day)}`, fireAt: day, title: 'Seed season starts in 2 weeks', body: seedLine });
+        nudges.push({ id: `nudge-${dateKey(day)}`, fireAt: day, title: '🌱 Seed season starts in 2 weeks', body: seedLine });
       }
       continue;
     }
@@ -201,7 +229,7 @@ export function planNudges(profile: GardenProfile, now: Date = new Date()): Plan
       nudges.push({
         id: `nudge-${dateKey(fireAt)}`,
         fireAt,
-        title: 'Your garden this week',
+        title: '💧 Your watering plan for the week',
         body: watering,
       });
     }
@@ -241,7 +269,7 @@ export function planKitchenNudges(profile: GardenProfile, now: Date, takenDays: 
       .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
     if (!pick) continue;
     const text = RECIPE_REMINDERS[pick.crop]!;
-    out.push({ id: `nudge-kitchen-${key}`, fireAt: day, title: text.title, body: text.body, recipeCrop: pick.crop });
+    out.push({ id: `nudge-kitchen-${key}`, fireAt: day, title: `🧺 ${text.title}`, body: `${text.body} Tap for the recipe.`, recipeCrop: pick.crop });
     usedCrops.add(pick.crop);
     usedWeeks.add(weekStart);
   }

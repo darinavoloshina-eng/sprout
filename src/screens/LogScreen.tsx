@@ -207,7 +207,7 @@ export default function LogScreen({
         <View style={styles.totalCard}>
           <Text style={styles.totalEyebrow}>Your harvest · {year} season</Text>
           <Text style={styles.totalTitle}>
-            {season.dollars > 0 ? `You grew ${formatDollars(season.dollars)} of food` : 'Your first pick is coming'}
+            {season.dollars > 0 ? `You grew ${formatDollars(season.dollars)} of food` : 'First pick on the way'}
           </Text>
           <Text style={styles.totalSub}>
             {totalLbs > 0

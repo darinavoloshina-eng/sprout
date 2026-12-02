@@ -133,8 +133,8 @@ describe('seed-start reminders', () => {
   const twoWeeksBeforeStart = new Date(2026, 1, 20, 9);
 
   it('work on the free plan too', () => {
-    expect(planNudges(makeProfile(), twoWeeksBeforeStart).some((n) => n.title === 'Sow peppers indoors')).toBe(true);
-    expect(planNudges(makeProfile({ isPro: true }), twoWeeksBeforeStart).some((n) => n.title === 'Sow peppers indoors')).toBe(true);
+    expect(planNudges(makeProfile(), twoWeeksBeforeStart).some((n) => n.title === '🌱 Seed-starting day for your peppers')).toBe(true);
+    expect(planNudges(makeProfile({ isPro: true }), twoWeeksBeforeStart).some((n) => n.title === '🌱 Seed-starting day for your peppers')).toBe(true);
   });
 });
 
@@ -151,7 +151,7 @@ describe('seed season heads-up', () => {
 
   it('plans one push two weeks before the first sowing', () => {
     const plan = planNudges(makeProfile(), new Date(2026, 1, 10, 12));
-    const seed = plan.find((n) => n.title.startsWith('Seed season'));
+    const seed = plan.find((n) => n.title.startsWith('🌱 Seed season'));
     expect(seed).toBeDefined();
     expect(dateKey(seed!.fireAt)).toBe('2026-02-20');
   });

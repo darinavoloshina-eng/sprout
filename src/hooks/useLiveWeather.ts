@@ -11,6 +11,34 @@ import { saveProfile } from '../api/storage';
 import { GardenProfile } from '../types';
 
 const STALE_AFTER_MS = 3 * 60 * 60 * 1000; // 3 hours
+// A failed refresh is retried after these delays before giving up. The
+// usual failure is a request fired the instant the app comes back to the
+// foreground, before iOS has the connection back up, even on strong Wi-Fi
+// (TestFlight note 2026-12-01: "No connection right now" while online).
+const RETRY_DELAYS_MS = [2000, 6000];
+// A saved forecast younger than this is still good enough to plan from, so
+// a failed refresh says nothing rather than putting up a warning.
+const WARN_AFTER_MS = 12 * 60 * 60 * 1000;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The weather, retried a couple of times before giving up. */
+async function fetchWithRetry(lat: number, lon: number) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetchWeather(lat, lon);
+    } catch (e) {
+      if (attempt >= RETRY_DELAYS_MS.length) throw e;
+      await wait(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+}
+
+function savedForecastIsOld(profile: GardenProfile): boolean {
+  if (!profile.weather || !profile.weatherFetchedAt) return true;
+  const age = Date.now() - new Date(profile.weatherFetchedAt).getTime();
+  return Number.isNaN(age) || age > WARN_AFTER_MS;
+}
 
 export function isWeatherStale(profile: GardenProfile): boolean {
   if (!profile.weather || !profile.weatherFetchedAt) return true;
@@ -42,7 +70,7 @@ export function useLiveWeather(
       inFlight.current = true;
       setRefreshing(true);
       try {
-        const weather = await fetchWeather(current.location.lat, current.location.lon);
+        const weather = await fetchWithRetry(current.location.lat, current.location.lon);
         const updated: GardenProfile = {
           ...profileRef.current,
           weather,
@@ -52,8 +80,15 @@ export function useLiveWeather(
         await saveProfile(updated);
         setError(null);
       } catch {
-        // Keep showing the last known schedule rather than blanking the screen.
-        setError('Showing your last saved forecast. No connection right now.');
+        // Keep showing the last known schedule rather than blanking the
+        // screen, and only mention it once that forecast is getting old.
+        // Being offline has its own banner on Home (useNetworkStatus), so
+        // this doesn't guess at the cause.
+        setError(
+          savedForecastIsOld(profileRef.current)
+            ? "Couldn't update the forecast just now, so this is the last one we saved. Pull down to try again."
+            : null
+        );
       } finally {
         inFlight.current = false;
         setRefreshing(false);

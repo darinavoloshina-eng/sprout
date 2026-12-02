@@ -33,7 +33,7 @@ describe('planNudges', () => {
     for (const n of nudges) {
       expect(n.fireAt.getDay()).toBe(0);
       expect(n.fireAt.getHours()).toBe(WEEKLY_SUMMARY_HOUR);
-      expect(n.title).toBe('Your garden this week');
+      expect(n.title).toBe('💧 Your watering plan for the week');
       expect(n.body).toMatch(/^Water Mon, Wed & Fri, about \d+ min each\.$/);
     }
   });
@@ -47,7 +47,7 @@ describe('planNudges', () => {
       frostDates: { lastFrostMonthDay: '05-01', firstFrostMonthDay: '11-15', isNorthernHemisphere: true, fetchedAt: june.toISOString() },
     });
     const nudges = planNudges(profile, june);
-    expect(nudges.some((n) => n.title === 'Fertilize tomatoes')).toBe(true);
+    expect(nudges.some((n) => n.title === '🌿 Feeding day for your tomatoes' && n.body.startsWith('Fertilize tomatoes. '))).toBe(true);
     const days = nudges.map((n) => n.fireAt.toDateString());
     expect(new Set(days).size).toBe(days.length);
     const horizonEnd = new Date(2024, 5, 3 + HORIZON_DAYS, 23, 59);
@@ -64,7 +64,7 @@ describe('planNudges', () => {
       ],
     });
     const wed = planNudges(profile, MON).find((n) => n.fireAt.getDate() === 3);
-    expect(wed).toMatchObject({ title: 'Stake your tomatoes', body: 'Before they flop over.' });
+    expect(wed).toMatchObject({ title: '🔔 Stake your tomatoes', body: 'Before they flop over.' });
     expect(wed!.fireAt.getHours()).toBe(MORNING_HOUR);
   });
 
@@ -78,8 +78,8 @@ describe('planNudges', () => {
     });
     const wed = planNudges(profile, MON).filter((n) => n.fireAt.getDate() === 3);
     expect(wed).toHaveLength(1);
-    expect(wed[0].title).toBe('2 garden jobs today');
-    expect(wed[0].body).toBe('Stake your tomatoes & thin the carrots.');
+    expect(wed[0].title).toBe('☀️ 2 garden jobs this morning');
+    expect(wed[0].body).toBe('Stake your tomatoes & thin the carrots. Open GardenWise for the details.');
   });
 
   it('folds the watering summary into the morning nudge when Sunday also has a job', () => {
@@ -124,7 +124,7 @@ describe('planNudges with the weekly email on', () => {
         { id: 'a', title: 'Stake your tomatoes', cropLabel: 'Tomatoes', dateISO: new Date(2024, 0, 3, 12).toISOString(), body: '' },
       ],
     });
-    expect(planNudges(profile, MON).map((n) => n.title)).toEqual(['Stake your tomatoes']);
+    expect(planNudges(profile, MON).map((n) => n.title)).toEqual(['🔔 Stake your tomatoes']);
   });
 });
 

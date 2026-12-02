@@ -598,7 +598,7 @@ export default function App() {
     return (
       <>
         <StatusBar barStyle="light-content" />
-        <SplashScreen onFinish={() => setSplashDone(true)} fontsLoaded={fontsLoaded} />
+        <SplashScreen onFinish={() => setSplashDone(true)} />
       </>
     );
   }

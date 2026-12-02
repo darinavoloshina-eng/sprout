@@ -37,7 +37,7 @@ describe('kitchen "almost ready" reminders', () => {
     const n = plan[0];
     expect(n.fireAt).toEqual(new Date(2026, 10, 19, KITCHEN_HOUR));
     expect(n.fireAt.getDay()).toBe(4);
-    expect(n.title).toBe('Your radishes are ready to pull');
+    expect(n.title).toBe('🧺 Your radishes are ready to pull');
     expect(n.recipeCrop).toBe('radishes');
     expect(n.id.startsWith('nudge-')).toBe(true); // cancelled with the rest on every resync
   });

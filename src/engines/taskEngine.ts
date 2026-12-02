@@ -697,6 +697,25 @@ function feedDueDates(profile: GardenProfile, crop: CropKey, info: FeedInfo, pla
  * Home now), or null when it isn't fed or has no date yet. Shown on the
  * plant page, so "we'll remind you" says when: out of season (a blueberry
  * in November) the answer is next spring, not "missing". */
+/** For an established perennial outside its feeding season (a blueberry
+ * in December): a line saying to hold off, with when feeding picks up
+ * again. Home's "Go check on" card used to show the crop's year-round care
+ * text there, which told people to fertilize in winter (TestFlight note
+ * 2026-12-01). Null when the crop isn't a fed perennial, isn't planted, or
+ * a feeding is due within two weeks. */
+export function feedingRestNote(profile: GardenProfile, crop: CropKey, today: Date = new Date()): string | null {
+  const info = FEED_INFO[crop];
+  const plantedStr = profile.plantedDates?.[crop];
+  if (!info?.perennial || !plantedStr) return null;
+  // Between two feedings in the growing season is not "resting".
+  const t = startOfDay(today).getTime();
+  if (feedWindows(profile, info, new Date(plantedStr), today).some((w) => w.start.getTime() <= t && t <= w.end.getTime())) return null;
+  const next = nextFeeding(profile, crop, today);
+  if (!next || next.getTime() - startOfDay(today).getTime() <= 14 * 86400000) return null;
+  const when = next.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+  return `No fertilizer for now: new growth this time of year gets hit by the cold. Next feeding is around ${when}, and we'll remind you.`;
+}
+
 export function nextFeeding(profile: GardenProfile, crop: CropKey, today: Date = new Date()): Date | null {
   const info = FEED_INFO[crop];
   const plantedDateStr = profile.plantedDates?.[crop];

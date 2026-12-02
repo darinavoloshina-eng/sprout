@@ -42,6 +42,7 @@ import {
   wateringNotes,
   plantedBedCrops,
   rainSkipText,
+  feedingRestNote,
 } from '../engines/taskEngine';
 import { useLiveWeather } from '../hooks/useLiveWeather';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -455,7 +456,7 @@ export default function HomeScreen({
           </View>
         ) : null}
 
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error && isOnline ? <Text style={styles.errorText}>{error}</Text> : null}
 
         {seedSeasonCardEl}
 
@@ -548,7 +549,10 @@ export default function HomeScreen({
                     {`Go check on the ${cropInSentence(topCrop)}`}
                   </Text>
                   <Text style={styles.taskDetail}>
-                    {seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
+                    {seasonNote(profile, topCrop, today)?.detail ??
+                      (topBucket === 'w8' ? feedingRestNote(profile, topCrop, today) : null) ??
+                      NEXT_ACTION[topCrop]?.[topBucket] ??
+                      ''}
                   </Text>
                 </View>
                 <CheckCircle done={checkOnDone} />
@@ -728,6 +732,10 @@ function lowerFirst(s: string): string {
   return s.charAt(0).toLowerCase() + s.slice(1);
 }
 
+function upperFirst(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 /** Today's watering as one task: the bed's schedule and any tree soil
  * checks, with each crop's watering advice underneath, and one check for
  * the lot. Shown only on a day with watering to do (a rain day says so in
@@ -748,7 +756,8 @@ function WateringRow({
   const title = bed ? 'Water the garden' : 'Check your trees';
   const sub = bed ? bed.detail : null;
   const lines = [
-    ...trees.map((t) => `${t.title.replace(/^Water /, '')}: check the soil, water if dry`),
+    // Sentence case: "Water blueberries" minus "Water " starts lowercase.
+    ...trees.map((t) => `${upperFirst(t.title.replace(/^Water /, ''))}: check the soil, water if dry`),
     ...notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`),
   ];
   return (

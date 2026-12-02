@@ -21,39 +21,24 @@
 // react-native-svg rather than a bundled image asset so it stays crisp at
 // any device scale with nothing extra to ship.
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, space } from '../theme';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, StatusBar, StyleSheet, View } from 'react-native';
+import { colors, space } from '../theme';
 import { OwlMark } from '../components/OwlMark';
+import { Wordmark } from '../components/Wordmark';
 
 // The mark is fully in by ~0.6s; this leaves a beat to see it.
 const MIN_DISPLAY_MS = 1750;
 
-// If the fonts somehow never load, start anyway rather than hang here.
-// 800ms was too short on a real phone's cold start (TestFlight 2026-11-20:
-// "GardenWise" showed in the plain system font), so wait longer; the
-// screen stays a calm green field until then.
-const FONT_WAIT_MAX_MS = 4000;
-
 export interface SplashScreenProps {
   onFinish: () => void;
-  /** The brand fonts (App.tsx's useFonts). The wordmark waits for them so
-   * it never flashes in the system font first. */
-  fontsLoaded?: boolean;
 }
 
-export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScreenProps) {
-  const [fontWaitOver, setFontWaitOver] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setFontWaitOver(true), FONT_WAIT_MAX_MS);
-    return () => clearTimeout(t);
-  }, []);
-  const ready = fontsLoaded || fontWaitOver;
+export default function SplashScreen({ onFinish }: SplashScreenProps) {
   const markOpacity = useRef(new Animated.Value(0)).current;
   const markRise = useRef(new Animated.Value(14)).current;
 
   useEffect(() => {
-    if (!ready) return;
     Animated.sequence([
       Animated.parallel([
         Animated.timing(markOpacity, {
@@ -76,9 +61,10 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
     // onFinish is passed a fresh inline callback from App.tsx on every
     // render; keying this off it would restart the timer, so it's
     // deliberately excluded — this effect is meant to run exactly once,
-    // as soon as the fonts are ready.
+    // on mount. The wordmark is drawn as outlines
+    // (components/Wordmark.tsx), so nothing here waits for the fonts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, []);
 
   return (
     <View style={styles.screen}>
@@ -92,7 +78,9 @@ export default function SplashScreen({ onFinish, fontsLoaded = true }: SplashScr
         <View style={styles.owlCircle}>
           <OwlMark size={52} />
         </View>
-        <Text style={styles.wordmark}>GardenWise</Text>
+        <View style={styles.wordmark}>
+          <Wordmark size={28} color={colors.onPine} />
+        </View>
       </Animated.View>
     </View>
   );
@@ -124,7 +112,9 @@ export function SplashFadeOut({ onGone }: { onGone: () => void }) {
         <View style={styles.owlCircle}>
           <OwlMark size={52} />
         </View>
-        <Text style={styles.wordmark}>GardenWise</Text>
+        <View style={styles.wordmark}>
+          <Wordmark size={28} color={colors.onPine} />
+        </View>
       </Animated.View>
     </Animated.View>
   );
@@ -149,34 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Fixed width + centered text, not auto-sized to content — Fraunces
-  // loads asynchronously (see useFonts in App.tsx, which only gates the
-  // transition away from this screen, not this screen's own first paint),
-  // so this can briefly render in the system fallback font before Fraunces
-  // swaps in. An auto-sized container computed from the fallback font's
-  // metrics doesn't reliably widen when the swap happens, which clipped
-  // "GardenWise" to "GardenWis" on real devices. A fixed width wide enough
-  // for either font sidesteps the reflow entirely.
   wordmark: {
-    fontFamily: fonts.heading,
-    fontSize: 28,
-    letterSpacing: 0.3,
-    color: colors.onPine,
     marginTop: space.md,
-    width: 300,
-    textAlign: 'center',
-  },
-  // Full-width and centered for the same reason as the wordmark above: an
-  // auto-sized box measured in the fallback font clipped the last letters
-  // ("Grow your own fo") once the real font swapped in.
-  tagline: {
-    position: 'absolute',
-    bottom: space.xxl * 2,
-    left: 0,
-    right: 0,
-    textAlign: 'center',
-    fontFamily: fonts.bodyMedium,
-    fontSize: 16,
-    color: colors.pineFoot,
   },
 });
