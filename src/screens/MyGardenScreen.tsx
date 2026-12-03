@@ -140,6 +140,8 @@ export interface MyGardenScreenProps {
    * back to Vegetables. */
   onAddCrop: (category: CropCategory | 'all') => void;
   onOpenLog: () => void;
+  /** Soil 101. */
+  onOpenSoilGuide: () => void;
   onRemoveCrop: (crop: CropKey) => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
@@ -151,6 +153,7 @@ export default function MyGardenScreen({
   onOpenCrop,
   onAddCrop,
   onOpenLog,
+  onOpenSoilGuide,
   onRemoveCrop,
   activeTab = 'garden',
   onTabPress,
@@ -410,6 +413,15 @@ export default function MyGardenScreen({
                 ? `${pickCount} ${pickCount === 1 ? 'pick' : 'picks'} this season · ${formatWeightLbs(totalLbs, units)}`
                 : 'Nothing logged yet'}
             </Text>
+          </View>
+          <Text style={styles.chevronInk}>›</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.logCard} onPress={onOpenSoilGuide} accessibilityRole="button">
+          <IconCircle name="shovel" size={42} bg={colors.card} color={colors.ink} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.logTitle}>Soil 101</Text>
+            <Text style={styles.logSub}>Build soil that feeds your plants</Text>
           </View>
           <Text style={styles.chevronInk}>›</Text>
         </TouchableOpacity>

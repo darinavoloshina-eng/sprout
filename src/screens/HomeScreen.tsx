@@ -38,6 +38,7 @@ import {
   isTaskComplete,
   isWateringTask,
   seedSeasonCard,
+  soilSeasonCard,
   toggleTask,
   wateringNotes,
   plantedBedCrops,
@@ -128,6 +129,7 @@ export default function HomeScreen({
   onProfileChange,
   onOpenTriage,
   onOpenSeedGuide,
+  onOpenSoilGuide,
   onOpenMyGarden,
   onOpenLog,
   onOpenAddHarvest,
@@ -142,6 +144,8 @@ export default function HomeScreen({
   onOpenTriage: () => void;
   /** 'steps' opens the guide at its five steps; default is the supply list. */
   onOpenSeedGuide: (startAt?: 'kit' | 'steps') => void;
+  /** Soil 101, from the "Get your soil ready" card. */
+  onOpenSoilGuide: () => void;
   onOpenMyGarden: () => void;
   onOpenLog: () => void;
   onOpenAddHarvest: () => void;
@@ -281,6 +285,35 @@ export default function HomeScreen({
       <View style={styles.seedButtons}>
         {/* One button: the guide holds both the kit and the five steps. */}
         <PillButton label="See the 5 steps" small onPress={() => onOpenSeedGuide('steps')} style={{ flex: 1 }} />
+      </View>
+    </View>
+  ) : null;
+  // "Get your soil ready" before spring planting (Soil 101). Waits its
+  // turn behind the seed-season card so Home never stacks two guides.
+  const soilSeason = useMemo(() => (seedSeason ? null : soilSeasonCard(profile, today)), [profile, today, seedSeason]);
+  function dismissSoilSeason() {
+    if (!soilSeason) return;
+    const updated = { ...profile, soilCardDismissed: dateKey(soilSeason.lastFrost) };
+    onProfileChange(updated);
+    saveProfile(updated).catch(() => {});
+  }
+  const soilCardEl = soilSeason ? (
+    <View style={styles.seedCard}>
+      <TouchableOpacity onPress={dismissSoilSeason} style={styles.seedClose} accessibilityRole="button" accessibilityLabel="Hide this card">
+        <LineIcon name="close" size={18} color={colors.inkSoft} />
+      </TouchableOpacity>
+      <View style={styles.seedHead}>
+        <IconCircle name="shovel" size={64} bg={colors.pine} color={colors.onPine} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.seedEyebrow}>Spring planting is coming</Text>
+          <Text style={styles.seedTitle}>Get your soil ready</Text>
+        </View>
+      </View>
+      <Text style={styles.seedBody}>
+        Good soil is the biggest reason a garden thrives. A little prep now pays off all season, in six short steps.
+      </Text>
+      <View style={styles.seedButtons}>
+        <PillButton label="See the 6 steps" small onPress={onOpenSoilGuide} style={{ flex: 1 }} />
       </View>
     </View>
   ) : null;
@@ -459,6 +492,7 @@ export default function HomeScreen({
         {error && isOnline ? <Text style={styles.errorText}>{error}</Text> : null}
 
         {seedSeasonCardEl}
+        {soilCardEl}
 
         {isColdStart && daysToFrost != null ? (
           <>

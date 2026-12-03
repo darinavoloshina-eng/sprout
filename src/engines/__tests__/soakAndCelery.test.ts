@@ -37,3 +37,20 @@ describe('celery waits for milder nights', () => {
     expect(Math.round((plan.transplant.getTime() - plan.startIndoors.getTime()) / (7 * 86400000))).toBe(10);
   });
 });
+
+import { soilSeasonCard } from '../taskEngine';
+
+describe('"Get your soil ready" card', () => {
+  const profile: any = {
+    crops: ['tomatoes'],
+    frostDates: { lastFrostMonthDay: '02-21', firstFrostMonthDay: '12-23', isNorthernHemisphere: true, fetchedAt: '2026-11-22T00:00:00Z' },
+  };
+  it('shows from six weeks before the last frost to two weeks after, until dismissed', () => {
+    expect(soilSeasonCard(profile, new Date(2026, 11, 3))).toBeNull(); // December
+    expect(soilSeasonCard(profile, new Date(2027, 0, 12))).not.toBeNull(); // 6 weeks before Feb 21
+    expect(soilSeasonCard(profile, new Date(2027, 2, 7))).not.toBeNull(); // 2 weeks after
+    expect(soilSeasonCard(profile, new Date(2027, 2, 9))).toBeNull();
+    expect(soilSeasonCard({ ...profile, soilCardDismissed: '2027-02-21' }, new Date(2027, 1, 1))).toBeNull();
+    expect(soilSeasonCard({ ...profile, crops: [] }, new Date(2027, 1, 1))).toBeNull();
+  });
+});

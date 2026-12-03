@@ -15,6 +15,7 @@ import OnboardingScreen from './src/screens/OnboardingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import TriageScreen from './src/screens/TriageScreen';
 import SeedStartingGuideScreen from './src/screens/SeedStartingGuideScreen';
+import SoilGuideScreen from './src/screens/SoilGuideScreen';
 import MyGardenScreen from './src/screens/MyGardenScreen';
 import EditCropsScreen from './src/screens/EditCropsScreen';
 import EditLocationScreen from './src/screens/EditLocationScreen';
@@ -75,6 +76,7 @@ type Screen =
   | 'log'
   | 'addHarvest'
   | 'seedGuide'
+  | 'soilGuide'
   | 'calendar'
   | 'recipe'
   | 'nicePick';
@@ -294,6 +296,13 @@ export default function App() {
   function openSeedGuide(from: 'home' | 'calendar' | 'plant') {
     setSeedGuideFrom(from);
     setScreen('seedGuide');
+  }
+
+  // Where Soil 101 was opened from, so Back returns there.
+  const [soilGuideFrom, setSoilGuideFrom] = useState<'home' | 'garden'>('home');
+  function openSoilGuide(from: 'home' | 'garden') {
+    setSoilGuideFrom(from);
+    setScreen('soilGuide');
   }
 
   function toggleIndoorStart(crop: CropKey) {
@@ -636,6 +645,7 @@ export default function App() {
             setScreen('triage');
           }}
           onOpenSeedGuide={() => openSeedGuide('home')}
+          onOpenSoilGuide={() => openSoilGuide('home')}
           onOpenMyGarden={() => setScreen('garden')}
           onOpenLog={() => setScreen('log')}
           onOpenAddHarvest={openAddHarvest}
@@ -670,6 +680,13 @@ export default function App() {
         />
       )}
 
+      {screen === 'soilGuide' && (
+        <SoilGuideScreen
+          backLabel={soilGuideFrom === 'garden' ? 'Back to my garden' : 'Back to today'}
+          onBack={() => setScreen(soilGuideFrom === 'garden' ? 'garden' : 'home')}
+        />
+      )}
+
       {screen === 'triage' && profile && (
         <TriageScreen
           key={triageCrop ?? 'home'}
@@ -694,6 +711,7 @@ export default function App() {
             setScreen('editCrops');
           }}
           onOpenLog={() => setScreen('log')}
+          onOpenSoilGuide={() => openSoilGuide('garden')}
           onRemoveCrop={handleRemoveCrop}
           activeTab="garden"
           onTabPress={handleTabPress}

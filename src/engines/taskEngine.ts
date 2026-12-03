@@ -1529,6 +1529,26 @@ export function seedSeasonCard(profile: GardenProfile, today: Date = new Date())
   return first;
 }
 
+/** Home's "Get your soil ready" card (Soil 101): from six weeks before
+ * the last spring frost to two weeks after it, when beds get prepared for
+ * spring planting. Returns that spring's last frost date, or null outside
+ * the window, with nothing in the garden, or once dismissed for that
+ * spring. */
+export const SOIL_CARD_WEEKS_BEFORE = 6;
+export const SOIL_CARD_WEEKS_AFTER = 2;
+export function soilSeasonCard(profile: GardenProfile, today: Date = new Date()): { lastFrost: Date } | null {
+  const md = profile.frostDates?.lastFrostMonthDay;
+  if (!md || !profile.crops.some((c) => c !== 'other')) return null;
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+    const lastFrost = parseMonthDay(md, year);
+    if (day >= addWeeks(lastFrost, -SOIL_CARD_WEEKS_BEFORE) && day <= addWeeks(lastFrost, SOIL_CARD_WEEKS_AFTER)) {
+      return profile.soilCardDismissed === dateKey(lastFrost) ? null : { lastFrost };
+    }
+  }
+  return null;
+}
+
 /** The soonest seed-start step still ahead (after today) across the
  * garden — Home's "Next up" line during the cold months. */
 export function nextSeedStep(profile: GardenProfile, today: Date = new Date()): { date: Date; task: DailyTask } | null {
