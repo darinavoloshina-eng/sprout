@@ -100,6 +100,10 @@ export interface WeatherSnapshot {
   rainLast3DaysIn?: number; // the two days before today, plus today
   rainWeekIn?: number; // the last 7 days, today included
   rainNext2DaysIn?: number; // tomorrow and the day after
+  // Rain per day, newest first: [today, yesterday, ... 6 days ago]. Lets
+  // a shady or cool garden count a soaking from further back (see
+  // soakHoldsDays). Optional: older snapshots don't have it.
+  rainByDayIn?: number[];
 }
 
 export interface GardenSetup {
@@ -132,10 +136,13 @@ export interface ScheduleResult {
 }
 
 export interface RainSkip {
-  /** soaked: a soaking in the last 3 days. coming: one forecast in the
-   * next 2. enough: the week's rain covers the week's need. */
+  /** soaked: a soaking recently enough that the soil is still wet (see
+   * soakHoldsDays). coming: one forecast in the next 2. enough: the
+   * week's rain covers the week's need. */
   kind: 'soaked' | 'coming' | 'enough';
   inches: number;
+  /** soaked only: how many days back the soaking counted from. */
+  withinDays?: number;
 }
 
 // Half an inch soaks a garden bed well past the root zone of most
@@ -148,9 +155,28 @@ const HOT_DAY_F = 90;
 
 /** Whether rain takes care of today's watering. Needs a snapshot with the
  * week's rain (older ones return null, so nothing changes for them). */
-export function rainSkipFor(weather: WeatherSnapshot | null | undefined, weeklyNeedIn: number): RainSkip | null {
+/** How many days a half-inch soaking keeps the root zone wet. Soil in
+ * full sun dries in about three days; a bed with only morning sun or in
+ * shade stays wet noticeably longer, and so does any bed in cool weather
+ * (TestFlight note 2026-12-03: "soil stays wet a lot longer, especially if
+ * the garden isn't in full sun"). A heat wave dries it faster. */
+export function soakHoldsDays(sun: SunExposure | undefined, todayHighF: number | null | undefined): number {
+  let days = sun === 'shade' ? 7 : sun === 'morning' ? 5 : 3;
+  if (todayHighF != null && todayHighF < 65) days += 2;
+  if (todayHighF != null && todayHighF >= HOT_DAY_F) days -= 1;
+  return Math.max(2, Math.min(7, days));
+}
+
+export function rainSkipFor(weather: WeatherSnapshot | null | undefined, weeklyNeedIn: number, sun?: SunExposure): RainSkip | null {
   if (!weather || weather.rainWeekIn == null || weather.rainLast3DaysIn == null) return null;
-  if (weather.rainLast3DaysIn >= SOAKING_RAIN_IN) return { kind: 'soaked', inches: weather.rainLast3DaysIn };
+  const byDay = weather.rainByDayIn;
+  if (byDay && byDay.length > 0) {
+    const days = soakHoldsDays(sun, weather.todayHighF);
+    const soak = byDay.slice(0, days).reduce((a, b) => a + (b ?? 0), 0);
+    if (soak >= SOAKING_RAIN_IN) return { kind: 'soaked', inches: Number(soak.toFixed(2)), withinDays: days };
+  } else if (weather.rainLast3DaysIn >= SOAKING_RAIN_IN) {
+    return { kind: 'soaked', inches: weather.rainLast3DaysIn, withinDays: 3 };
+  }
   const coming = weather.rainNext2DaysIn ?? 0;
   if (coming >= SOAKING_RAIN_IN && (weather.forecastMaxTempF ?? 0) < HOT_DAY_F) return { kind: 'coming', inches: coming };
   if (weather.rainWeekIn > 0 && weeklyNeedIn - weather.rainWeekIn < MIN_SESSION_IN) return { kind: 'enough', inches: weather.rainWeekIn };
@@ -385,7 +411,7 @@ export function computeSchedule(setup: GardenSetup): ScheduleResult {
   let targetInchesPerWeek = baseTarget * sunInfo.factor;
 
   const weeklyNeed = targetInchesPerWeek;
-  const rainSkip = rainSkipFor(setup.weather, weeklyNeed);
+  const rainSkip = rainSkipFor(setup.weather, weeklyNeed, setup.sun);
   // The whole week's rain counts toward the week's water when we have it;
   // older snapshots only know the last two days.
   const hasWeek = setup.weather?.rainWeekIn != null;

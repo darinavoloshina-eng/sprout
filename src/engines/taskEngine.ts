@@ -181,7 +181,11 @@ export function rainSkipText(profile: GardenProfile, today: Date = new Date()): 
   const skip = scheduleFor(profile, today).rainSkip;
   if (!skip) return null;
   const rain = formatRain(skip.inches, profile.units ?? 'imperial');
-  if (skip.kind === 'soaked') return `About ${rain} of rain in the last few days. The soil is still wet, so skip watering today.`;
+  if (skip.kind === 'soaked') {
+    const when = (skip.withinDays ?? 3) > 3 ? 'this past week' : 'in the last few days';
+    const why = profile.sun !== 'full' ? ' Beds without full sun stay wet longer.' : '';
+    return `About ${rain} of rain ${when}. The soil is still wet, so skip watering today.${why}`;
+  }
   if (skip.kind === 'coming') return `About ${rain} of rain is on the way in the next two days. Let the rain do the watering.`;
   return `About ${rain} of rain this week, which covers what your garden needs.`;
 }

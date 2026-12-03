@@ -56,6 +56,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
     rainLast3DaysIn: round(sum(TODAY_INDEX - 2, TODAY_INDEX + 1)),
     rainWeekIn: round(sum(TODAY_INDEX - 6, TODAY_INDEX + 1)),
     rainNext2DaysIn: round(sum(TODAY_INDEX + 1, TODAY_INDEX + 3)),
+    rainByDayIn: Array.from({ length: 7 }, (_, i) => round(precipArr[TODAY_INDEX - i] ?? 0)),
     tempF: data?.current ? Math.round(data.current.temperature_2m) : null,
     forecastMaxTempF: upcomingTemps.length ? Math.round(Math.max(...upcomingTemps)) : null,
     todayHighF: todayHigh != null ? Math.round(todayHigh) : null,

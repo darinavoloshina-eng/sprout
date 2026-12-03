@@ -354,8 +354,8 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
     spring: {
       method: 'Start seeds indoors',
       outdoorWeeksFromFrost: 1,
-      indoorWeeksFromFrost: -10,
-      note: 'Slow to start and thirsty throughout; do not let it dry out even briefly.',
+      indoorWeeksFromFrost: -9,
+      note: 'Slow to start and thirsty throughout; do not let it dry out even briefly. Wait for milder nights to plant out: a week or more of nights in the 40s can make it bolt.',
     },
   },
   asparagus: {
@@ -413,7 +413,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
     spring: {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 2,
-      indoorWeeksFromFrost: -3,
+      indoorWeeksFromFrost: -2, // 4 weeks indoors: melons sulk if their roots outgrow the pot
       note: 'Needs warm soil and a long season.',
     },
   },
@@ -421,7 +421,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
     spring: {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 2,
-      indoorWeeksFromFrost: -3,
+      indoorWeeksFromFrost: -2, // 4 weeks indoors: melons sulk if their roots outgrow the pot
       note: 'Similar needs to watermelon, but a shorter season.',
     },
   },
@@ -957,6 +957,10 @@ function cappedFirstFrost(frostDates: FrostEstimate | null | undefined): string 
  * test, which called celery (planted out a week after frost because young
  * plants bolt in the cold, but a cool-weather crop) "loves warm weather".
  * TestFlight note 2026-11-20. */
+// Cool-season crops that bolt after a run of cold nights, so they go out
+// halfway between the last frost and warm nights (see candidatesFor).
+const MILD_NIGHT_CROPS = new Set<string>(['celery']);
+
 const WARM_SEASON_CROPS = new Set<string>([
   'tomatoes', 'cucumbers', 'peppers', 'basil', 'squash', 'corn', 'beans', 'zucchini', 'pumpkin',
   'eggplant', 'okra', 'sweetpotatoes', 'watermelon', 'cantaloupe', 'tomatillos',
@@ -986,6 +990,17 @@ function candidatesFor(crop: CropKey, frostDates: FrostEstimate | null | undefin
         const warm = parseMonthDay(warmMD, frostDate.getFullYear());
         const out = addWeeks(frostDate, window.outdoorWeeksFromFrost);
         if (warm.getTime() > out.getTime()) frostDate = addWeeks(warm, -window.outdoorWeeksFromFrost);
+      }
+      // Bolt-prone crops wait for milder nights: halfway from the last
+      // frost to warm nights. Celery planted out a week after a February
+      // frost in Santa Rosa sat through a month of 40°F nights, and its
+      // indoor start landed on Dec 13 (TestFlight note 2026-12-03; local
+      // guides say January).
+      if (season === 'spring' && warmMD && MILD_NIGHT_CROPS.has(crop)) {
+        const warm = parseMonthDay(warmMD, frostDate.getFullYear());
+        const mild = new Date((frostDate.getTime() + warm.getTime()) / 2);
+        const out = addWeeks(frostDate, window.outdoorWeeksFromFrost);
+        if (mild.getTime() > out.getTime()) frostDate = addWeeks(mild, -window.outdoorWeeksFromFrost);
       }
       candidates.push({ season, window, frostDate, outdoorDate: addWeeks(frostDate, window.outdoorWeeksFromFrost) });
     }
