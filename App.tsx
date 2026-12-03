@@ -292,8 +292,8 @@ export default function App() {
     return () => sub.remove();
   }, []);
   // Where Seed starting 101 was opened from, so Back returns there.
-  const [seedGuideFrom, setSeedGuideFrom] = useState<'home' | 'calendar' | 'plant'>('home');
-  function openSeedGuide(from: 'home' | 'calendar' | 'plant') {
+  const [seedGuideFrom, setSeedGuideFrom] = useState<'home' | 'calendar' | 'plant' | 'garden'>('home');
+  function openSeedGuide(from: 'home' | 'calendar' | 'plant' | 'garden') {
     setSeedGuideFrom(from);
     setScreen('seedGuide');
   }
@@ -674,7 +674,9 @@ export default function App() {
               ? `Back to ${cropLabel(selectedCrop)}`
               : seedGuideFrom === 'calendar'
                 ? 'Back to calendar'
-                : 'Back to today'
+                : seedGuideFrom === 'garden'
+                  ? 'Back to my garden'
+                  : 'Back to today'
           }
           onBack={() => setScreen(seedGuideFrom)}
         />
@@ -711,6 +713,7 @@ export default function App() {
             setScreen('editCrops');
           }}
           onOpenLog={() => setScreen('log')}
+          onOpenSeedGuide={() => openSeedGuide('garden')}
           onOpenSoilGuide={() => openSoilGuide('garden')}
           onRemoveCrop={handleRemoveCrop}
           activeTab="garden"

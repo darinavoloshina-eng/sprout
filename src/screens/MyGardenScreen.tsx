@@ -140,7 +140,8 @@ export interface MyGardenScreenProps {
    * back to Vegetables. */
   onAddCrop: (category: CropCategory | 'all') => void;
   onOpenLog: () => void;
-  /** Soil 101. */
+  /** Seed starting 101 and Soil 101, from the Guides list. */
+  onOpenSeedGuide: () => void;
   onOpenSoilGuide: () => void;
   onRemoveCrop: (crop: CropKey) => void;
   activeTab?: TabKey;
@@ -153,6 +154,7 @@ export default function MyGardenScreen({
   onOpenCrop,
   onAddCrop,
   onOpenLog,
+  onOpenSeedGuide,
   onOpenSoilGuide,
   onRemoveCrop,
   activeTab = 'garden',
@@ -417,14 +419,23 @@ export default function MyGardenScreen({
           <Text style={styles.chevronInk}>›</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.logCard} onPress={onOpenSoilGuide} accessibilityRole="button">
-          <IconCircle name="shovel" size={42} bg={colors.card} color={colors.ink} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.logTitle}>Soil 101</Text>
-            <Text style={styles.logSub}>Build soil that feeds your plants</Text>
-          </View>
-          <Text style={styles.chevronInk}>›</Text>
-        </TouchableOpacity>
+        {/* Both how-to guides, always one tap away. Kept to two plain rows
+            on the quiet cream card so it doesn't compete with the garden
+            (TestFlight note 2026-12-03: simple, for people who aren't
+            very techy). */}
+        <Text style={styles.guidesLabel}>Guides</Text>
+        <View style={styles.listCard}>
+          <TouchableOpacity style={styles.row} onPress={onOpenSeedGuide} accessibilityRole="button">
+            <IconCircle name="sprout" size={42} />
+            <Text style={styles.guideTitle}>How to start seeds</Text>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.row, styles.guideDivider]} onPress={onOpenSoilGuide} accessibilityRole="button">
+            <IconCircle name="shovel" size={42} />
+            <Text style={styles.guideTitle}>How to build good soil</Text>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
       <TabBar active={activeTab} onPress={onTabPress} />
@@ -470,6 +481,17 @@ const styles = StyleSheet.create({
   categoryMenuCount: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.inkSoft },
   listCard: { backgroundColor: colors.card, borderRadius: 22, paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  guidesLabel: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: colors.inkSoft,
+    marginTop: 8,
+    marginBottom: -4,
+  },
+  guideTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: colors.ink },
+  guideDivider: { borderTopWidth: 1, borderTopColor: colors.line },
   addTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.pine },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, paddingVertical: 16 },
   cropName: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
