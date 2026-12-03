@@ -60,6 +60,8 @@ export interface DailyTask {
   // Set on seed-starting tasks — the task row links to the Seed starting
   // 101 guide (SeedStartingGuideScreen) for the how-to.
   guide?: boolean;
+  // Set on bed-prep tasks: the task row links to Soil 101 (SoilGuideScreen).
+  soilGuide?: boolean;
   // The crop this task is about, when it's about one: the task row shows
   // that crop's photo (icon stays the emoji fallback for anything else).
   crop?: CropKey;

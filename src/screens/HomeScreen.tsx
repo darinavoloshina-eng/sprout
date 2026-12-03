@@ -90,6 +90,7 @@ const COLD_START_TASKS: DailyTask[] = [
     icon: '🧤',
     iconBg: colors.selectedBg,
     title: 'Clean and prep your bed',
+    soilGuide: true,
     detail: "Clear old growth and refresh the soil while it's easy to reach",
     category: 'tend',
   },
@@ -430,6 +431,7 @@ export default function HomeScreen({
         completedAt={isTaskComplete(profile, t.id)}
         onToggle={() => handleToggle(t.id)}
         onOpenGuide={() => onOpenSeedGuide()}
+        onOpenSoilGuide={onOpenSoilGuide}
       />
     ));
 
@@ -842,11 +844,13 @@ function TaskRow({
   completedAt,
   onToggle,
   onOpenGuide,
+  onOpenSoilGuide,
 }: {
   task: DailyTask;
   completedAt: string | null;
   onToggle: () => void;
   onOpenGuide?: () => void;
+  onOpenSoilGuide?: () => void;
 }) {
   const done = !!completedAt;
   return (
@@ -887,6 +891,11 @@ function TaskRow({
           {!done && task.guide && onOpenGuide ? (
             <TouchableOpacity onPress={onOpenGuide} style={styles.guidePill} accessibilityRole="button">
               <Text style={styles.guideText}>How to start seeds</Text>
+            </TouchableOpacity>
+          ) : null}
+          {!done && task.soilGuide && onOpenSoilGuide ? (
+            <TouchableOpacity onPress={onOpenSoilGuide} style={styles.guidePill} accessibilityRole="button">
+              <Text style={styles.guideText}>How to build good soil</Text>
             </TouchableOpacity>
           ) : null}
         </View>
