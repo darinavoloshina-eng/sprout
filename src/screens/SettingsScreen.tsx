@@ -27,7 +27,7 @@ import {
   WateringMethod,
 } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, radius, page, sectionHeading } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
@@ -171,7 +171,7 @@ export default function SettingsScreen({
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <ScreenHeader eyebrow="GardenWise" title="Settings" />
+        <ScreenHeader eyebrow="GardenWise" title="Settings" beforeSection={!!profile.isPro} />
 
         {!profile.isPro ? (
           <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
@@ -243,7 +243,7 @@ export default function SettingsScreen({
         <View style={styles.group}>
           <TouchableOpacity style={[styles.row, styles.rowBordered]} onPress={onEditCrops} accessibilityRole="button">
             <Text style={styles.rowLabel}>Crops</Text>
-            <Text style={styles.rowValue}>
+            <Text style={styles.rowValue} numberOfLines={1}>
               {cropNames.length ? joinNames(cropNames) : 'None yet'} ›
             </Text>
           </TouchableOpacity>
@@ -426,42 +426,41 @@ export default function SettingsScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 10 },
+  content: { ...page },
   proBanner: {
     backgroundColor: colors.pine,
     borderRadius: 22,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginTop: -6,
   },
   proTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.onPine },
-  proSub: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot, marginTop: 1 },
+  proSub: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot, marginTop: 4 },
   proChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.onPine },
   sectionLabel: {
+    ...sectionHeading,
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginTop: 10,
   },
   group: { backgroundColor: colors.card, borderRadius: 20, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, paddingHorizontal: 16, minHeight: 52 },
   rowBordered: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  fieldRow: { paddingVertical: 14, paddingHorizontal: 16, gap: 10 },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  fieldRow: { paddingVertical: 16, paddingHorizontal: 16, gap: 12 },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fieldPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
     borderWidth: 1.5,
     borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 7,
-    paddingHorizontal: 13,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
   fieldPillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
   fieldPillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
@@ -469,8 +468,8 @@ const styles = StyleSheet.create({
   emailInput: {
     backgroundColor: colors.paper,
     borderRadius: 14,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     fontFamily: fonts.body,
     fontSize: 15,
     color: colors.ink,
@@ -478,8 +477,8 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.line, marginHorizontal: 16 },
   rowLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   optionalHint: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
-  rowSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
-  rowValue: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
+  rowSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  rowValue: { flexShrink: 1, fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
   switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.line, justifyContent: 'center' },
   switchOn: { backgroundColor: colors.pine },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card, marginLeft: 3 },

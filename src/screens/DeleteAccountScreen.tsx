@@ -13,7 +13,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page } from '../theme';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
 
 const CONFIRM_WORD = 'DELETE';
@@ -116,13 +116,8 @@ export default function DeleteAccountScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: 12,
-  },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  content: { ...page },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backCircle: {
     width: 30,
     height: 30,
@@ -139,7 +134,7 @@ const styles = StyleSheet.create({
   loseCard: {
     backgroundColor: colors.sevSoonBg,
     borderRadius: radius.xl,
-    padding: 15,
+    padding: 16,
   },
   loseEyebrow: {
     fontFamily: fonts.monoSemiBold,
@@ -147,9 +142,9 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: colors.clay,
-    marginBottom: 11,
+    marginBottom: 12,
   },
-  loseRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  loseRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
   loseNumber: { fontFamily: fonts.heading, fontSize: 20, color: colors.clay, width: 36 },
   loseNumberSmall: { fontFamily: fonts.heading, fontSize: 20, color: colors.clay, width: 36 },
   loseText: { fontFamily: fonts.body, fontSize: 14.5, color: colors.ink },
@@ -167,8 +162,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
     borderRadius: 20,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     fontFamily: fonts.monoSemiBold,
     fontSize: 14,
     color: colors.ink,

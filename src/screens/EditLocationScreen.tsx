@@ -28,7 +28,7 @@ import { fetchWeather, geocodeSearch, reverseGeocode } from '../api/weather';
 import { getCurrentPositionWithTimeout } from '../api/location';
 import { saveProfile } from '../api/storage';
 import { GardenProfile, LocationInfo } from '../types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, radius, page, sectionHeading, space } from '../theme';
 import { IconCircle, PillButton, ScreenHeader, TabBar, TabKey } from '../components/ui';
 import { IconName } from '../components/icons';
 
@@ -240,7 +240,7 @@ export default function EditLocationScreen({
           );
         })}
 
-        <PillButton label="Save" onPress={handleSave} disabled={!canSave} busy={saving} style={{ marginTop: 16 }} />
+        <PillButton label="Save" onPress={handleSave} disabled={!canSave} busy={saving} style={{ marginTop: space.md }} />
       </ScrollView>
 
       <TabBar active={activeTab} onPress={onTabPress} />
@@ -251,7 +251,7 @@ export default function EditLocationScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
+  content: { ...page },
   locationCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -260,15 +260,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.card,
     borderRadius: 20,
-    padding: 14,
+    padding: 16,
   },
   locationCardSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
   locationTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
-  locationSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
-  locationCoords: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.inkSoft, marginTop: 3 },
-  spinner: { marginTop: 10 },
-  link: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine, textDecorationLine: 'underline', marginTop: 12 },
-  manualRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  locationSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  locationCoords: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.inkSoft, marginTop: 4 },
+  spinner: { },
+  link: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pine, textDecorationLine: 'underline', },
+  manualRow: { flexDirection: 'row', gap: 8, },
   input: {
     flex: 1,
     fontFamily: fonts.body,
@@ -276,21 +276,20 @@ const styles = StyleSheet.create({
     color: colors.ink,
     backgroundColor: colors.card,
     borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  findButton: { backgroundColor: colors.pine, borderRadius: radius.pill, paddingHorizontal: 20, justifyContent: 'center' },
+  findButton: { backgroundColor: colors.pine, borderRadius: radius.pill, paddingHorizontal: 16, justifyContent: 'center' },
   findButtonText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
-  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.clay, marginTop: 10 },
-  privacyNote: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft, marginTop: 12 },
+  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.clay, },
+  privacyNote: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft, },
   sectionLabel: {
+    ...sectionHeading,
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginTop: 18,
-    marginBottom: 8,
   },
   optionRow: {
     flexDirection: 'row',
@@ -301,10 +300,9 @@ const styles = StyleSheet.create({
     borderColor: colors.card,
     borderRadius: 20,
     paddingVertical: 12,
-    paddingHorizontal: 14,
-    marginBottom: 10,
+    paddingHorizontal: 16,
   },
   optionRowSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
   optionLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 1 },
+  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
 });

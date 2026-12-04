@@ -10,7 +10,7 @@ import { Recipe } from '../content/recipes';
 import { ingredientCrop } from '../engines/recipeEngine';
 import { recipePhoto } from '../content/recipePhotos';
 import { cropLabel } from '../cropMeta';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page } from '../theme';
 import { CropIcon, TabBar, TabKey } from '../components/ui';
 import { LineIcon } from '../components/icons';
 
@@ -31,7 +31,7 @@ export default function RecipeScreen({
   // Sized from the screen width: a bundled photo's own pixel size would
   // otherwise win over a percentage width.
   const { width } = useWindowDimensions();
-  const heroWidth = width - space.xl * 2;
+  const heroWidth = width - page.paddingHorizontal * 2;
   // What you grow gets its own section, with its photo; the rest is pantry.
   const fromGarden = recipe.ingredients.filter((i) => i.from);
   const pantry = recipe.ingredients.filter((i) => !i.from);
@@ -120,7 +120,7 @@ export default function RecipeScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl, gap: space.lg },
+  content: { ...page },
   topRow: { minHeight: 20, justifyContent: 'center', alignSelf: 'flex-start' },
   back: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.pine },
   hero: { borderRadius: 26, backgroundColor: colors.line },
@@ -132,29 +132,29 @@ const styles = StyleSheet.create({
     color: colors.pine,
   },
   title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
-  metaRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 4 },
-  metaPill: { borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 12 },
+  metaRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', },
+  metaPill: { borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 },
   metaText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   intro: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, color: colors.ink },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16 },
   cardTitle: { fontFamily: fonts.heading, fontSize: 22, color: colors.ink, marginBottom: 8 },
-  ingredientRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9 },
+  ingredientRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   rowBorder: { borderTopWidth: 1, borderTopColor: colors.line },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.pine },
   ingredientText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
-  gardenCard: { backgroundColor: colors.pine, borderRadius: 20, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
+  gardenCard: { backgroundColor: colors.pine, borderRadius: 20, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   gardenEyebrow: {
     fontFamily: fonts.bodyBold,
     fontSize: 12.5,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.mustard,
-    marginBottom: 6,
+    marginBottom: 8,
   },
-  gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
+  gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   gardenBorder: { borderTopWidth: 1, borderTopColor: 'rgba(246,235,221,0.18)' },
   gardenText: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 21, color: colors.onPine },
-  gardenSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 1 },
+  gardenSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 4 },
   stepRow: { flexDirection: 'row', gap: 12, paddingVertical: 8, alignItems: 'flex-start' },
   stepNum: {
     width: 26,
@@ -168,6 +168,6 @@ const styles = StyleSheet.create({
   stepNumText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   stepText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.ink },
   keepCard: { backgroundColor: colors.pea },
-  keepHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  keepHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   keepText: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.peaInk },
 });

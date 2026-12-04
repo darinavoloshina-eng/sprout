@@ -22,7 +22,7 @@ import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, radius, page, space } from '../theme';
 import { GlyphIcon, LineIcon } from '../components/icons';
 import { CROP_CATEGORY, CropCategory, cropLabel, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { PlantedBackdate } from '../engines/alertsEngine';
@@ -38,7 +38,7 @@ import {
 } from '../engines/taskEngine';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
 import { saveProfile } from '../api/storage';
-import { CropIcon, IconCircle, ScreenHeader, TabBar, TabKey } from '../components/ui';
+import { CropIcon, IconCircle, ScreenHeader, TabBar, TabKey, PillButton } from '../components/ui';
 
 const FREE_CROPS: CropKey[] = ['tomatoes', 'cucumbers', 'lettuce', 'carrots'];
 const PRO_CROPS: CropKey[] = [
@@ -251,14 +251,8 @@ export default function MyGardenScreen({
         {/* Both how-to guides, above the crops so a long list never buries
             them (TestFlight note 2026-12-04). */}
         <View style={styles.guideButtons}>
-          <TouchableOpacity style={styles.guideButton} onPress={onOpenSeedGuide} accessibilityRole="button">
-            <LineIcon name="sprout" size={20} color={colors.onPine} />
-            <Text style={styles.guideButtonText}>Seed starting 101</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.guideButton} onPress={onOpenSoilGuide} accessibilityRole="button">
-            <LineIcon name="shovel" size={20} color={colors.onPine} />
-            <Text style={styles.guideButtonText}>Soil building 101</Text>
-          </TouchableOpacity>
+          <PillButton label="Seed starting 101" icon="sprout" onPress={onOpenSeedGuide} style={styles.guideButton} />
+          <PillButton label="Soil building 101" icon="shovel" onPress={onOpenSoilGuide} style={styles.guideButton} />
         </View>
 
         {crops.length > 0 ? (
@@ -349,7 +343,7 @@ export default function MyGardenScreen({
                         </TouchableOpacity>
                       ) : null}
                     </View>
-                    <Text style={styles.cropMeta}>{meta.toUpperCase()}</Text>
+                    <Text style={styles.cropMeta}>{meta}</Text>
                     <View style={styles.track}>
                       <View style={[styles.trackFill, { width: `${Math.round(progress * 100)}%` }]} />
                     </View>
@@ -452,7 +446,7 @@ function seasonProgress(profile: GardenProfile, crop: CropKey, weeks: number | u
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
+  content: { ...page },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   categoryDropdown: {
     flexDirection: 'row',
@@ -464,61 +458,49 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
     borderRadius: radius.pill,
-    marginTop: -6,
   },
   categoryDropdownLabel: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
   categoryDropdownChevron: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   categoryMenu: { backgroundColor: colors.card, borderRadius: 20, overflow: 'hidden' },
-  categoryMenuItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, paddingHorizontal: 16 },
+  categoryMenuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16 },
   categoryMenuItemSelected: { backgroundColor: colors.selectedBg },
   categoryMenuLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14.5, color: colors.ink },
   categoryMenuLabelSelected: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.pine },
   categoryMenuCount: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.inkSoft },
-  listCard: { backgroundColor: colors.card, borderRadius: 22, paddingHorizontal: 14 },
+  listCard: { backgroundColor: colors.card, borderRadius: 22, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  guideButtons: { flexDirection: 'row', gap: 10 },
-  guideButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    minHeight: 50,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: colors.pine,
-  },
-  guideButtonText: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
+  // Its own group: 24 above and below, like the page header.
+  guideButtons: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
+  guideButton: { flex: 1, paddingHorizontal: space.xs },
   addTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.pine },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, paddingVertical: 16 },
   cropName: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
-  cropMeta: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.inkSoft, marginTop: 2 },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 7, overflow: 'hidden' },
+  cropMeta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 8, overflow: 'hidden' },
   trackFill: { height: 6, borderRadius: 3, backgroundColor: colors.pine },
   removeButton: { padding: 4 },
   chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
   chevronPine: { fontFamily: fonts.body, fontSize: 22, color: colors.pine },
   chevronInk: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
-  metaRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  metaRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
   editLinkText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, textDecorationLine: 'underline' },
   plantedPanel: { marginLeft: 54, marginBottom: 12, backgroundColor: colors.paper, borderRadius: 14, padding: 12, gap: 8 },
   plantedPrompt: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.ink },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
     borderWidth: 1.5,
     borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: 11,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
   pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
-  pillLink: { paddingVertical: 6, paddingHorizontal: 6 },
+  pillLink: { paddingVertical: 8, paddingHorizontal: 8 },
   pillLinkText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, textDecorationLine: 'underline' },
   logCard: {
     flexDirection: 'row',
@@ -527,8 +509,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mustard,
     borderRadius: 20,
     paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
   },
   logTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  logSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.sevFyiText, marginTop: 1 },
+  logSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.sevFyiText, marginTop: 4 },
 });

@@ -15,7 +15,7 @@ import React, { useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { CropNote, GardenProfile, HarvestEntry } from '../types';
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, radius, page, sectionHeading } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
 import { CropIcon, IconCircle, KEYBOARD_DONE_ID, KeyboardDoneBar, noteDateLabel, PillButton, TabBar, TabKey } from '../components/ui';
@@ -206,7 +206,7 @@ export default function LogScreen({
       >
         <View style={styles.totalCard}>
           <Text style={styles.totalEyebrow}>Your harvest · {year} season</Text>
-          <Text style={styles.totalTitle}>
+          <Text style={styles.totalTitle} numberOfLines={1} adjustsFontSizeToFit>
             {season.dollars > 0 ? `You grew ${formatDollars(season.dollars)} of food` : 'First pick on the way'}
           </Text>
           <Text style={styles.totalSub}>
@@ -422,18 +422,18 @@ function dayLabel(dateISO: string): string {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 20, gap: 12 },
+  content: { ...page },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
-  totalCard: { backgroundColor: colors.mustard, borderRadius: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
+  totalCard: { backgroundColor: colors.mustard, borderRadius: 28, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16 },
   totalEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sevFyiText },
-  // Page-title size (32, like Calendar), not bigger (TestFlight 2026-11-21).
-  totalTitle: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink, marginTop: 6 },
+  // The size of Home's headline card, so it stays on one line.
+  totalTitle: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 32, color: colors.ink, marginTop: 8 },
   totalSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.sevFyiText, marginTop: 8 },
-  totalButtons: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  sectionTitle: { fontFamily: fonts.heading, fontSize: 23, color: colors.ink, marginTop: 6 },
-  recipeScroller: { marginHorizontal: -16, marginTop: -4 },
-  recipeRow: { paddingHorizontal: 16, gap: 10 },
-  recipeCard: { width: 152, borderRadius: 22, padding: 10 },
+  totalButtons: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  sectionTitle: { ...sectionHeading, fontFamily: fonts.heading, fontSize: 23, color: colors.ink, },
+  recipeScroller: { marginHorizontal: -16, },
+  recipeRow: { paddingHorizontal: 16, gap: 12 },
+  recipeCard: { width: 152, borderRadius: 22, padding: 12 },
   recipePhoto: {
     width: '100%',
     height: 112,
@@ -444,18 +444,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.line,
   },
   recipeTitle: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 20, color: colors.ink, marginTop: 8 },
-  recipeTime: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 3 },
+  recipeTime: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 4 },
   emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   listCard: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 12 },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   pickTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 1 },
+  pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
   pickRight: { alignItems: 'flex-end' },
   pickWeight: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  pickValue: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, marginTop: 1 },
+  pickValue: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, marginTop: 4 },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 },
-  noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink, marginTop: 2 },
+  noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink, marginTop: 4 },
   noteEditInput: {
     fontFamily: fonts.body,
     fontSize: 14,
@@ -463,14 +463,14 @@ const styles = StyleSheet.create({
     color: colors.ink,
     backgroundColor: colors.paper,
     borderRadius: 12,
-    padding: 10,
+    padding: 12,
     marginTop: 4,
     minHeight: 60,
   },
-  noteActions: { flexDirection: 'row', gap: 16, marginTop: 6 },
+  noteActions: { flexDirection: 'row', gap: 16, marginTop: 8 },
   noteHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   noteDate: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.inkSoft },
-  composer: { backgroundColor: colors.card, borderRadius: 20, padding: 14, gap: 10 },
+  composer: { backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 12 },
   composerInput: {
     fontFamily: fonts.body,
     fontSize: 15,
@@ -479,21 +479,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
     borderRadius: 14,
     paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 12,
+    paddingBottom: 12,
     minHeight: 72,
     textAlignVertical: 'top',
   },
-  composerCrops: { gap: 6 },
-  composerChip: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12 },
+  composerCrops: { gap: 8 },
+  composerChip: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
   composerChipSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
   composerChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   composerChipTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   noteActionText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
   noteActionTextMuted: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   noteActionTextDelete: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
-  compareCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 6 },
-  compareHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  compareCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16, },
+  compareHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   compareTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   compareBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft },
 });

@@ -136,6 +136,7 @@ export function ScreenHeader({
   onBack,
   backLabel = 'Back',
   right,
+  beforeSection,
 }: {
   eyebrow?: string;
   title: string;
@@ -143,9 +144,11 @@ export function ScreenHeader({
   onBack?: () => void;
   backLabel?: string;
   right?: React.ReactNode;
+  /** The next thing on the page is a section heading. */
+  beforeSection?: boolean;
 }) {
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, beforeSection && styles.headerBeforeSection]}>
       {onBack ? (
         <TouchableOpacity onPress={onBack} accessibilityRole="button" hitSlop={10} style={styles.backWrap}>
           <Text style={styles.back}>‹ {backLabel}</Text>
@@ -236,7 +239,14 @@ export function PillButton({
       ) : (
         <>
           {icon ? <LineIcon name={icon} size={small ? 16 : 19} color={v.text} /> : null}
-          <Text style={[styles.pillButtonText, small && styles.pillButtonTextSmall, { color: v.text }]}>{label}</Text>
+          <Text
+            style={[styles.pillButtonText, small && styles.pillButtonTextSmall, { color: v.text }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            {label}
+          </Text>
         </>
       )}
     </TouchableOpacity>
@@ -390,12 +400,15 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
   },
   doneBarText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.pine },
-  header: { marginBottom: space.lg },
+  // 24 to whatever follows, counting the page's own 12 gap. A section
+  // heading brings its own space, so the header adds none before one.
+  header: { marginBottom: space.md },
+  headerBeforeSection: { marginBottom: 0 },
   backWrap: { alignSelf: 'flex-start', marginBottom: space.md },
   back: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine },
   headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   // Same size and slot as the Back link, so titles line up on every screen.
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine, marginBottom: space.md },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine, marginBottom: space.xs },
   // Same size as the Calendar month title, so page titles match (TestFlight 2026-11-21).
   title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft, marginTop: 8 },
@@ -403,15 +416,15 @@ const styles = StyleSheet.create({
     minHeight: 54,
     borderRadius: radius.pill,
     borderWidth: 2.5,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  pillButtonSmall: { minHeight: 40, paddingHorizontal: 14, borderWidth: 2 },
+  pillButtonSmall: { minHeight: 40, paddingHorizontal: 16, borderWidth: 2 },
   pillButtonOff: { opacity: 0.45 },
-  pillButtonText: { fontFamily: fonts.bodyBold, fontSize: 15.5 },
+  pillButtonText: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 15.5 },
   pillButtonTextSmall: { fontSize: 13.5 },
   chip: {
     backgroundColor: colors.card,
@@ -432,8 +445,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 7,
-    paddingHorizontal: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     marginRight: space.sm,
     marginBottom: space.sm,
   },
@@ -446,8 +459,7 @@ const styles = StyleSheet.create({
     borderColor: colors.card,
     borderRadius: 20,
     paddingVertical: 12,
-    paddingHorizontal: 14,
-    marginBottom: 10,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -456,7 +468,7 @@ const styles = StyleSheet.create({
   optionSelected: { borderColor: colors.pine, backgroundColor: colors.selectedBg },
   optionText: { flex: 1, minWidth: 0 },
   optionLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
+  optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
   optionChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
   tabBar: {
     flexDirection: 'row',

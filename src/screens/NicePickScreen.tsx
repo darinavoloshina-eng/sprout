@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GardenProfile, HarvestEntry } from '../types';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { formatDollars, pickValue, seasonTotals, storageFor } from '../engines/kitchenEngine';
 import { recipeFor } from '../content/recipes';
@@ -55,7 +55,7 @@ export default function NicePickScreen({
         {totals.dollars > 0 ? (
           <View style={styles.totalCard}>
             <Text style={styles.totalEyebrow}>This season</Text>
-            <Text style={styles.totalBig}>You've grown {formatDollars(totals.dollars)} of food</Text>
+            <Text style={styles.totalBig} numberOfLines={1} adjustsFontSizeToFit>You've grown {formatDollars(totals.dollars)} of food</Text>
             <Text style={styles.totalSub}>
               {formatWeightLbs(totals.lbs, units)} picked · what it would cost to buy at the store
             </Text>
@@ -121,11 +121,11 @@ export default function NicePickScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { flexGrow: 1, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xl, gap: space.md },
-  hero: { alignItems: 'center', gap: 6, paddingVertical: space.md },
-  title: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 44, color: colors.ink, marginTop: 6 },
+  content: { flexGrow: 1, ...page },
+  hero: { alignItems: 'center', gap: 8, paddingVertical: space.md },
+  title: { fontFamily: fonts.heading, fontSize: 38, lineHeight: 44, color: colors.ink, marginTop: 8 },
   pickLine: { fontFamily: fonts.bodySemiBold, fontSize: 15.5, color: colors.inkSoft, textAlign: 'center' },
-  totalCard: { backgroundColor: colors.mustard, borderRadius: 24, padding: 18 },
+  totalCard: { backgroundColor: colors.mustard, borderRadius: 24, padding: 16 },
   totalEyebrow: {
     fontFamily: fonts.bodyBold,
     fontSize: 12,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   totalBig: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 32, color: colors.ink, marginTop: 4 },
   totalSub: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.sevFyiText, marginTop: 4 },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   cardTitle: { fontFamily: fonts.heading, fontSize: 20, color: colors.ink },
   cardBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.ink },
   recipeCard: {
@@ -145,8 +145,8 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: colors.pea,
     borderRadius: 24,
-    padding: 10,
-    paddingRight: 14,
+    padding: 12,
+    paddingRight: 16,
   },
   recipeThumb: {
     width: 70,
@@ -164,19 +164,19 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.peaInk,
   },
-  recipeTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 23, color: colors.ink, marginTop: 2 },
-  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 3 },
+  recipeTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 23, color: colors.ink, marginTop: 4 },
+  recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 4 },
   chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
-  buttons: { flexDirection: 'row', gap: 10 },
-  another: { flex: 0, marginBottom: 10 },
-  primary: { flex: 1, backgroundColor: colors.pine, borderRadius: radius.pill, paddingVertical: 15, alignItems: 'center' },
+  buttons: { flexDirection: 'row', gap: 12 },
+  another: { flex: 0, },
+  primary: { flex: 1, backgroundColor: colors.pine, borderRadius: radius.pill, paddingVertical: 16, alignItems: 'center' },
   primaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
   secondary: {
     flex: 1,
     borderWidth: 2,
     borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 13,
+    paddingVertical: 12,
     alignItems: 'center',
   },
   secondaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },

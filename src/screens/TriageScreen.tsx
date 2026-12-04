@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'r
 import { causeProduct, triageTree, TriageCause } from '../engines/triageEngine';
 import { amazonUrl, COMMISSION_NOTE } from '../affiliate';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { OptionRow, PillButton, ScreenHeader } from '../components/ui';
 
@@ -180,23 +180,22 @@ export default function TriageScreen({
 }
 
 const styles = StyleSheet.create({
-  buyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.md },
-  buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14 },
+  buyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.md },
+  buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 },
   buyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
   affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
   scroll: { flex: 1, backgroundColor: colors.paper },
-  container: { padding: space.xl, paddingBottom: 60 },
+  container: { ...page },
   resultCard: {
     backgroundColor: colors.card,
     borderRadius: 24,
-    padding: space.xl,
-    marginBottom: space.lg,
+    padding: space.lg,
   },
   confidence: {
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     alignSelf: 'flex-start',
-    paddingVertical: 5,
+    paddingVertical: 4,
     paddingHorizontal: 12,
     borderRadius: radius.pill,
     overflow: 'hidden',
@@ -204,18 +203,17 @@ const styles = StyleSheet.create({
   },
   confidenceLikely: { backgroundColor: colors.pine, color: colors.onPine },
   confidencePossible: { backgroundColor: colors.mustard, color: colors.ink },
-  risk: { fontFamily: fonts.bodyBold, fontSize: 13, marginBottom: 6 },
+  risk: { fontFamily: fonts.bodyBold, fontSize: 13, marginBottom: 8 },
   riskLow: { color: colors.pine },
   riskSoon: { color: colors.clay },
   resultTitle: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 30, color: colors.ink, marginBottom: space.sm },
   resultExplain: { fontFamily: fonts.body, fontSize: 15, marginBottom: space.md, lineHeight: 22, color: colors.ink },
-  resultAction: { backgroundColor: colors.pea, borderRadius: 18, padding: 14 },
+  resultAction: { backgroundColor: colors.pea, borderRadius: 18, padding: 16 },
   resultActionText: { fontFamily: fonts.body, fontSize: 14.5, color: colors.peaInk, lineHeight: 21 },
   bold: { fontFamily: fonts.bodyBold, color: colors.ink },
   other: {
     fontFamily: fonts.bodyBold,
     color: colors.pine,
-    marginTop: space.lg,
     textDecorationLine: 'underline',
     fontSize: 14,
   },

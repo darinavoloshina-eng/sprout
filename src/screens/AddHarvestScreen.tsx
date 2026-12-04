@@ -12,7 +12,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile, HarvestEntry } from '../types';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page, sectionHeading } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { CropIcon, KEYBOARD_DONE_ID, KeyboardDoneBar, PillButton, ScreenHeader } from '../components/ui';
 import { LineIcon } from '../components/icons';
@@ -85,6 +85,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
           backLabel="Back to harvest"
           eyebrow="Harvest"
           title={existing ? 'Edit pick' : 'Log a pick'}
+          beforeSection
         />
 
         <Text style={styles.fieldLabel}>Crop</Text>
@@ -107,7 +108,7 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
 
         <Text style={styles.fieldLabel}>How much?</Text>
         {measure ? (
-          <View style={[styles.pillRow, { marginBottom: space.sm }]}>
+          <View style={styles.pillRow}>
             {(['count', 'weight'] as const).map((m) => (
               <TouchableOpacity
                 key={m}
@@ -198,27 +199,26 @@ export default function AddHarvestScreen({ profile, existing, onCancel, onSave }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20 },
+  content: { flexGrow: 1, ...page },
   fieldLabel: {
+    ...sectionHeading,
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginBottom: space.sm,
-    marginTop: space.lg,
   },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
     borderWidth: 1.5,
     borderColor: colors.ink,
     borderRadius: radius.pill,
-    paddingVertical: 6,
+    paddingVertical: 8,
     paddingLeft: 8,
-    paddingRight: 14,
+    paddingRight: 16,
     minHeight: 40,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: colors.card,
     borderRadius: 16,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     fontFamily: fonts.body,
     fontSize: 15.5,
     color: colors.ink,
@@ -240,7 +240,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     padding: 16,
-    marginTop: space.lg,
   },
   checkbox: {
     width: 26,
@@ -253,10 +252,10 @@ const styles = StyleSheet.create({
   },
   checkboxChecked: { backgroundColor: colors.pine, borderColor: colors.pine },
   finalHarvestTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  finalHarvestSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
-  spacer: { flex: 1, minHeight: space.xxl },
+  finalHarvestSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  spacer: { flex: 1, minHeight: space.md },
   countRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   countInput: { width: 100, fontFamily: fonts.heading, fontSize: 28, textAlign: 'center', paddingVertical: 8 },
   countUnit: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.ink },
-  estimate: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, marginTop: space.sm },
+  estimate: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, },
 });

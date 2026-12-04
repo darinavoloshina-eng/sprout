@@ -10,7 +10,7 @@
 
 import React, { useRef } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page, sectionHeading } from '../theme';
 import { AFFILIATE_DISCLOSURE, amazonUrl } from '../affiliate';
 import { IconCircle, ScreenHeader } from '../components/ui';
 import { IconName } from '../components/icons';
@@ -95,6 +95,7 @@ export default function SeedStartingGuideScreen({ onBack, backLabel = 'Back', st
     <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader
         onBack={onBack}
+        beforeSection
         backLabel={backLabel}
         eyebrow="Seed starting 101"
         title="Start seeds indoors"
@@ -131,7 +132,7 @@ export default function SeedStartingGuideScreen({ onBack, backLabel = 'Back', st
       >
         How to do it
       </Text>
-      <View style={{ gap: space.sm }}>
+      <View style={{ gap: space.md }}>
         {STEPS.map((step, i) => (
           <View key={step.title} style={styles.stepCard}>
             <View style={styles.stepNumber}>
@@ -153,24 +154,23 @@ export default function SeedStartingGuideScreen({ onBack, backLabel = 'Back', st
 }
 
 const styles = StyleSheet.create({
-  disclosure: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.inkSoft, marginTop: 10, marginBottom: 6 },
+  disclosure: { marginTop: -space.xs, fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.inkSoft, },
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: space.xxl },
+  content: { ...page },
   sectionLabel: {
+    ...sectionHeading,
     fontFamily: fonts.bodyBold,
     fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
-    marginTop: space.lg,
-    marginBottom: space.sm,
   },
-  card: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 14 },
+  card: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
   supplyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   supplyRowBorder: { borderTopWidth: 1, borderTopColor: colors.line },
   supplyTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  supplyWhy: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
-  buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 13 },
+  supplyWhy: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 },
   buyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
   stepCard: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   stepNumber: {
@@ -185,11 +185,11 @@ const styles = StyleSheet.create({
   stepTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24, color: colors.ink, marginBottom: 4 },
   stepBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   footnote: {
+    marginTop: space.md,
     fontFamily: fonts.body,
     fontSize: 13,
     lineHeight: 19,
     color: colors.inkSoft,
     textAlign: 'center',
-    marginTop: space.xl,
   },
 });

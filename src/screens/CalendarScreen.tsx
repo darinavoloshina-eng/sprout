@@ -12,7 +12,7 @@ import React, { useMemo, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
-import { colors, fonts, radius, space } from '../theme';
+import { colors, fonts, radius, space, page, sectionHeading } from '../theme';
 import { cropPhoto } from '../cropPhotos';
 import {
   CATEGORY_COLOR,
@@ -246,7 +246,7 @@ export default function CalendarScreen({
                 <Text style={styles.emptyText}>No tasks this day, a quiet one.</Text>
               </View>
             ) : selectedTasks.length > 0 ? (
-              <View style={{ gap: space.sm }}>
+              <View style={{ gap: space.md }}>
                 {selectedTasks.map((t, i) => (
                   <View key={i} style={styles.taskRow}>
                     {t.crop && cropPhoto(t.crop) ? (
@@ -289,19 +289,14 @@ export default function CalendarScreen({
 }
 
 const styles = StyleSheet.create({
-  buyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  buyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xl,
-    gap: space.md,
-  },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginBottom: -6 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthNavRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  content: { ...page },
+  eyebrow: { marginBottom: -space.sm, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, },
+  headerRow: { marginBottom: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  monthNavRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   monthNavBtn: {
     width: 36,
     height: 36,
@@ -325,7 +320,7 @@ const styles = StyleSheet.create({
   toggleBtnActive: { backgroundColor: colors.pine },
   toggleText: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.inkSoft },
   toggleTextActive: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.onPine },
-  gridCard: { backgroundColor: colors.card, borderRadius: 22, padding: 14 },
+  gridCard: { backgroundColor: colors.card, borderRadius: 22, padding: 16 },
   weekRow: { flexDirection: 'row', marginBottom: 6 },
   weekLetter: {
     flex: 1,
@@ -335,7 +330,10 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
   },
   daysGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  dayCell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 4, gap: 2 },
+  // A hair under a seventh: exactly 1/7 could round up to a pixel too wide
+  // for seven to fit, which pushed Sunday onto the next row and put every
+  // later date under the wrong weekday (seen at 402pt wide, 2026-12-04).
+  dayCell: { width: '14.28%', alignItems: 'center', paddingVertical: 4, gap: 2 },
   dayCellHarvestWindow: { backgroundColor: colors.sevFyiBg, borderRadius: 4 },
   dayCellSeedWindow: { backgroundColor: colors.seedBrownBg, borderRadius: 4 },
   dayNumber: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.ink },
@@ -369,20 +367,21 @@ const styles = StyleSheet.create({
   harvestWindowCard: {
     backgroundColor: colors.sevFyiBg,
     borderRadius: 20,
-    padding: 13,
+    padding: 12,
     gap: 8,
   },
-  harvestWindowRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  harvestWindowRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   harvestWindowIcon: { fontSize: 18 },
   harvestWindowText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.sevFyiText },
   seedWindowCard: {
     backgroundColor: colors.seedBrownBg,
     borderRadius: 20,
-    padding: 13,
+    padding: 12,
     gap: 8,
   },
   seedWindowText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.seedBrown },
   dayHeader: {
+    ...sectionHeading,
     fontFamily: fonts.bodySemiBold,
     fontSize: 11,
     letterSpacing: 0.5,
@@ -397,9 +396,9 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: colors.card,
     borderRadius: 20,
-    paddingVertical: 10,
-    paddingLeft: 10,
-    paddingRight: 14,
+    paddingVertical: 12,
+    paddingLeft: 12,
+    paddingRight: 16,
   },
   taskIconWrap: {
     width: 34,
@@ -410,14 +409,14 @@ const styles = StyleSheet.create({
   },
   taskIconText: { fontSize: 16 },
   taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 },
+  taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
   buyNowPill: {
     marginTop: 8,
     alignSelf: 'flex-start',
     borderWidth: 1.5,
     borderColor: colors.clay,
     borderRadius: radius.pill,
-    paddingVertical: 5,
+    paddingVertical: 4,
     paddingHorizontal: 12,
   },
   buyNowText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.clay },
@@ -427,7 +426,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.mossGreen,
     borderRadius: radius.pill,
-    paddingVertical: 5,
+    paddingVertical: 4,
     paddingHorizontal: 12,
   },
   guideText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.mossGreen },
@@ -436,7 +435,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
     borderRadius: radius.xl,
-    padding: space.xl,
+    padding: space.lg,
     alignItems: 'center',
     gap: space.sm,
     marginTop: space.xl,

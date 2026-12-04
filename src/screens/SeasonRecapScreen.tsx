@@ -169,7 +169,7 @@ export default function SeasonRecapScreen({ profile, onClose }: SeasonRecapScree
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.pine },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xl },
+  content: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   closeCircle: {
     width: 30,
@@ -184,10 +184,10 @@ const styles = StyleSheet.create({
   // The area captured for sharing: the card on the pine background with
   // the brand line under it. Negative margin keeps the on-screen layout.
   shot: { backgroundColor: colors.pine, padding: 14, margin: -14 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
   brandText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.pineFoot },
-  card: { backgroundColor: colors.card, borderRadius: 22, padding: 20 },
-  cardHeadRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
+  card: { backgroundColor: colors.card, borderRadius: 22, padding: 16 },
+  cardHeadRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 },
   cardEyebrow: {
     fontFamily: fonts.monoSemiBold,
     fontSize: 10,
@@ -198,10 +198,10 @@ const styles = StyleSheet.create({
   cardMark: { fontFamily: fonts.monoSemiBold, fontSize: 10, color: colors.inkSoft },
   headline: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 35, color: colors.ink, marginBottom: 16 },
   statTileRow: { flexDirection: 'row', gap: 9, marginBottom: 16 },
-  statTile: { flex: 1, backgroundColor: colors.paper, borderRadius: 20, padding: 13, paddingHorizontal: 12 },
+  statTile: { flex: 1, backgroundColor: colors.paper, borderRadius: 20, padding: 12, paddingHorizontal: 12 },
   statTileValue: { fontFamily: fonts.heading, fontSize: 26, color: colors.ink },
-  statTileLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 3 },
-  numberRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  statTileLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 4 },
+  numberRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
   numberValue: { width: 46, fontFamily: fonts.heading, fontSize: 22, color: colors.pine },
   numberLabel: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, color: colors.inkSoft },
   emptyNote: {
@@ -209,8 +209,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     color: colors.inkSoft,
-    marginTop: 14,
-    paddingTop: 14,
+    marginTop: 16,
+    paddingTop: 16,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },
@@ -221,11 +221,11 @@ const styles = StyleSheet.create({
     color: colors.pineFoot,
     textAlign: 'center',
     paddingHorizontal: 12,
-    paddingBottom: 13,
+    paddingBottom: 12,
     marginTop: space.xl,
   },
-  actionRow: { flexDirection: 'row', gap: 9, marginBottom: 14 },
-  shareButton: { flex: 1, backgroundColor: colors.mustard, borderRadius: 20, padding: 15, alignItems: 'center' },
+  actionRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
+  shareButton: { flex: 1, backgroundColor: colors.mustard, borderRadius: 20, padding: 16, alignItems: 'center' },
   shareButtonText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  valueNote: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: -6, marginBottom: 14 },
+  valueNote: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: -4, marginBottom: 16 },
 });

@@ -136,9 +136,9 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: {
     flexGrow: 1,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    paddingBottom: space.xl,
+    paddingHorizontal: space.lg,
+    paddingTop: space.lg,
+    paddingBottom: space.lg,
   },
   eyebrow: {
     fontFamily: fonts.bodyBold,
@@ -146,14 +146,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.mustard,
-    marginBottom: 9,
+    marginBottom: 8,
   },
   headline: {
     fontFamily: fonts.heading,
     fontSize: 40,
     lineHeight: 43,
     color: colors.onPine,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.pineFoot, marginBottom: 24 },
   card: {
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   ctaButtonDisabled: { opacity: 0.5 },
   ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  notNow: { alignItems: 'center', paddingVertical: 14 },
+  notNow: { alignItems: 'center', paddingVertical: 16 },
   notNowText: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: colors.pineFoot },
   finePrint: { textAlign: 'center', fontFamily: fonts.body, fontSize: 11, color: colors.pineFoot, opacity: 0.8 },
 });

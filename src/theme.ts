@@ -60,11 +60,31 @@ export const radius = {
   pill: 999,
 } as const;
 
+// Spacing. One scale, and each step means something (user's note 2026-12-04:
+// spacing should follow a formula and carry across every page):
+//   4   lines that belong together: a title and its subtitle
+//   8   a heading and the thing it introduces; pills in a row
+//   12  between separate things: cards, bubbles, buttons, an icon and its text
+//   16  inside a card, and the page's side and top edges
+//   24  a new section starts, or the page header ends
+// spacingScale.test.ts fails on anything off this scale.
 export const space = {
   xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 20,
-  xxl: 28,
+  xl: 24,
+  xxl: 32,
 } as const;
+
+/** Every scrolling page's content: same edges, and 12 between its blocks. */
+export const page = {
+  paddingHorizontal: space.lg,
+  paddingTop: space.lg,
+  paddingBottom: space.xl,
+  gap: space.md,
+} as const;
+
+/** A section heading inside `page`. With the page's own 12 gap, this makes
+ * 24 above the heading and 8 below it. */
+export const sectionHeading = { marginTop: space.md, marginBottom: -space.xs } as const;
