@@ -60,6 +60,8 @@ export interface PlantDetailScreenProps {
   fertilizer?: { label: string; url: string } | null;
   /** When the next feeding is, e.g. "Next feeding around April 12." */
   feedingWhen?: string | null;
+  /** A feeding is due now, so the card says so instead of just "Feeding". */
+  feedingDue?: boolean;
   stats?: { value: string; label: string }[];
   /** Newest-first — see App.tsx's plantDetailProps. */
   notes?: NoteTile[];
@@ -116,6 +118,7 @@ export default function PlantDetailScreen({
   instructionDetail = 'High nitrogen now gives leaves, not fruit. On indeterminate varieties, snap out the shoots in each stem-branch V to push energy into the fruit already set. Leave determinate plants alone: pruning costs you yield.',
   fertilizer,
   feedingWhen,
+  feedingDue,
   stats = DEFAULT_STATS,
   notes = [],
   onAddNote,
@@ -283,7 +286,7 @@ export default function PlantDetailScreen({
           <View style={[styles.card, styles.feedRow]}>
             <IconCircle name="flask" size={42} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.linkTitle}>Needs feeding</Text>
+              <Text style={styles.linkTitle}>{feedingDue ? 'Needs feeding' : 'Feeding'}</Text>
               <Text style={styles.linkSub}>
                 {feedingWhen ?? "We'll remind you on Home when it's time."} A good match: {fertilizer.label}.
               </Text>

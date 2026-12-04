@@ -161,11 +161,37 @@ export const STAGE_HEADLINE: Partial<Record<CropKey, Record<PlantedBucket, strin
   dahlias: { w0: 'Establishing', w2: 'Vegetative growth', w4: 'Budding up', w8: 'Full bloom' },
 };
 
+/** What to do for an established perennial outside its feeding season (see
+ * isRestingPerennial in taskEngine.ts), in place of NEXT_ACTION's growing-
+ * season line. When to feed next is never in either text: the crop page's
+ * feeding card has the real date, and two answers on one page disagreed
+ * (TestFlight note 2026-12-04). */
+export const RESTING_ACTION: Partial<Record<CropKey, string>> = {
+  blueberries: 'Nothing to feed until spring. Prune out the oldest canes in winter, once the leaves have dropped.',
+  strawberries: 'Nothing to feed until spring. Pick any last berries, then cover the bed with straw to protect the roots.',
+  raspberries: 'Nothing to feed until spring. Cut the canes that already fruited down to the ground.',
+  blackberries: 'Nothing to feed until spring. Cut the canes that already fruited down to the ground.',
+  grapes: 'Nothing to feed until spring. Prune hard in late winter, while the vine is dormant.',
+  lemon: 'Growth is slow now, so nothing to feed until spring. Pick fruit as it ripens, and cover the tree on frosty nights.',
+  lime: 'Growth is slow now, so nothing to feed until spring. Pick fruit as it ripens, and cover the tree on frosty nights.',
+  orange: 'Growth is slow now, so nothing to feed until spring. Pick fruit as it ripens, and cover the tree on frosty nights.',
+  kumquat: 'Growth is slow now, so nothing to feed until spring. Pick fruit as it ripens, and cover the tree on frosty nights.',
+  avocado: 'Growth is slow now, so nothing to feed until spring. Cover a young tree on frosty nights.',
+  olive: 'Nothing to feed until spring. Prune in late winter to open up the canopy for light and air.',
+  pomegranate: 'Nothing to feed until spring. Prune in late winter to remove suckers and open the center.',
+  apple: 'Nothing to feed until spring. Prune in winter, while the tree is dormant, to open up the center.',
+  pear: 'Nothing to feed until spring. Prune in winter, while the tree is dormant.',
+  plum: 'Nothing to feed until spring. Hold off on pruning too: plums are best pruned in late spring or summer.',
+  peach: 'Nothing to feed until spring. Prune to an open center shape in winter, while the tree is dormant.',
+  cherry: 'Nothing to feed until spring. Prune to shape in winter, while the tree is dormant.',
+  figs: 'Nothing to feed until spring. Prune in late winter to control size and remove dead wood.',
+};
+
 export const NEXT_ACTION: Partial<Record<CropKey, Record<PlantedBucket, string>>> = {
   tomatoes: {
     w0: 'Keep soil evenly moist and hold off on heavy feeding until new growth kicks in.',
     w2: 'Consistent watering now sets up healthier fruiting later.',
-    w4: 'Switch to a 5-10-10 feed; if it is an indeterminate variety, pinch the shoots in each stem-branch V.',
+    w4: 'If it is an indeterminate variety, pinch the shoots in each stem-branch V.',
     w8: 'Keep watering steady. Big swings in soil moisture now can crack ripening fruit.',
   },
   cucumbers: {
@@ -454,7 +480,7 @@ export const NEXT_ACTION: Partial<Record<CropKey, Record<PlantedBucket, string>>
     w0: 'Keep soil consistently moist; blueberries have shallow roots and need acidic soil.',
     w2: 'Water regularly while it roots in. Mulch helps hold moisture.',
     w4: 'Keep watering steady. This first year is about building a strong root system.',
-    w8: 'Feed with an acid-forming fertilizer (the kind made for azaleas/camellias) a couple of times each growing season. Regular garden fertilizer can push soil pH the wrong way for blueberries. A young bush may only give a light harvest, if any yet; a mature one should be in full production.',
+    w8: 'Keep the soil moist and mulched, since the roots are shallow. A young bush may only give a light harvest, if any yet; a mature one should be in full production.',
   },
   raspberries: {
     w0: 'Keep soil consistently moist while canes root in.',
@@ -490,43 +516,43 @@ export const NEXT_ACTION: Partial<Record<CropKey, Record<PlantedBucket, string>>
     w0: 'Keep soil consistently moist while roots establish. Citrus likes well-draining, slightly acidic soil.',
     w2: 'New growth should be picking up. Let the top inch of soil dry between waterings rather than keeping it soggy.',
     w4: 'Keep watering steady and hold off on heavy feeding until the tree is more established.',
-    w8: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly with a slow-release granular), stopping a few weeks before your first fall frost. A young tree may not fruit much yet; a mature one should be in full production.',
+    w8: 'Check the soil often and water deeply when the top couple of inches are dry. A young tree may not fruit much yet; a mature one should be in full production.',
   },
   lime: {
     w0: 'Keep soil consistently moist while roots establish. Even more cold-sensitive than lemon, so containers are the safer bet outside warm climates.',
     w2: 'New growth should be picking up. Let the top inch of soil dry between waterings.',
     w4: 'Keep watering steady and hold off on heavy feeding until established.',
-    w8: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly with a slow-release granular), stopping a few weeks before your first fall frost. A young tree may not fruit much yet; a mature one should be in full production.',
+    w8: 'Check the soil often and water deeply when the top couple of inches are dry. A young tree may not fruit much yet; a mature one should be in full production.',
   },
   orange: {
     w0: 'Keep soil consistently moist while roots establish. Citrus likes well-draining, slightly acidic soil.',
     w2: 'New growth should be picking up. Let the top inch of soil dry between waterings.',
     w4: 'Keep watering steady and hold off on heavy feeding until established.',
-    w8: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly with a slow-release granular), stopping a few weeks before your first fall frost. A young tree may not fruit much yet; a mature one should be in full production.',
+    w8: 'Check the soil often and water deeply when the top couple of inches are dry. A young tree may not fruit much yet; a mature one should be in full production.',
   },
   kumquat: {
     w0: 'Keep soil consistently moist while roots establish. The most cold-hardy citrus, but still benefits from a sheltered spot.',
     w2: 'New growth should be picking up. Let the top inch of soil dry between waterings.',
     w4: 'Keep watering steady and hold off on heavy feeding until established.',
-    w8: 'Feed on the same monthly (or quarterly slow-release) citrus schedule as other citrus, stopping a few weeks before your first fall frost. A young tree may not fruit much yet; a mature one should be in full production.',
+    w8: 'Check the soil often and water deeply when the top couple of inches are dry. A young tree may not fruit much yet; a mature one should be in full production.',
   },
   olive: {
     w0: 'Keep soil consistently moist while roots establish, then let it dry out somewhat between waterings. Olives dislike soggy soil.',
     w2: 'New growth should be picking up. Water deeply but infrequently; overwatering is a more common problem than underwatering.',
     w4: 'Keep watering on a steady, moderate schedule while the root system develops.',
-    w8: 'More cold-tolerant than citrus once established, but a young tree or container still benefits from winter shelter. Olive is a light feeder: 2-3 applications through the growing season is plenty, and overfeeding costs you fruit and oil quality, not gains it. Olives are slow to bear, often several years, so a young tree not fruiting yet is normal.',
+    w8: 'Let the soil dry out a little between waterings. Olives are slow to bear, often several years, so a young tree not fruiting yet is normal.',
   },
   avocado: {
     w0: 'Keep soil consistently moist but well-draining while roots establish. Avocado roots are shallow and rot easily in soggy soil.',
     w2: 'New growth should be picking up. Keep watering consistent; avocado dislikes drying out completely between waterings.',
     w4: 'Keep watering steady while the root system develops. Very frost-tender, especially at this young stage.',
-    w8: 'Avocado is slow to fruit, often taking several years even in ideal conditions, so a young tree not fruiting yet is normal. Once established, feed roughly every 5 weeks through the growing season with a citrus/avocado-formulated fertilizer, watering deeply afterward to flush excess salts.',
+    w8: 'Water deeply when the top couple of inches are dry. Avocado is slow to fruit, often taking several years, so a young tree not fruiting yet is normal.',
   },
   pomegranate: {
     w0: 'Keep soil consistently moist while roots establish.',
     w2: 'New growth should be picking up. Keep watering steady.',
     w4: 'Keep watering steady while the root system develops.',
-    w8: 'More cold-hardy than citrus and fairly drought-tolerant once established. A few feedings through the growing season is enough; too much nitrogen means leaves over fruit. A young tree may take a couple years to fruit well; a mature one should bear reliably each season.',
+    w8: 'Fairly drought-tolerant once established, so water deeply but not often. A young tree may take a couple of years to fruit well; a mature one should bear reliably each season.',
   },
   peach: {
     w0: 'Keep soil consistently moist while roots establish. Good drainage matters more than extra water here.',

@@ -252,11 +252,11 @@ export default function MyGardenScreen({
             them (TestFlight note 2026-12-04). */}
         <View style={styles.guideButtons}>
           <TouchableOpacity style={styles.guideButton} onPress={onOpenSeedGuide} accessibilityRole="button">
-            <LineIcon name="sprout" size={20} color={colors.pine} />
+            <LineIcon name="sprout" size={20} color={colors.onPine} />
             <Text style={styles.guideButtonText}>Seed starting 101</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.guideButton} onPress={onOpenSoilGuide} accessibilityRole="button">
-            <LineIcon name="shovel" size={20} color={colors.pine} />
+            <LineIcon name="shovel" size={20} color={colors.onPine} />
             <Text style={styles.guideButtonText}>Soil building 101</Text>
           </TouchableOpacity>
         </View>
@@ -486,10 +486,10 @@ const styles = StyleSheet.create({
     minHeight: 50,
     paddingHorizontal: 8,
     paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: colors.card,
+    borderRadius: 999,
+    backgroundColor: colors.pine,
   },
-  guideButtonText: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
+  guideButtonText: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
   addTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.pine },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, paddingVertical: 16 },
   cropName: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },

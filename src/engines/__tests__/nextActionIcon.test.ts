@@ -6,7 +6,7 @@ describe('nextActionIcon', () => {
     expect(nextActionIcon(NEXT_ACTION.tomatoes!.w2)).toBe('💧');
     expect(nextActionIcon(NEXT_ACTION.basil!.w2)).toBe('✂️');
     expect(nextActionIcon(NEXT_ACTION.lettuce!.w8)).toBe('🧺');
-    expect(nextActionIcon(NEXT_ACTION.blueberries!.w8)).toBe('🧪');
+    expect(nextActionIcon('Feed with an acid-forming fertilizer.')).toBe('🧪');
     expect(nextActionIcon(NEXT_ACTION.squash!.w4)).toBe('🐝');
   });
 

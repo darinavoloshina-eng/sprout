@@ -36,6 +36,7 @@ import {
   currentSeedStep,
   effectiveBackdate,
   effectiveBucket,
+  isRestingPerennial,
   isTaskComplete,
   plantedAgoLabel,
   fertilizerFor,
@@ -46,7 +47,7 @@ import {
 import { formatWeightLbs, UnitSystem } from './src/utils/units';
 import { colors } from './src/theme';
 import { cropLabel, cropIcon as getCropIcon, CropCategory } from './src/cropMeta';
-import { BUCKET_LABEL, NEXT_ACTION, SEASON_SHAPE, STAGE_HEADLINE } from './src/plantStageContent';
+import { BUCKET_LABEL, NEXT_ACTION, RESTING_ACTION, SEASON_SHAPE, STAGE_HEADLINE } from './src/plantStageContent';
 import { plantingGuidanceFor, seedStartPlan } from './src/engines/plantingGuide';
 import { seasonNote } from './src/engines/seasonFit';
 import { useFrostDates } from './src/hooks/useFrostDates';
@@ -189,10 +190,17 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
         : seedStep.task.detail
       : notPlanted
         ? guidance!.detail
-        : season?.detail ?? NEXT_ACTION[crop]?.[bucket] ?? '',
+        : season?.detail ??
+          (isRestingPerennial(profile, crop, today) ? RESTING_ACTION[crop] : undefined) ??
+          NEXT_ACTION[crop]?.[bucket] ??
+          '',
     seedSteps,
     seedStartSkipped: !!profile.skipIndoorStart?.includes(crop),
     fertilizer: fertilizerFor(crop),
+    feedingDue: (() => {
+      const next = nextFeeding(profile, crop, today);
+      return !!next && next.getTime() <= today.getTime();
+    })(),
     feedingWhen: (() => {
       const next = nextFeeding(profile, crop, today);
       if (!next) return null;

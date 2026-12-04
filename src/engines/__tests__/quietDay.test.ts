@@ -1,5 +1,6 @@
 import { DailyTask, isRestingPerennial, mergeWateringTasks, soilCheckTitle } from '../taskEngine';
 import { computeSchedule } from '../scheduleEngine';
+import { NEXT_ACTION, RESTING_ACTION } from '../../plantStageContent';
 
 // TestFlight notes 2026-12-04.
 
@@ -38,4 +39,14 @@ it('weather notes are full sentences', () => {
   const base: any = { recentRainIn: 0, upcomingRainIn: 0, tempF: 60, forecastMaxTempF: 65, todayHighF: 65, todayLowF: 45, weatherCode: 0 };
   const alert = (w: any) => computeSchedule({ crops: ['celery'], sun: 'full', bedWidthFt: 4, bedLengthFt: 4, method: 'hand', weather: { ...base, ...w } } as any).weatherAlert;
   for (const a of [alert({ upcomingRainIn: 0.3 }), alert({ recentRainIn: 0.2 })]) expect(a).toMatch(/^[A-Z].*\.$/);
+});
+
+describe('the crop page never gives two answers about feeding', () => {
+  const FED_PERENNIALS = ['lemon', 'lime', 'orange', 'kumquat', 'avocado', 'olive', 'pomegranate', 'blueberries', 'strawberries', 'apple', 'pear', 'plum', 'peach', 'cherry', 'figs', 'raspberries', 'blackberries', 'grapes'] as const;
+  it.each(FED_PERENNIALS)('%s', (crop) => {
+    const profile: any = { crops: [crop], plantedWeeks: { [crop]: 'w8' }, frostDates };
+    expect(isRestingPerennial(profile, crop, new Date(2027, 0, 10))).toBe(true);
+    expect(RESTING_ACTION[crop]).toMatch(/nothing to feed until spring/i);
+    expect(NEXT_ACTION[crop]!.w8).not.toMatch(/\b(feed|fertiliz)/i);
+  });
 });

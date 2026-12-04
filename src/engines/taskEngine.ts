@@ -1149,7 +1149,7 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
     for (const a of alerts) {
       if (a.severity !== 'soon') continue;
       // Growth-stage advice doesn't apply to a crop out of season (see seasonFit).
-      if (isOutOfSeason(profile, a.crop, today)) continue;
+      if (isOutOfSeason(profile, a.crop, today) || isRestingPerennial(profile, a.crop, today)) continue;
       // A crop being started from seed gets its own dated steps instead
       // of the generic "plant it now" alert.
       if (activeSeedStartPlan(profile, a.crop, today)) continue;
@@ -1677,7 +1677,7 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
     for (const a of alerts) {
       if (a.severity !== 'soon') continue;
       // Growth-stage advice doesn't apply to a crop out of season (see seasonFit).
-      if (isOutOfSeason(profile, a.crop, today)) continue;
+      if (isOutOfSeason(profile, a.crop, today) || isRestingPerennial(profile, a.crop, today)) continue;
       // A crop being started from seed gets its own dated steps instead
       // of the generic "plant it now" alert.
       if (activeSeedStartPlan(profile, a.crop, today)) continue;
