@@ -462,9 +462,9 @@ export function computeSchedule(setup: GardenSetup): ScheduleResult {
   // itself (see rainSkipText), so no second, softer note.
   if (setup.weather && !rainSkip) {
     if (setup.weather.upcomingRainIn > 0.1) {
-      weatherAlert = 'rain expected soon, you may be able to skip a session';
+      weatherAlert = 'Rain expected soon. You may be able to skip a watering.';
     } else if (rainOffset > 0.05) {
-      weatherAlert = 'trimmed for recent rain';
+      weatherAlert = 'Watering is a little shorter because of recent rain.';
     }
   }
 

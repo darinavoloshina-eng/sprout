@@ -1,0 +1,41 @@
+import { DailyTask, isRestingPerennial, mergeWateringTasks, soilCheckTitle } from '../taskEngine';
+import { computeSchedule } from '../scheduleEngine';
+
+// TestFlight notes 2026-12-04.
+
+const frostDates = { lastFrostMonthDay: '02-21', firstFrostMonthDay: '12-23', isNorthernHemisphere: true, fetchedAt: '2026-11-22T00:00:00Z' };
+
+describe('a resting perennial is not a job', () => {
+  const profile: any = { crops: ['blueberries', 'celery'], plantedWeeks: { blueberries: 'w8', celery: 'w8' }, frostDates };
+  it('rests in winter, not in the growing season', () => {
+    expect(isRestingPerennial(profile, 'blueberries', new Date(2026, 11, 4))).toBe(true);
+    expect(isRestingPerennial(profile, 'blueberries', new Date(2026, 5, 1))).toBe(false);
+  });
+  it('works with an exact planting date too', () => {
+    const dated = { ...profile, plantedDates: { blueberries: new Date(2024, 2, 1).toISOString() } };
+    expect(isRestingPerennial(dated, 'blueberries', new Date(2026, 11, 4))).toBe(true);
+  });
+  it('never applies to annuals', () => {
+    expect(isRestingPerennial(profile, 'celery', new Date(2026, 11, 4))).toBe(false);
+  });
+});
+
+describe('soil check title', () => {
+  const check = (crop: string) => ({ id: `treewater-${crop}-2026-12-04`, crop, title: `Water ${crop}`, detail: '' }) as unknown as DailyTask;
+  it('only calls trees trees', () => {
+    expect(soilCheckTitle([check('blueberries')])).toBe('Check your blueberries');
+    expect(soilCheckTitle([check('blueberries'), check('raspberries')])).toBe('Check your berries');
+    expect(soilCheckTitle([check('lemon')])).toBe('Check your tree');
+    expect(soilCheckTitle([check('lemon'), check('figs')])).toBe('Check your trees');
+    expect(soilCheckTitle([check('lemon'), check('blueberries')])).toBe('Check your trees and berries');
+  });
+  it('is what the Calendar shows as well', () => {
+    expect(mergeWateringTasks([check('lemon'), check('blueberries')])[0].title).toBe('Check your trees and berries');
+  });
+});
+
+it('weather notes are full sentences', () => {
+  const base: any = { recentRainIn: 0, upcomingRainIn: 0, tempF: 60, forecastMaxTempF: 65, todayHighF: 65, todayLowF: 45, weatherCode: 0 };
+  const alert = (w: any) => computeSchedule({ crops: ['celery'], sun: 'full', bedWidthFt: 4, bedLengthFt: 4, method: 'hand', weather: { ...base, ...w } } as any).weatherAlert;
+  for (const a of [alert({ upcomingRainIn: 0.3 }), alert({ recentRainIn: 0.2 })]) expect(a).toMatch(/^[A-Z].*\.$/);
+});

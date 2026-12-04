@@ -43,7 +43,8 @@ import {
   wateringNotes,
   plantedBedCrops,
   rainSkipText,
-  feedingRestNote,
+  isRestingPerennial,
+  soilCheckTitle,
 } from '../engines/taskEngine';
 import { useLiveWeather } from '../hooks/useLiveWeather';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -342,7 +343,8 @@ export default function HomeScreen({
   const gardenCrops = profile.crops.filter((c): c is CropKey => c !== 'other');
   const featurableCrops = gardenCrops.filter((c) => {
     const bucket = effectiveBucket(profile, c, today);
-    if (bucket !== 'w0') return true;
+    // A resting perennial has nothing to go and check on.
+    if (bucket !== 'w0') return !isRestingPerennial(profile, c, today) || !!seasonNote(profile, c, today);
     return plantingGuidanceFor(c, profile.frostDates).isPastDue;
   });
   const sortedByStage = [...featurableCrops].sort((a, b) => {
@@ -402,6 +404,18 @@ export default function HomeScreen({
     [profile]
   );
 
+  // With no scheduled tasks, Home can still offer one thing to do (plant or
+  // check on the featured crop) or something to pick. The headline counts
+  // it, so it never says "Nothing to do" over a to-do.
+  const quietTitle = topCrop
+    ? checkOnDone
+      ? 'All done for today'
+      : 'One thing today'
+    : readyToPick.length > 0
+      ? 'Ready to pick'
+      : 'Nothing to do today';
+  const nothingLeft = quietTitle === 'Nothing to do today' || quietTitle === 'All done for today';
+
   // The green header's headline: how much today holds, in words.
   const heroTitle = isColdStart
     ? coldLeft > 0
@@ -410,7 +424,7 @@ export default function HomeScreen({
         ? 'All done for today'
         : 'Getting ready to grow'
     : totalCount === 0
-      ? 'Nothing to do today'
+      ? quietTitle
       : leftCount === 0
         ? 'All done for today'
         : doneCount === 0
@@ -462,7 +476,7 @@ export default function HomeScreen({
             ) : null}
           </View>
           <Text style={styles.heroTitle}>{heroTitle}</Text>
-          {totalCount === 0 && !isColdStart ? <Text style={styles.heroNote}>Enjoy the garden.</Text> : null}
+          {totalCount === 0 && !isColdStart && nothingLeft ? <Text style={styles.heroNote}>Enjoy the garden.</Text> : null}
           {isColdStart && daysToFrost != null ? (
             <View style={styles.heroChip}>
               <LineIcon name="snowflake" size={15} color={colors.ink} />
@@ -585,10 +599,7 @@ export default function HomeScreen({
                     {`Go check on the ${cropInSentence(topCrop)}`}
                   </Text>
                   <Text style={styles.taskDetail}>
-                    {seasonNote(profile, topCrop, today)?.detail ??
-                      (topBucket === 'w8' ? feedingRestNote(profile, topCrop, today) : null) ??
-                      NEXT_ACTION[topCrop]?.[topBucket] ??
-                      ''}
+                    {seasonNote(profile, topCrop, today)?.detail ?? NEXT_ACTION[topCrop]?.[topBucket] ?? ''}
                   </Text>
                 </View>
                 <CheckCircle done={checkOnDone} />
@@ -789,12 +800,14 @@ function WateringRow({
 }) {
   const bed = waterTasks.find((t) => t.id.startsWith('water-'));
   const trees = waterTasks.filter((t) => t.id.startsWith('treewater-'));
-  const title = bed ? 'Water the garden' : 'Check your trees';
+  const title = bed ? 'Water the garden' : soilCheckTitle(trees);
   const sub = bed ? bed.detail : null;
   const lines = [
     // Sentence case: "Water blueberries" minus "Water " starts lowercase.
     ...trees.map((t) => `${upperFirst(t.title.replace(/^Water /, ''))}: check the soil, water if dry`),
-    ...notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`),
+    // Tips for crops in the bed, so only on a day the bed gets watered. They
+    // used to land under "Check your trees" too, as if celery were one.
+    ...(bed ? notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`) : []),
   ];
   return (
     <TouchableOpacity
@@ -809,14 +822,14 @@ function WateringRow({
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{title}</Text>
           {sub ? <Text style={styles.taskDetail}>{sub}</Text> : null}
+          {lines.map((l) => (
+            <Text key={l} style={styles.taskDetail}>
+              {l}
+            </Text>
+          ))}
         </View>
         <CheckCircle done={done} />
       </View>
-      {lines.map((l) => (
-        <Text key={l} style={styles.waterLine}>
-          {l}
-        </Text>
-      ))}
     </TouchableOpacity>
   );
 }
@@ -970,7 +983,6 @@ const styles = StyleSheet.create({
   taskCardDone: { opacity: 0.6 },
   taskMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   waterCard: { flexDirection: 'column', alignItems: 'stretch', gap: 6 },
-  waterLine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginLeft: 70 },
   taskThumb: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.line },
   taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 20, color: colors.ink },
   taskTitleDone: { textDecorationLine: 'line-through', color: colors.inkSoft },

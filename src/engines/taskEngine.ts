@@ -699,29 +699,26 @@ function feedDueDates(profile: GardenProfile, crop: CropKey, info: FeedInfo, pla
   return out;
 }
 
+/** Whether an established perennial is in its off-season (a blueberry in
+ * December): outside every feeding window, so its year-round care text
+ * ("Feed with...") doesn't apply and there's nothing to go and do. Home
+ * doesn't feature it as a job then (TestFlight note 2026-12-04: "Go check
+ * on the blueberries" over "no fertilizer until spring"). */
+export function isRestingPerennial(profile: GardenProfile, crop: CropKey, today: Date = new Date()): boolean {
+  const info = FEED_INFO[crop];
+  if (!info?.perennial || effectiveBucket(profile, crop, today) !== 'w8') return false;
+  // Established, so judged on the season alone, not on its planting date
+  // (which isn't known when "planted when" was picked from the pills).
+  const windows = feedWindows(profile, info, new Date(today.getFullYear() - 3, 0, 1), today);
+  if (windows.length === 0) return false;
+  const t = startOfDay(today).getTime();
+  return !windows.some((w) => w.start.getTime() <= t && t <= w.end.getTime());
+}
+
 /** When this crop's next feeding is due (today or earlier means it's on
  * Home now), or null when it isn't fed or has no date yet. Shown on the
  * plant page, so "we'll remind you" says when: out of season (a blueberry
  * in November) the answer is next spring, not "missing". */
-/** For an established perennial outside its feeding season (a blueberry
- * in December): a line saying to hold off, with when feeding picks up
- * again. Home's "Go check on" card used to show the crop's year-round care
- * text there, which told people to fertilize in winter (TestFlight note
- * 2026-12-01). Null when the crop isn't a fed perennial, isn't planted, or
- * a feeding is due within two weeks. */
-export function feedingRestNote(profile: GardenProfile, crop: CropKey, today: Date = new Date()): string | null {
-  const info = FEED_INFO[crop];
-  const plantedStr = profile.plantedDates?.[crop];
-  if (!info?.perennial || !plantedStr) return null;
-  // Between two feedings in the growing season is not "resting".
-  const t = startOfDay(today).getTime();
-  if (feedWindows(profile, info, new Date(plantedStr), today).some((w) => w.start.getTime() <= t && t <= w.end.getTime())) return null;
-  const next = nextFeeding(profile, crop, today);
-  if (!next || next.getTime() - startOfDay(today).getTime() <= 14 * 86400000) return null;
-  const when = next.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
-  return `No fertilizer for now: new growth this time of year gets hit by the cold. Next feeding is around ${when}, and we'll remind you.`;
-}
-
 export function nextFeeding(profile: GardenProfile, crop: CropKey, today: Date = new Date()): Date | null {
   const info = FEED_INFO[crop];
   const plantedDateStr = profile.plantedDates?.[crop];
@@ -1602,6 +1599,19 @@ export function isWateringTask(taskId: string): boolean {
   return taskId.startsWith('water-') || taskId.startsWith('treewater-');
 }
 
+const BERRY_BUSHES = new Set<string>(['blueberries', 'raspberries']);
+
+/** The title for a day's soil checks when the bed itself isn't due:
+ * "Check your trees", or berries, since the same reminder covers both. */
+export function soilCheckTitle(tasks: DailyTask[]): string {
+  const crops = tasks.filter((t) => t.id.startsWith('treewater-') && t.crop).map((t) => t.crop!);
+  const berries = crops.filter((c) => BERRY_BUSHES.has(c));
+  const trees = crops.length - berries.length;
+  if (berries.length > 0 && trees > 0) return 'Check your trees and berries';
+  if (berries.length > 0) return berries.length === 1 ? `Check your ${cropInSentence(berries[0])}` : 'Check your berries';
+  return trees === 1 ? 'Check your tree' : 'Check your trees';
+}
+
 /** A day's watering as one entry for the Calendar: the bed's session and
  * any tree soil checks combined, first in the list, instead of a separate
  * row for each. */
@@ -1615,7 +1625,7 @@ export function mergeWateringTasks(tasks: DailyTask[]): DailyTask[] {
     id: bed?.id ?? water[0].id,
     icon: '💧',
     iconBg: colors.selectedBg,
-    title: bed ? 'Water the garden' : 'Check your trees',
+    title: bed ? 'Water the garden' : soilCheckTitle(water),
     detail: bed ? [bed.detail, treeLine].filter(Boolean).join(' · ') : treeLine,
     category: 'tend',
   };

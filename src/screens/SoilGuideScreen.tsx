@@ -13,7 +13,7 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'r
 import { colors, fonts, radius, space } from '../theme';
 import { AFFILIATE_DISCLOSURE, amazonUrl } from '../affiliate';
 import { IconCircle, ScreenHeader } from '../components/ui';
-import { IconName } from '../components/icons';
+import { IconName, LineIcon } from '../components/icons';
 
 const SUPPLIES: { icon: IconName; title: string; why: string; query: string; asin?: string }[] = [
   {
@@ -81,11 +81,13 @@ const STEPS = [
   },
 ];
 
-const SIGNS = [
-  'Pale or yellow lower leaves',
-  'Plants that grow slowly or stay small',
-  'Water that puddles for hours, or runs straight through',
-  'A hard crust on top after rain',
+// Each one fits on a single line, down to the smallest iPhone.
+const SIGNS: { icon: IconName; text: string }[] = [
+  { icon: 'leaf', text: 'Pale or yellow lower leaves' },
+  { icon: 'slow', text: 'Plants that stay small' },
+  { icon: 'drop', text: 'Water that puddles for hours' },
+  { icon: 'can', text: 'Water that runs straight through' },
+  { icon: 'rain', text: 'A hard crust after rain' },
 ];
 
 export interface SoilGuideScreenProps {
@@ -102,7 +104,7 @@ export default function SoilGuideScreen({ onBack, backLabel = 'Back', startAt = 
       <ScreenHeader
         onBack={onBack}
         backLabel={backLabel}
-        eyebrow="Soil 101"
+        eyebrow="Soil building 101"
         title="Build soil that feeds your plants"
         sub="When plants struggle, the soil is often the reason. Good soil isn't luck: it's compost, a little food and keeping it covered. Here's how."
       />
@@ -153,10 +155,13 @@ export default function SoilGuideScreen({ onBack, backLabel = 'Back', startAt = 
 
       <Text style={styles.sectionLabel}>Signs your soil needs help</Text>
       <View style={styles.signsCard}>
-        {SIGNS.map((s) => (
-          <Text key={s} style={styles.signLine}>
-            {`·  ${s}`}
-          </Text>
+        {SIGNS.map((sign) => (
+          <View key={sign.text} style={styles.signRow}>
+            <LineIcon name={sign.icon} size={20} color={colors.ink} />
+            <Text style={styles.signLine} numberOfLines={1} adjustsFontSizeToFit>
+              {sign.text}
+            </Text>
+          </View>
         ))}
         <Text style={styles.signFix}>Start with compost and mulch. Most soil turns around within a season or two.</Text>
       </View>
@@ -200,8 +205,9 @@ const styles = StyleSheet.create({
   stepNumberText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPine },
   stepTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24, color: colors.ink, marginBottom: 4 },
   stepBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
-  signsCard: { backgroundColor: colors.mustard, borderRadius: 20, padding: 16, gap: 4 },
-  signLine: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.ink },
+  signsCard: { backgroundColor: colors.mustard, borderRadius: 20, padding: 16, gap: 8 },
+  signRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  signLine: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.ink },
   signFix: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink, marginTop: 8 },
   footnote: {
     fontFamily: fonts.body,

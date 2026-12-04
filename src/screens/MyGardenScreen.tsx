@@ -248,6 +248,19 @@ export default function MyGardenScreen({
           title="My Garden"
         />
 
+        {/* Both how-to guides, above the crops so a long list never buries
+            them (TestFlight note 2026-12-04). */}
+        <View style={styles.guideButtons}>
+          <TouchableOpacity style={styles.guideButton} onPress={onOpenSeedGuide} accessibilityRole="button">
+            <LineIcon name="sprout" size={20} color={colors.pine} />
+            <Text style={styles.guideButtonText}>Seed starting 101</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.guideButton} onPress={onOpenSoilGuide} accessibilityRole="button">
+            <LineIcon name="shovel" size={20} color={colors.pine} />
+            <Text style={styles.guideButtonText}>Soil building 101</Text>
+          </TouchableOpacity>
+        </View>
+
         {crops.length > 0 ? (
           <TouchableOpacity
             style={styles.categoryDropdown}
@@ -418,24 +431,6 @@ export default function MyGardenScreen({
           </View>
           <Text style={styles.chevronInk}>›</Text>
         </TouchableOpacity>
-
-        {/* Both how-to guides, always one tap away. Kept to two plain rows
-            on the quiet cream card so it doesn't compete with the garden
-            (TestFlight note 2026-12-03: simple, for people who aren't
-            very techy). */}
-        <Text style={styles.guidesLabel}>Guides</Text>
-        <View style={styles.listCard}>
-          <TouchableOpacity style={styles.row} onPress={onOpenSeedGuide} accessibilityRole="button">
-            <IconCircle name="sprout" size={42} />
-            <Text style={styles.guideTitle}>How to start seeds</Text>
-            <Text style={styles.chevron}>›</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.row, styles.guideDivider]} onPress={onOpenSoilGuide} accessibilityRole="button">
-            <IconCircle name="shovel" size={42} />
-            <Text style={styles.guideTitle}>How to build good soil</Text>
-            <Text style={styles.chevron}>›</Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
 
       <TabBar active={activeTab} onPress={onTabPress} />
@@ -481,17 +476,20 @@ const styles = StyleSheet.create({
   categoryMenuCount: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.inkSoft },
   listCard: { backgroundColor: colors.card, borderRadius: 22, paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  guidesLabel: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 12,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-    color: colors.inkSoft,
-    marginTop: 8,
-    marginBottom: -4,
+  guideButtons: { flexDirection: 'row', gap: 10 },
+  guideButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    minHeight: 50,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 18,
+    backgroundColor: colors.card,
   },
-  guideTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: colors.ink },
-  guideDivider: { borderTopWidth: 1, borderTopColor: colors.line },
+  guideButtonText: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
   addTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.pine },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, paddingVertical: 16 },
   cropName: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
