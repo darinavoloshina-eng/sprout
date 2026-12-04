@@ -476,7 +476,6 @@ export default function HomeScreen({
             ) : null}
           </View>
           <Text style={styles.heroTitle}>{heroTitle}</Text>
-          {totalCount === 0 && !isColdStart && nothingLeft ? <Text style={styles.heroNote}>Enjoy the garden.</Text> : null}
           {isColdStart && daysToFrost != null ? (
             <View style={styles.heroChip}>
               <LineIcon name="snowflake" size={15} color={colors.ink} />
@@ -642,6 +641,18 @@ export default function HomeScreen({
             ) : null}
           </>
         )}
+
+        {/* Nothing left to do: the owl, as a small reward. Only then, so it
+            never adds to a busy day. */}
+        {!isColdStart && (totalCount === 0 ? nothingLeft : leftCount === 0) ? (
+          <View style={styles.owlCard}>
+            <OwlMark size={72} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.owlTitle}>Enjoy the garden</Text>
+              <Text style={styles.taskDetail}>We'll tell you when something needs you.</Text>
+            </View>
+          </View>
+        ) : null}
 
         {todaysRecipe && onOpenRecipe ? (
           <TouchableOpacity
@@ -939,7 +950,7 @@ const styles = StyleSheet.create({
   heroDate: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pineFoot },
   heroWeather: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   heroWeatherText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onPine },
-  heroWeatherHL: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot },
+  heroWeatherHL: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot },
   heroTitle: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 32, color: colors.onPine },
   heroNote: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.pineFoot },
   heroChip: {
@@ -967,7 +978,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     ...sectionHeading,
     fontFamily: fonts.bodyBold,
-    fontSize: 12,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
@@ -1001,8 +1012,8 @@ const styles = StyleSheet.create({
   checkCircleDone: { backgroundColor: colors.pine, borderColor: colors.pine },
   buyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
   buyNowPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 },
-  buyNowText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.clay },
-  affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft },
+  buyNowText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
+  affiliateNote: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft },
   guidePill: {
     alignSelf: 'flex-start',
     marginTop: 8,
@@ -1012,19 +1023,21 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 12,
   },
-  guideText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine },
+  guideText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
   chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
   nextUpCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16, },
   nextUpHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  nextUpLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine },
-  nextUpDate: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.inkSoft },
+  nextUpLabel: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine },
+  nextUpDate: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   nextUpTitle: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 25, color: colors.ink },
   nextUpBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft, marginTop: 4 },
   frostFootnote: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.inkSoft, },
+  owlCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 24, padding: 16 },
+  owlTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 25, color: colors.ink },
   seedCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, gap: 12 },
   seedClose: { position: 'absolute', top: 10, right: 10, padding: 4, zIndex: 1 },
   seedHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: -10, paddingRight: 24 },
-  seedEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 4 },
+  seedEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 4 },
   seedTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 26, color: colors.ink },
   seedBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   seedButtons: { flexDirection: 'row', gap: 12 },
@@ -1045,7 +1058,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 14,
     backgroundColor: colors.line,
   },
-  recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.pine },
+  recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.pine },
   recipeTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 25, color: colors.ink, marginTop: 4 },
   recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
   diagnoseRow: {
@@ -1059,7 +1072,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   diagnoseTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
-  diagnoseSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 4 },
+  diagnoseSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
   spacer: { flex: 1, minHeight: 6 },
   buttonRow: { flexDirection: 'row', gap: 12, },
   pickerBackdrop: { flex: 1, backgroundColor: 'rgba(42,24,16,0.45)', justifyContent: 'flex-end' },

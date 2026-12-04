@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { CropNote, GardenProfile, HarvestEntry } from '../types';
+import { OwlMark } from '../components/OwlMark';
 import { colors, fonts, radius, page, sectionHeading } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
@@ -259,8 +260,9 @@ export default function LogScreen({
 
         <Text style={styles.sectionTitle}>Recent picks</Text>
         {recent.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>Nothing logged yet. Tap Log a pick to record your first, even a couple leaves count.</Text>
+          <View style={[styles.emptyCard, styles.emptyCardOwl]}>
+            <OwlMark size={64} />
+            <Text style={[styles.emptyText, { flex: 1 }]}>Nothing logged yet. Tap Log a pick to record your first. Even a couple of leaves count.</Text>
           </View>
         ) : (
           <View style={styles.listCard}>
@@ -444,7 +446,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.line,
   },
   recipeTitle: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 20, color: colors.ink, marginTop: 8 },
-  recipeTime: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 4 },
+  recipeTime: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
+  emptyCardOwl: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   listCard: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 12 },
@@ -453,7 +456,7 @@ const styles = StyleSheet.create({
   pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
   pickRight: { alignItems: 'flex-end' },
   pickWeight: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  pickValue: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, marginTop: 4 },
+  pickValue: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginTop: 4 },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink, marginTop: 4 },
   noteEditInput: {
@@ -469,7 +472,7 @@ const styles = StyleSheet.create({
   },
   noteActions: { flexDirection: 'row', gap: 16, marginTop: 8 },
   noteHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-  noteDate: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.inkSoft },
+  noteDate: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   composer: { backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 12 },
   composerInput: {
     fontFamily: fonts.body,

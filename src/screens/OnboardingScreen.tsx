@@ -1256,20 +1256,20 @@ const styles = StyleSheet.create({
   // Plain lines with a check, not outlined pills, so they don't read as buttons.
   welcomeChips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 8 },
   welcomeChip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  welcomeChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+  welcomeChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
 
   dotsWrap: { marginBottom: 16, gap: 8 },
   barsRow: { flexDirection: 'row', gap: 8 },
   bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.line },
   barOn: { backgroundColor: colors.pine },
-  dotsLabel: { fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.inkSoft },
+  dotsLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.inkSoft },
 
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, marginBottom: 4 },
   h1: { fontFamily: fonts.heading, fontSize: 36, lineHeight: 39, color: colors.ink },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.inkSoft, marginTop: 8, marginBottom: 24 },
   sectionLabel: {
     fontFamily: fonts.bodyBold,
-    fontSize: 12,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,
@@ -1319,7 +1319,7 @@ const styles = StyleSheet.create({
   },
   pickFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   pickName: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 23 },
-  pickReason: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, marginTop: 4 },
+  pickReason: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, marginTop: 4 },
   pickBadge: {
     width: 26,
     height: 26,
@@ -1386,8 +1386,8 @@ const styles = StyleSheet.create({
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   markPlantedButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1411,7 +1411,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.onPine },
-  proBannerSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 4 },
+  proBannerSub: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot, marginTop: 4 },
   proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
   proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
 
@@ -1420,7 +1420,7 @@ const styles = StyleSheet.create({
   privacyLink: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: 'underline' },
 
   payoffCard: { backgroundColor: colors.card, borderRadius: 24, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-  chartCaption: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 4 },
+  chartCaption: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 4 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16 },
   previewBorder: { borderTopWidth: 1, borderTopColor: colors.line },
   previewCrop: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 23, color: colors.ink },
@@ -1491,7 +1491,7 @@ const styles = StyleSheet.create({
 
   trialCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 16, marginTop: 12 },
   trialHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
-  trialEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.mustard },
+  trialEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.mustard },
   trialRule: { flex: 1, height: 1, backgroundColor: 'rgba(246,235,221,0.25)' },
   trialPrice: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   trialTitle: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 30, color: colors.onPine, marginBottom: 12 },

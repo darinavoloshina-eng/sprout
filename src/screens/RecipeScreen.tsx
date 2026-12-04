@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   hero: { borderRadius: 26, backgroundColor: colors.line },
   eyebrow: {
     fontFamily: fonts.bodyBold,
-    fontSize: 11.5,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.pine,
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   gardenCard: { backgroundColor: colors.pine, borderRadius: 20, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   gardenEyebrow: {
     fontFamily: fonts.bodyBold,
-    fontSize: 12.5,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.mustard,
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   gardenBorder: { borderTopWidth: 1, borderTopColor: 'rgba(246,235,221,0.18)' },
   gardenText: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 21, color: colors.onPine },
-  gardenSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 4 },
+  gardenSub: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot, marginTop: 4 },
   stepRow: { flexDirection: 'row', gap: 12, paddingVertical: 8, alignItems: 'flex-start' },
   stepNum: {
     width: 26,

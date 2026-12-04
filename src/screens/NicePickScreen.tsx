@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   totalCard: { backgroundColor: colors.mustard, borderRadius: 24, padding: 16 },
   totalEyebrow: {
     fontFamily: fonts.bodyBold,
-    fontSize: 12,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.sevFyiText,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   },
   recipeEyebrow: {
     fontFamily: fonts.bodyBold,
-    fontSize: 11.5,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.peaInk,
@@ -180,5 +180,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   secondaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  footnote: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft, textAlign: 'center' },
+  footnote: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, textAlign: 'center' },
 });

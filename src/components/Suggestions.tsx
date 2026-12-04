@@ -88,7 +88,7 @@ export function SuggestionsList({
 const styles = StyleSheet.create({
   groupTitle: {
     fontFamily: fonts.bodyBold,
-    fontSize: 12,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     paddingBottom: 4,
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
   },
   name: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  reason: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.inkSoft, marginTop: 4 },
+  reason: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.inkSoft, marginTop: 4 },
   add: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   added: { backgroundColor: colors.pine, borderColor: colors.pine },
-  addText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
+  addText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   addedText: { color: colors.onPine },
   empty: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
 });

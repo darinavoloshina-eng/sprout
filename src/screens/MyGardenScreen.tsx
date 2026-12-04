@@ -23,6 +23,7 @@ import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { CropKey } from '../engines/scheduleEngine';
 import { GardenProfile } from '../types';
 import { colors, fonts, radius, page, space } from '../theme';
+import { isPerennial } from '../engines/recipeEngine';
 import { GlyphIcon, LineIcon } from '../components/icons';
 import { CROP_CATEGORY, CropCategory, cropLabel, isOfferedCategory, isOfferedCrop, plantedBucketsFor } from '../cropMeta';
 import { PlantedBackdate } from '../engines/alertsEngine';
@@ -143,7 +144,6 @@ export interface MyGardenScreenProps {
   /** Seed starting 101 and Soil 101, from the Guides list. */
   onOpenSeedGuide: () => void;
   onOpenSoilGuide: () => void;
-  onRemoveCrop: (crop: CropKey) => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }
@@ -156,21 +156,9 @@ export default function MyGardenScreen({
   onOpenLog,
   onOpenSeedGuide,
   onOpenSoilGuide,
-  onRemoveCrop,
   activeTab = 'garden',
   onTabPress,
 }: MyGardenScreenProps) {
-  function confirmRemoveCrop(crop: CropKey) {
-    Alert.alert(
-      `Remove ${cropLabel(crop)}?`,
-      "It'll come off My Garden and stop generating tasks. Its photos and harvest history are kept.",
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => onRemoveCrop(crop) },
-      ]
-    );
-  }
-
   function save(updated: GardenProfile) {
     onProfileChange(updated);
     saveProfile(updated).catch(() => {});
@@ -320,7 +308,9 @@ export default function MyGardenScreen({
             const progress = notPlanted ? 0 : seasonProgress(profile, crop, shape?.weeks);
             const meta = [
               notPlanted ? guidance!.headline : `Planted ${agoLabel}`,
-              shape ? `~${shape.weeks} wk season` : null,
+              // A season length only means something for a crop that's growing
+              // toward one harvest, not a bush that stays for years.
+              !notPlanted && shape && !isPerennial(crop) ? `${shape.weeks}-week season` : null,
             ]
               .filter(Boolean)
               .join(' · ');
@@ -344,19 +334,12 @@ export default function MyGardenScreen({
                       ) : null}
                     </View>
                     <Text style={styles.cropMeta}>{meta}</Text>
-                    <View style={styles.track}>
-                      <View style={[styles.trackFill, { width: `${Math.round(progress * 100)}%` }]} />
-                    </View>
+                    {!notPlanted && !isPerennial(crop) ? (
+                      <View style={styles.track}>
+                        <View style={[styles.trackFill, { width: `${Math.round(progress * 100)}%` }]} />
+                      </View>
+                    ) : null}
                   </View>
-                  <TouchableOpacity
-                    onPress={() => confirmRemoveCrop(crop)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove ${cropLabel(crop)}`}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 6 }}
-                    style={styles.removeButton}
-                  >
-                    <LineIcon name="close" size={15} color={colors.inkSoft} strokeWidth={2.2} />
-                  </TouchableOpacity>
                   <Text style={styles.chevron}>›</Text>
                 </TouchableOpacity>
 
@@ -478,7 +461,6 @@ const styles = StyleSheet.create({
   cropMeta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 8, overflow: 'hidden' },
   trackFill: { height: 6, borderRadius: 3, backgroundColor: colors.pine },
-  removeButton: { padding: 4 },
   chevron: { fontFamily: fonts.body, fontSize: 22, color: colors.inkSoft },
   chevronPine: { fontFamily: fonts.body, fontSize: 22, color: colors.pine },
   chevronInk: { fontFamily: fonts.body, fontSize: 22, color: colors.ink },
@@ -498,10 +480,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   pillLink: { paddingVertical: 8, paddingHorizontal: 8 },
-  pillLinkText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, textDecorationLine: 'underline' },
+  pillLinkText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, textDecorationLine: 'underline' },
   logCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -512,5 +494,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   logTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  logSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.sevFyiText, marginTop: 4 },
+  logSub: { fontFamily: fonts.body, fontSize: 13, color: colors.sevFyiText, marginTop: 4 },
 });

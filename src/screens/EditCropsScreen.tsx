@@ -300,7 +300,9 @@ export default function EditCropsScreen({
       <IconCircle name="lock" size={38} bg={colors.mustard} color={colors.ink} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
-        <Text style={styles.proBannerSub}>Every crop you want · $2.99/mo</Text>
+        <Text style={styles.proBannerSub}>
+          {atFreeLimit ? `${selectedCount} picked · $2.99/mo for more` : 'Every crop you want · $2.99/mo'}
+        </Text>
       </View>
       <View style={styles.proBannerCta}>
         <Text style={styles.proBannerCtaText}>Try free</Text>
@@ -321,7 +323,8 @@ export default function EditCropsScreen({
               : 'Tap a crop to add it, then set when you planted it.'
           }
         />
-        {!profile.isPro ? (
+        {/* At the limit the Pro card carries the count, so there's one thing, not two. */}
+        {!profile.isPro && !atFreeLimit ? (
           <View style={styles.countChip}>
             <Text style={styles.countChipText}>
               {selectedCount === 0
@@ -350,7 +353,8 @@ export default function EditCropsScreen({
         ) : null}
         {suggestToggle}
 
-        <View style={[styles.searchBox, showSuggestions && styles.hidden]}>
+        <View style={[styles.findRow, showSuggestions && styles.hidden]}>
+        <View style={styles.searchBox}>
           <LineIcon name="search" size={18} color={colors.inkSoft} strokeWidth={2.2} />
           <TextInput
             style={styles.searchInput}
@@ -375,15 +379,17 @@ export default function EditCropsScreen({
         </View>
 
         <TouchableOpacity
-          style={[styles.categoryDropdown, (showSuggestions || !!q) && styles.hidden]}
+          style={[styles.categoryDropdown, !!q && styles.hidden]}
           onPress={() => setCategoryMenuOpen((o) => !o)}
           accessibilityRole="button"
           accessibilityLabel={`Category: ${activeCategoryOption.label}`}
         >
-          <GlyphIcon glyph={activeCategoryOption.icon} size={18} color={colors.pine} />
-          <Text style={styles.categoryDropdownLabel}>{activeCategoryOption.label}</Text>
+          <Text style={styles.categoryDropdownLabel} numberOfLines={1}>
+              {activeCategoryOption.key === 'all' ? 'Filter' : activeCategoryOption.label}
+            </Text>
           <Text style={styles.categoryDropdownChevron}>{categoryMenuOpen ? '▴' : '▾'}</Text>
         </TouchableOpacity>
+        </View>
 
         {categoryMenuOpen && !showSuggestions && !q ? (
           <View style={styles.categoryMenu}>
@@ -530,7 +536,9 @@ const styles = StyleSheet.create({
   suggestSmall: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft },
   suggestLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.pine, marginTop: 4 },
   suggestChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.pine },
+  findRow: { flexDirection: 'row', gap: 12 },
   searchBox: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -554,7 +562,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius.pill,
   },
-  categoryDropdownLabel: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
+  categoryDropdownLabel: { maxWidth: 120, fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.ink },
   categoryDropdownChevron: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   categoryMenu: { backgroundColor: colors.card, borderRadius: 20, overflow: 'hidden', },
   categoryMenuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16 },
@@ -595,8 +603,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
-  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
   proBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -608,7 +616,7 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.onPine },
-  proBannerSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 4 },
+  proBannerSub: { fontFamily: fonts.body, fontSize: 13, color: colors.pineFoot, marginTop: 4 },
   proBannerCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
   proBannerCtaText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   toastAnchor: { height: 0 },

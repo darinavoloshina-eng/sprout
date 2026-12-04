@@ -49,6 +49,7 @@ import { colors } from './src/theme';
 import { cropLabel, cropIcon as getCropIcon, CropCategory } from './src/cropMeta';
 import { BUCKET_LABEL, NEXT_ACTION, RESTING_ACTION, SEASON_SHAPE, STAGE_HEADLINE } from './src/plantStageContent';
 import { plantingGuidanceFor, seedStartPlan } from './src/engines/plantingGuide';
+import { isPerennial } from './src/engines/recipeEngine';
 import { seasonNote } from './src/engines/seasonFit';
 import { useFrostDates } from './src/hooks/useFrostDates';
 import { syncNudges } from './src/notifications';
@@ -219,7 +220,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
         label: `${cropLbs > 0 ? formatWeightLbs(cropLbs, units).split(' ')[1] : units === 'metric' ? 'kg' : 'lbs'} picked${cropValue > 0 ? `, about ${formatDollars(cropValue)}` : ''}`,
       },
       { value: `${cropTaskCount}`, label: 'tasks done' },
-      { value: `~${SEASON_SHAPE[crop]?.weeks ?? '–'}`, label: 'wk season' },
+      ...(SEASON_SHAPE[crop] && !isPerennial(crop) ? [{ value: `${SEASON_SHAPE[crop]!.weeks}`, label: 'week season' }] : []),
     ],
     notes: cropNotes.map((n) => ({ id: n.id, text: n.text, dateISO: n.dateISO })),
   };
@@ -723,7 +724,6 @@ export default function App() {
           onOpenLog={() => setScreen('log')}
           onOpenSeedGuide={() => openSeedGuide('garden')}
           onOpenSoilGuide={() => openSoilGuide('garden')}
-          onRemoveCrop={handleRemoveCrop}
           activeTab="garden"
           onTabPress={handleTabPress}
         />
@@ -768,6 +768,10 @@ export default function App() {
           }}
           onToggleIndoorStart={() => toggleIndoorStart(selectedCrop)}
           onOpenSeedGuide={() => openSeedGuide('plant')}
+          onRemove={() => {
+            handleRemoveCrop(selectedCrop);
+            setScreen('garden');
+          }}
           recipe={recipeFor(selectedCrop)}
           onOpenRecipe={() => openRecipe(selectedCrop, 'plant')}
           activeTab="garden"

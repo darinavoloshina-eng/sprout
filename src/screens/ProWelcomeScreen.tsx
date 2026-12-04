@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: fonts.bodyBold,
-    fontSize: 12.5,
+    fontSize: 13,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.mustard,
@@ -199,5 +199,5 @@ const styles = StyleSheet.create({
   ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   notNow: { alignItems: 'center', paddingVertical: 16 },
   notNowText: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: colors.pineFoot },
-  finePrint: { textAlign: 'center', fontFamily: fonts.body, fontSize: 11, color: colors.pineFoot, opacity: 0.8 },
+  finePrint: { textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: colors.pineFoot, opacity: 0.8 },
 });

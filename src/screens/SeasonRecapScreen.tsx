@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeText: { fontFamily: fonts.body, fontSize: 15, color: colors.pineFoot },
-  seasonLabel: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.pineFoot },
+  seasonLabel: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.pineFoot },
   // The area captured for sharing: the card on the pine background with
   // the brand line under it. Negative margin keeps the on-screen layout.
   shot: { backgroundColor: colors.pine, padding: 14, margin: -14 },
@@ -190,12 +190,12 @@ const styles = StyleSheet.create({
   cardHeadRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 },
   cardEyebrow: {
     fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     color: colors.mossGreen,
   },
-  cardMark: { fontFamily: fonts.monoSemiBold, fontSize: 10, color: colors.inkSoft },
+  cardMark: { fontFamily: fonts.monoSemiBold, fontSize: 12, color: colors.inkSoft },
   headline: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 35, color: colors.ink, marginBottom: 16 },
   statTileRow: { flexDirection: 'row', gap: 9, marginBottom: 16 },
   statTile: { flex: 1, backgroundColor: colors.paper, borderRadius: 20, padding: 12, paddingHorizontal: 12 },

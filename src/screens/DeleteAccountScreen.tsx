@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   loseEyebrow: {
     fontFamily: fonts.monoSemiBold,
-    fontSize: 10,
+    fontSize: 13,
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: colors.clay,
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   confirmBlock: {},
   confirmLabel: {
     fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
+    fontSize: 13,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     color: colors.inkSoft,

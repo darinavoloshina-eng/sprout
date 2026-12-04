@@ -80,6 +80,8 @@ export interface PlantDetailScreenProps {
   seedStartSkipped?: boolean;
   onToggleIndoorStart?: () => void;
   onOpenSeedGuide?: () => void;
+  /** Takes the crop off My Garden. Asks first. */
+  onRemove?: () => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }
@@ -132,6 +134,7 @@ export default function PlantDetailScreen({
   seedStartSkipped,
   onToggleIndoorStart,
   onOpenSeedGuide,
+  onRemove,
   activeTab = 'garden',
   onTabPress,
 }: PlantDetailScreenProps) {
@@ -440,6 +443,25 @@ export default function PlantDetailScreen({
             />
           </View>
         </View>
+
+        {onRemove ? (
+          <TouchableOpacity
+            onPress={() =>
+              Alert.alert(
+                `Remove ${cropName}?`,
+                "It'll come off My Garden and stop generating tasks. Its photos and harvest history are kept.",
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Remove', style: 'destructive', onPress: onRemove },
+                ]
+              )
+            }
+            style={styles.removeLink}
+            accessibilityRole="button"
+          >
+            <Text style={styles.removeText}>Remove from my garden</Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
       <KeyboardDoneBar />
 
@@ -474,14 +496,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginTop: 12,
   },
-  heroChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
+  heroChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  removeLink: { alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 16 },
+  removeText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.clay },
   statsRow: { flexDirection: 'row', gap: 12 },
   statTile: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 12 },
   statValue: { fontFamily: fonts.heading, fontSize: 24, color: colors.ink },
-  statLabel: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.inkSoft, marginTop: 4 },
+  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 4 },
   card: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   cardTitle: { fontFamily: fonts.heading, fontSize: 21, color: colors.ink, marginBottom: 4 },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 8 },
+  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.pine, marginBottom: 8 },
   cardBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.inkSoft },
   seedStepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   seedDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.pine, alignItems: 'center', justifyContent: 'center' },
@@ -499,7 +523,7 @@ const styles = StyleSheet.create({
   feedRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   feedBuy: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 },
   feedBuyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
-  feedNote: { marginTop: -space.xs, fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, textAlign: 'right' },
+  feedNote: { marginTop: -space.xs, fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, textAlign: 'right' },
   recipeCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -517,7 +541,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 14,
     backgroundColor: colors.line,
   },
-  recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.peaInk },
+  recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.peaInk },
   recipeTitle: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 24, color: colors.ink, marginTop: 4 },
   recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 4 },
   photosHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
@@ -533,7 +557,7 @@ const styles = StyleSheet.create({
   },
   tileCurrent: { borderWidth: 2.5, borderColor: colors.mustard },
   tileImage: { ...StyleSheet.absoluteFillObject },
-  tileLabel: { position: 'absolute', bottom: 5, fontFamily: fonts.bodyBold, fontSize: 10, color: colors.inkSoft },
+  tileLabel: { position: 'absolute', bottom: 5, fontFamily: fonts.bodyBold, fontSize: 12, color: colors.inkSoft },
   tileLabelOnImage: { color: colors.onPine, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 3 },
   photoActions: { flexDirection: 'row', gap: 16, marginTop: 12 },
   diagnoseRow: {
@@ -550,7 +574,7 @@ const styles = StyleSheet.create({
   noteRow: { backgroundColor: colors.paper, borderRadius: 14, padding: 12 },
   noteRowEditing: { borderWidth: 2, borderColor: colors.pine },
   noteText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
-  noteDate: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.inkSoft, marginBottom: 4 },
+  noteDate: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft, marginBottom: 4 },
   noteActions: { flexDirection: 'row', gap: 16, marginTop: 8 },
   editingBanner: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
   editingBannerText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
