@@ -1110,17 +1110,6 @@ export default function OnboardingScreen({
               </View>
             </TouchableOpacity>
 
-            <View style={styles.lockedRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.notifTitle}>Grow-more tips</Text>
-                <Text style={styles.notifSub}>When to feed, prune, and pick each crop for a bigger harvest</Text>
-              </View>
-              <View style={styles.includedTagRow}>
-                <LineIcon name="check" size={14} color={colors.pine} strokeWidth={2.4} />
-                <Text style={styles.includedTag}>Included</Text>
-              </View>
-            </View>
-
             <TouchableOpacity style={styles.trialCard} onPress={onOpenPaywall} accessibilityRole="button">
               <View style={styles.trialHeadRow}>
                 <Text style={styles.trialEyebrow}>GardenWise Pro</Text>
@@ -1500,9 +1489,6 @@ const styles = StyleSheet.create({
   switchOn: { backgroundColor: colors.pine },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card },
   knobOn: { alignSelf: 'flex-end' },
-  lockedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 10 },
-  includedTagRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  includedTag: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
 
   trialCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 18, marginTop: 12 },
   trialHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },

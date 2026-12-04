@@ -367,7 +367,7 @@ export default function SettingsScreen({
         <Text style={styles.sectionLabel}>Notifications</Text>
         <View style={styles.group}>
           <TouchableOpacity
-            style={[styles.row, styles.rowBordered]}
+            style={[styles.row, profile.notificationsEnabled && styles.rowBordered]}
             onPress={toggleNotifications}
             accessibilityRole="switch"
             accessibilityState={{ checked: profile.notificationsEnabled }}
@@ -382,7 +382,7 @@ export default function SettingsScreen({
           </TouchableOpacity>
           {profile.notificationsEnabled ? (
             <TouchableOpacity
-              style={[styles.row, styles.rowBordered]}
+              style={styles.row}
               onPress={toggleKitchenReminders}
               accessibilityRole="switch"
               accessibilityState={{ checked: kitchenOn }}
@@ -396,16 +396,6 @@ export default function SettingsScreen({
               </View>
             </TouchableOpacity>
           ) : null}
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rowLabel}>Grow-more tips</Text>
-              <Text style={styles.rowSub}>When to feed, prune, and pick for a bigger harvest</Text>
-            </View>
-            <View style={styles.includedRow}>
-              <LineIcon name="check" size={14} color={colors.pine} strokeWidth={2.4} />
-              <Text style={styles.includedTag}>Included</Text>
-            </View>
-          </View>
         </View>
 
         <Text style={styles.sectionLabel}>Data & privacy</Text>
@@ -494,8 +484,6 @@ const styles = StyleSheet.create({
   switchOn: { backgroundColor: colors.pine },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card, marginLeft: 3 },
   knobOn: { marginLeft: 23 },
-  includedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  includedTag: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine },
   deleteLabel: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: colors.clay },
   deleteChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.clay },
   footer: { textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, paddingVertical: 8 },

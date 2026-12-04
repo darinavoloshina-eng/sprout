@@ -7,7 +7,7 @@
 // a placeholder, every purchases.ts function reports "not configured" and
 // this screen falls back to its original preview behavior instead: a
 // local toggle that flips profile.isPro with no payment behind it, so the
-// rest of the app's Pro gates (extra crops, grow-more tips, year-over-year)
+// rest of the app's Pro gates (extra crops, year-over-year)
 // can still be previewed and tested. That fallback is also why "Turn off
 // Pro preview" only shows in the unconfigured case — once real purchases
 // are live, isPro should only change because RevenueCat says it did (a
