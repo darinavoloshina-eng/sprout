@@ -282,7 +282,7 @@ export default function HomeScreen({
         </View>
       </View>
       <Text style={styles.seedBody}>
-        It's easier than it looks. Here's what to get and how to do it.
+        Starting seeds is easier than it looks. Here's what you need and how to do it, step by step.
       </Text>
       <View style={styles.seedButtons}>
         {/* One button: the guide holds both the kit and the five steps. */}
@@ -312,7 +312,7 @@ export default function HomeScreen({
         </View>
       </View>
       <Text style={styles.seedBody}>
-        Good soil makes a garden thrive. A little prep now pays off all season.
+        Good soil is what makes a garden thrive. A little work now means more food all season.
       </Text>
       <View style={styles.seedButtons}>
         <PillButton label="See the 6 steps" small onPress={onOpenSoilGuide} style={{ flex: 1 }} />

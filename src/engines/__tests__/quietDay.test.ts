@@ -1,4 +1,4 @@
-import { DailyTask, isRestingPerennial, mergeWateringTasks, soilCheckTitle } from '../taskEngine';
+import { effectiveBackdate, DailyTask, isRestingPerennial, mergeWateringTasks, soilCheckTitle } from '../taskEngine';
 import { computeSchedule } from '../scheduleEngine';
 import { NEXT_ACTION, RESTING_ACTION } from '../../plantStageContent';
 
@@ -49,4 +49,16 @@ describe('the crop page never gives two answers about feeding', () => {
     expect(RESTING_ACTION[crop]).toMatch(/nothing to feed until spring/i);
     expect(NEXT_ACTION[crop]!.w8).not.toMatch(/\b(feed|fertiliz)/i);
   });
+});
+
+it("a tree's planted pick keeps up with its real planting date", () => {
+  const today = new Date(2026, 11, 4);
+  const planted = (crop: string, days: number) =>
+    effectiveBackdate(
+      { crops: [crop], plantedWeeks: { [crop]: 'w2' }, plantedDates: { [crop]: new Date(today.getTime() - days * 86400000).toISOString() } } as any,
+      crop as any,
+      today
+    );
+  expect([70, 120, 400, 900].map((d) => planted('lemon', d))).toEqual(['w8', 'm6', 'y1', 'y2']);
+  expect(planted('broccoli', 120)).toBe('w8'); // has no longer picks to show
 });

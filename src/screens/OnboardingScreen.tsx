@@ -645,10 +645,10 @@ export default function OnboardingScreen({
             {/* Near the top, where it's seen before the long list of crops. */}
             {!isPro && (
               <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
-                <IconCircle name="lock" size={38} bg={colors.mustard} color={colors.ink} />
+                <IconCircle name="sprout" size={38} bg={colors.mustard} color={colors.ink} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
-                  <Text style={styles.proBannerSub}>Every crop you want · $2.99/mo</Text>
+                  <Text style={styles.proBannerTitle} numberOfLines={1} adjustsFontSizeToFit>Planning a bigger garden?</Text>
+                  <Text style={styles.proBannerSub} numberOfLines={1} adjustsFontSizeToFit>Free for 14 days, then $2.99/mo</Text>
                 </View>
                 <View style={styles.proBannerCta}>
                   <Text style={styles.proBannerCtaText}>Try free</Text>

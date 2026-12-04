@@ -197,6 +197,9 @@ export default function LogScreen({
     ]);
   }
 
+  // Last thing in the Recent picks card, the same button as Save note below.
+  const logButton = <PillButton small label="Log a pick" onPress={onAddHarvest} />;
+
   return (
     <View style={styles.screen}>
       <ScrollView
@@ -259,12 +262,13 @@ export default function LogScreen({
         ) : null}
 
         <Text style={styles.sectionTitle}>Recent picks</Text>
-        {/* Above the list, so a long season never buries it. */}
-        <PillButton label="Log a pick" icon="basket" onPress={onAddHarvest} />
         {recent.length === 0 ? (
-          <View style={[styles.emptyCard, styles.emptyCardOwl]}>
-            <OwlMark size={44} />
-            <Text style={[styles.emptyText, { flex: 1 }]}>Nothing logged yet. Every leaf counts.</Text>
+          <View style={[styles.emptyCard, { gap: 12 }]}>
+            <View style={styles.emptyCardOwl}>
+              <OwlMark size={44} />
+              <Text style={[styles.emptyText, { flex: 1 }]}>Nothing logged yet. Every leaf counts.</Text>
+            </View>
+            {logButton}
           </View>
         ) : (
           <View style={styles.listCard}>
@@ -293,6 +297,7 @@ export default function LogScreen({
                 </TouchableOpacity>
               );
             })}
+            <View style={[styles.divider, styles.logButtonRow]}>{logButton}</View>
           </View>
         )}
 
@@ -451,6 +456,7 @@ const styles = StyleSheet.create({
   emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   listCard: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 12 },
+  logButtonRow: { paddingTop: 12, paddingBottom: 16, paddingHorizontal: 4 },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   pickTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
   pickSub: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },

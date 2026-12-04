@@ -13,7 +13,7 @@ import { CARE_BUCKET_FOR, GardenAlert, getAlerts, PlantedBackdate, PlantedBucket
 import { addWeeks, coolSeasonFirstFrostMonthDay, effectiveFirstFrostMonthDay, parseMonthDay, plantingGuidanceFor, SeedStartPlan, seedStartPlan } from './plantingGuide';
 import { GardenProfile, FrostEstimate } from '../types';
 import { colors } from '../theme';
-import { bedCrops, cropIcon, cropIconBg, cropInSentence, cropLabel } from '../cropMeta';
+import { CROP_CATEGORY, bedCrops, cropIcon, cropIconBg, cropInSentence, cropLabel } from '../cropMeta';
 import { SEASON_SHAPE } from '../plantStageContent';
 import { amazonProductUrl, amazonUrl } from '../affiliate';
 import { isOutOfSeason, isSeasonOver, seasonFit } from './seasonFit';
@@ -252,6 +252,14 @@ export function effectiveBackdate(profile: GardenProfile, crop: CropKey, today: 
   if (isLongDurationPick(rawPick)) return rawPick;
   const plantedDate = profile.plantedDates?.[crop];
   if (!plantedDate) return rawPick ?? 'w2';
+  // A tree keeps aging into the longer picks, so one planted two years ago
+  // doesn't show "8+ wks" as selected next to "Planted 2 years ago".
+  if (CROP_CATEGORY[crop] === 'tree') {
+    const days = (today.getTime() - new Date(plantedDate).getTime()) / 86400000;
+    if (days >= 730) return 'y2';
+    if (days >= 183) return 'y1';
+    if (days >= 90) return 'm6';
+  }
   return effectiveBucket(profile, crop, today);
 }
 

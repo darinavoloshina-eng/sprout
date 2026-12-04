@@ -178,7 +178,7 @@ export default function SettingsScreen({
             <IconCircle name="star" size={40} bg={colors.mustard} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={styles.proTitle}>Try Pro free for 14 days</Text>
-              <Text style={styles.proSub}>Every crop you want · then $2.99/mo</Text>
+              <Text style={styles.proSub}>Room for a bigger garden · then $2.99/mo</Text>
             </View>
             <Text style={styles.proChevron}>›</Text>
           </TouchableOpacity>
