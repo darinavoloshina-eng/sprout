@@ -649,7 +649,7 @@ export default function HomeScreen({
             <OwlMark size={72} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.owlTitle}>Enjoy the garden</Text>
-              <Text style={styles.taskDetail}>We'll tell you when something needs you.</Text>
+              <Text style={styles.taskDetail}>We'll tell you when it needs you.</Text>
             </View>
           </View>
         ) : null}

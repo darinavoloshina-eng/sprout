@@ -136,7 +136,9 @@ export default function CalendarScreen({
               >
                 <Text style={styles.monthNavArrow}>‹</Text>
               </TouchableOpacity>
-              <Text style={styles.title}>{monthLabel}</Text>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+                {monthLabel}
+              </Text>
               <TouchableOpacity
                 onPress={() => goToMonth(1)}
                 accessibilityRole="button"
@@ -313,7 +315,7 @@ const styles = StyleSheet.create({
   content: { ...page },
   eyebrow: { marginBottom: -space.sm, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, },
   headerRow: { marginBottom: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthNavRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  monthNavRow: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   monthNavBtn: {
     width: 36,
     height: 36,
@@ -323,7 +325,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   monthNavArrow: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.pine, marginTop: -2 },
-  title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
+  title: { flexShrink: 1, fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
   todayLink: { alignSelf: 'flex-start' },
   todayLinkText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, textDecorationLine: 'underline' },
   toggle: {
