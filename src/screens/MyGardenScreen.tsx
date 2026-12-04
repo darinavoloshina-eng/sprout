@@ -210,6 +210,12 @@ export default function MyGardenScreen({
   const [category, setCategory] = useState<GardenCategoryFilter>('all');
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [editingPlantedFor, setEditingPlantedFor] = useState<CropKey | null>(null);
+  // How far right the time choices reach, so Done lines up with their edge.
+  const [pillsRight, setPillsRight] = useState(0);
+  function openEdit(crop: CropKey) {
+    setPillsRight(0);
+    setEditingPlantedFor(crop);
+  }
   const categoryOptions = CATEGORY_OPTIONS.filter((o) => isOfferedCategory(o.key, profile.crops));
   const activeCategoryOption = CATEGORY_OPTIONS.find((o) => o.key === category)!;
 
@@ -328,7 +334,7 @@ export default function MyGardenScreen({
                       <Text style={styles.cropName}>{cropLabel(crop)}</Text>
                       {!editing ? (
                         <TouchableOpacity
-                          onPress={() => setEditingPlantedFor(crop)}
+                          onPress={() => openEdit(crop)}
                           accessibilityRole="button"
                           accessibilityLabel={`Edit ${cropLabel(crop)}`}
                           hitSlop={{ top: 8, bottom: 8, left: 6, right: 8 }}
@@ -362,7 +368,7 @@ export default function MyGardenScreen({
                             <LineIcon name="check" size={14} color={colors.onPine} strokeWidth={2.4} />
                             <Text style={styles.pillTextSelected}>Mark as planted today</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity style={styles.pill} onPress={() => setEditingPlantedFor(crop)} accessibilityRole="button">
+                          <TouchableOpacity style={styles.pill} onPress={() => openEdit(crop)} accessibilityRole="button">
                             <Text style={styles.pillText}>Earlier</Text>
                           </TouchableOpacity>
                         </>
@@ -375,6 +381,10 @@ export default function MyGardenScreen({
                               return (
                                 <TouchableOpacity
                                   key={b.key}
+                                  onLayout={(e) => {
+                                    const { x, width } = e.nativeEvent.layout;
+                                    setPillsRight((right) => Math.max(right, x + width));
+                                  }}
                                   style={[styles.pill, sel && styles.pillSelected]}
                                   onPress={() => {
                                     setPlantedWeek(crop, b.key);
@@ -391,7 +401,7 @@ export default function MyGardenScreen({
                       )}
                     </View>
                     {editing ? (
-                      <View style={styles.editFoot}>
+                      <View style={[styles.editFoot, pillsRight > 0 && { width: pillsRight }]}>
                         <TouchableOpacity
                           onPress={() =>
                             confirmRemoveCrop(cropLabel(crop), () => {
