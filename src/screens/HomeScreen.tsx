@@ -804,7 +804,10 @@ function WateringRow({
   const sub = bed ? bed.detail : null;
   const lines = [
     // Sentence case: "Water blueberries" minus "Water " starts lowercase.
-    ...trees.map((t) => `${upperFirst(t.title.replace(/^Water /, ''))}: check the soil, water if dry`),
+    // A single berry is already named in the title.
+    ...(!bed && trees.length === 1 && title !== 'Check your tree'
+      ? ['Feel the soil, and water if it is dry']
+      : trees.map((t) => `${upperFirst(t.title.replace(/^Water /, ''))}: check the soil, water if dry`)),
     // Tips for crops in the bed, so only on a day the bed gets watered. They
     // used to land under "Check your trees" too, as if celery were one.
     ...(bed ? notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`) : []),
