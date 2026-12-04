@@ -309,7 +309,7 @@ export default function CalendarScreen({
 
 const styles = StyleSheet.create({
   buyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  affiliateNote: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 8 },
+  affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
   content: { ...page },
@@ -337,8 +337,8 @@ const styles = StyleSheet.create({
   },
   toggleBtn: { borderRadius: 9, paddingVertical: 5, paddingHorizontal: 11 },
   toggleBtnActive: { backgroundColor: colors.pine },
-  toggleText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.inkSoft },
-  toggleTextActive: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
+  toggleText: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.inkSoft },
+  toggleTextActive: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.onPine },
   gridCard: { backgroundColor: colors.card, borderRadius: 22, padding: 16 },
   weekRow: { flexDirection: 'row', marginBottom: 6 },
   weekLetter: {
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   dayHeader: {
     ...sectionHeading,
     fontFamily: fonts.bodySemiBold,
-    fontSize: 13,
+    fontSize: 11,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     color: colors.inkSoft,
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 12,
   },
-  buyNowText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.clay },
+  buyNowText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.clay },
   guidePill: {
     marginTop: 8,
     alignSelf: 'flex-start',
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 12,
   },
-  guideText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.mossGreen },
+  guideText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.mossGreen },
   seasonLockCard: {
     backgroundColor: colors.card,
     borderWidth: 1.5,

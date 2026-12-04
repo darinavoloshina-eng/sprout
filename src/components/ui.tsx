@@ -381,7 +381,7 @@ export function Row({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 12,
     color: colors.inkSoft,
     marginTop: space.xl,
     marginBottom: space.sm,
@@ -481,8 +481,8 @@ const styles = StyleSheet.create({
   },
   tabBarFoot: { position: 'absolute', bottom: -80, left: 0, right: 0, height: 80, backgroundColor: colors.card },
   tabItem: { flex: 1, alignItems: 'center', gap: 4 },
-  tabLabel: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.inkSoft },
-  tabLabelActive: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.pine },
+  tabLabel: { fontFamily: fonts.bodySemiBold, fontSize: 10, color: colors.inkSoft },
+  tabLabelActive: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.pine },
   cropBadge: { alignItems: 'center', justifyContent: 'center' },
   cropBadgeText: { fontFamily: fonts.monoSemiBold, color: colors.onPine, letterSpacing: 0.3 },
 });

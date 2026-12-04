@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     ...sectionHeading,
     fontFamily: fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 12,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     color: colors.inkSoft,

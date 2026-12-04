@@ -480,10 +480,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
-  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
+  pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
   pillLink: { paddingVertical: 8, paddingHorizontal: 8 },
-  pillLinkText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, textDecorationLine: 'underline' },
+  pillLinkText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, textDecorationLine: 'underline' },
   logCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -494,5 +494,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   logTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  logSub: { fontFamily: fonts.body, fontSize: 13, color: colors.sevFyiText, marginTop: 4 },
+  logSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.sevFyiText, marginTop: 4 },
 });

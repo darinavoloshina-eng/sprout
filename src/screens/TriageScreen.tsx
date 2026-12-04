@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   buyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.md },
   buyPill: { borderWidth: 2, borderColor: colors.clay, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 },
   buyText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.clay },
-  affiliateNote: { fontFamily: fonts.body, fontSize: 12, color: colors.inkSoft, marginTop: 8 },
+  affiliateNote: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, marginTop: 8 },
   scroll: { flex: 1, backgroundColor: colors.paper },
   container: { ...page },
   resultCard: {
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   confidence: {
     fontFamily: fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 12,
     alignSelf: 'flex-start',
     paddingVertical: 4,
     paddingHorizontal: 12,

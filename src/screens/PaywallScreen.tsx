@@ -324,11 +324,11 @@ const styles = StyleSheet.create({
   inkText: { color: colors.ink },
   inkSoftText: { color: colors.inkSoft },
   saveTag: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: 9 },
-  saveTagText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.ink },
+  saveTagText: { fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.ink },
   finePrint: {
     textAlign: 'center',
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 11.5,
     lineHeight: 16,
     color: colors.pineFoot,
     paddingTop: 12,
