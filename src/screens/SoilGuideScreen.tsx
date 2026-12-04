@@ -106,7 +106,7 @@ export default function SoilGuideScreen({ onBack, backLabel = 'Back', startAt = 
         beforeSection
         backLabel={backLabel}
         eyebrow="Soil building 101"
-        title="Soil that feeds plants"
+        title="Build healthy soil"
         sub="When plants struggle, the soil is often the reason. Good soil isn't luck: it's compost, a little food and keeping it covered. Here's how."
       />
 

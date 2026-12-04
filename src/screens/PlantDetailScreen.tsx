@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { Alert, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, radius, page, space } from '../theme';
 import { IconCircle, KEYBOARD_DONE_ID, KeyboardDoneBar, noteDateLabel, PillButton, TabBar, TabKey } from '../components/ui';
+import { confirmRemoveCrop } from '../components/confirmRemoveCrop';
 import { cropPhoto } from '../cropPhotos';
 import { GlyphIcon, LineIcon } from '../components/icons';
 import { Recipe } from '../content/recipes';
@@ -446,16 +447,7 @@ export default function PlantDetailScreen({
 
         {onRemove ? (
           <TouchableOpacity
-            onPress={() =>
-              Alert.alert(
-                `Remove ${cropName}?`,
-                "It'll come off My Garden and stop generating tasks. Its photos and harvest history are kept.",
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  { text: 'Remove', style: 'destructive', onPress: onRemove },
-                ]
-              )
-            }
+            onPress={() => confirmRemoveCrop(cropName, onRemove)}
             style={styles.removeLink}
             accessibilityRole="button"
           >

@@ -148,7 +148,7 @@ export function ScreenHeader({
   beforeSection?: boolean;
 }) {
   return (
-    <View style={[styles.header, beforeSection && styles.headerBeforeSection]}>
+    <View style={[styles.header, !onBack && styles.headerTab, beforeSection && styles.headerBeforeSection]}>
       {onBack ? (
         <TouchableOpacity onPress={onBack} accessibilityRole="button" hitSlop={10} style={styles.backWrap}>
           <Text style={styles.back}>‹ {backLabel}</Text>
@@ -403,6 +403,10 @@ const styles = StyleSheet.create({
   // 24 to whatever follows, counting the page's own 12 gap. A section
   // heading brings its own space, so the header adds none before one.
   header: { marginBottom: space.md },
+  // A tab page has no Back link above its title, so the title starts 32 down
+  // instead of crowding the top (TestFlight note 2026-12-04). Calendar's
+  // month matches it.
+  headerTab: { marginTop: space.lg },
   headerBeforeSection: { marginBottom: 0 },
   backWrap: { alignSelf: 'flex-start', marginBottom: space.md },
   back: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine },

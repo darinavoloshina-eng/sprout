@@ -313,7 +313,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
   content: { ...page },
-  eyebrow: { marginBottom: -space.sm, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, },
+  // Same place and size as ScreenHeader's on the other tab pages.
+  eyebrow: { marginTop: space.lg, marginBottom: -space.sm, fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.pine },
   headerRow: { marginBottom: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthNavRow: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   monthNavBtn: {

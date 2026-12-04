@@ -187,7 +187,7 @@ function plantDetailProps(profile: GardenProfile, crop: CropKey) {
     // 2026-11-20: celery said to sow indoors now, with the date in December).
     instructionDetail: seedStep
       ? seedStep.upcoming
-        ? `Nothing to do yet. ${seedStep.task.title} around ${shortDate(seedStep.date)}: ${seedStep.task.detail.charAt(0).toLowerCase()}${seedStep.task.detail.slice(1)}`
+        ? `Nothing to do until ${shortDate(seedStep.date)}. We'll remind you.`
         : seedStep.task.detail
       : notPlanted
         ? guidance!.detail
@@ -721,6 +721,7 @@ export default function App() {
             setEditCropsInitialCategory(category);
             setScreen('editCrops');
           }}
+          onRemoveCrop={handleRemoveCrop}
           onOpenLog={() => setScreen('log')}
           onOpenSeedGuide={() => openSeedGuide('garden')}
           onOpenSoilGuide={() => openSoilGuide('garden')}

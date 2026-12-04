@@ -639,18 +639,22 @@ export default function OnboardingScreen({
             <Text style={styles.h1}>What sounds delicious?</Text>
             <Text style={styles.sub}>
               {showSuggestions && location
-                ? `These grow well near you now.${isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}.`}`
-                : "Pick a few foods you'd love to eat from your garden. We'll show you when and how to grow each one."}
+                ? `These grow well near you now.${isPro ? '' : ` Pick up to ${FREE_CROP_LIMIT}, and change them anytime.`}`
+                : `Pick ${isPro ? 'a few' : `up to ${FREE_CROP_LIMIT}`} foods you'd love to eat. We'll show you when and how to grow each one.`}
             </Text>
-            {!isPro ? (
-              <View style={styles.countChip}>
-                <Text style={styles.countChipText}>
-                  {crops.size === 0
-                    ? `Start with up to ${FREE_CROP_LIMIT}. Change them anytime.`
-                    : `${crops.size} of ${FREE_CROP_LIMIT} picked · change them anytime`}
-                </Text>
-              </View>
-            ) : null}
+            {/* Near the top, where it's seen before the long list of crops. */}
+            {!isPro && (
+              <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
+                <IconCircle name="lock" size={38} bg={colors.mustard} color={colors.ink} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
+                  <Text style={styles.proBannerSub}>Every crop you want · $2.99/mo</Text>
+                </View>
+                <View style={styles.proBannerCta}>
+                  <Text style={styles.proBannerCtaText}>Try free</Text>
+                </View>
+              </TouchableOpacity>
+            )}
 
             {!showSuggestions ? suggestToggle : null}
 
@@ -870,19 +874,6 @@ export default function OnboardingScreen({
                 );
               })}
             </View>
-
-            {!isPro && (
-              <TouchableOpacity style={styles.proBanner} onPress={onOpenPaywall} accessibilityRole="button">
-                <IconCircle name="lock" size={38} bg={colors.mustard} color={colors.ink} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.proBannerTitle}>Grow more than {FREE_CROP_LIMIT} crops</Text>
-                  <Text style={styles.proBannerSub}>Every crop you want · $2.99/mo</Text>
-                </View>
-                <View style={styles.proBannerCta}>
-                  <Text style={styles.proBannerCtaText}>Try free</Text>
-                </View>
-              </TouchableOpacity>
-            )}
 
             <View style={styles.spacer} />
             <PillButton
@@ -1276,16 +1267,6 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 8,
   },
-  countChip: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.mustard,
-    borderRadius: radius.pill,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    marginBottom: 16,
-  },
-  countChipText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-
   suggestToggle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1408,7 +1389,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingLeft: 16,
     paddingRight: 12,
-    marginTop: 16,
+    marginBottom: 16,
   },
   proBannerTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.onPine },
   proBannerSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.pineFoot, marginTop: 4 },

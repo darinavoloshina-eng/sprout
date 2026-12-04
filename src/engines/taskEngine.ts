@@ -110,17 +110,17 @@ function fertilizerGroup(crop: CropKey): { label: string; query: string; asin?: 
 const ORGANIC_FEED_TIP: Partial<Record<CropKey, string>> = (() => {
   const tips: Partial<Record<CropKey, string>> = {};
   const set = (crops: CropKey[], tip: string) => crops.forEach((c) => (tips[c] = tip));
-  set(['lemon', 'lime', 'orange', 'kumquat'], 'Organic option: an organic citrus fertilizer, plus a layer of compost around the base in spring.');
-  set(['blueberries'], 'Organic option: an organic fertilizer made for acid-loving plants.');
-  set(['avocado', 'olive', 'pomegranate', 'apple', 'pear', 'plum', 'peach', 'cherry', 'figs'], 'Organic option: spread compost around the base in spring, keeping it a few inches off the trunk.');
-  set(['raspberries', 'blackberries', 'grapes'], 'Organic option: a couple inches of compost around the plants in spring.');
+  set(['lemon', 'lime', 'orange', 'kumquat'], 'Organic option: an organic citrus fertilizer.');
+  set(['blueberries'], 'Organic ones work too.');
+  set(['avocado', 'olive', 'pomegranate', 'apple', 'pear', 'plum', 'peach', 'cherry', 'figs'], 'Organic option: compost around the base, kept off the trunk.');
+  set(['raspberries', 'blackberries', 'grapes'], 'Organic option: a couple of inches of compost.');
   set(
     ['strawberries', 'tomatoes', 'tomatillos', 'peppers', 'eggplant', 'cucumbers', 'squash', 'zucchini', 'pumpkin', 'watermelon', 'cantaloupe', 'okra'],
-    'Organic option: compost or worm castings around the plants, or a fish-and-kelp liquid feed.'
+    'Organic option: compost or a fish-and-kelp feed.'
   );
   set(
     ['corn', 'celery', 'onions', 'greenonions', 'leeks', 'broccoli', 'cauliflower', 'cabbage', 'brusselssprouts', 'kale', 'chard'],
-    'Organic option: fish emulsion, or compost worked in around the plants.'
+    'Organic option: fish emulsion or compost.'
   );
   return tips;
 })();
@@ -396,9 +396,9 @@ interface SuccessionInfo {
 const SUCCESSION_INFO: Partial<Record<CropKey, SuccessionInfo>> = {
   greenonions: { everyWeeks: 3, cutoffWeeksBeforeFrost: 4, note: 'A fresh row every few weeks keeps tender green onions coming instead of one batch that gets tough all at once.' },
   radishes: { everyWeeks: 2, cutoffWeeksBeforeFrost: 4, note: 'So fast (25-30 days) that a fresh round every couple weeks keeps them coming instead of one big batch all at once.' },
-  arugula: { everyWeeks: 2, cutoffWeeksBeforeFrost: 4, note: 'Bolts fast once it matures, so a new round every couple weeks keeps you in fresh leaves rather than one batch that all bolts together.' },
+  arugula: { everyWeeks: 2, cutoffWeeksBeforeFrost: 4, note: 'It bolts fast once it matures. A little more every couple of weeks keeps fresh leaves coming.' },
   lettuce: { everyWeeks: 2, cutoffWeeksBeforeFrost: 5, note: 'A fresh sowing every couple weeks means new heads are always coming along as older ones finish.' },
-  spinach: { everyWeeks: 2, cutoffWeeksBeforeFrost: 3, note: 'Bolts fast in warm weather, so small, frequent sowings beat one big one that all turns bitter at once. Tolerant enough of frost to sow right up near it.' },
+  spinach: { everyWeeks: 2, cutoffWeeksBeforeFrost: 3, note: 'It bolts fast in warm weather, so sow a little at a time.' },
   bokchoy: { everyWeeks: 2, cutoffWeeksBeforeFrost: 5, note: 'Bolts quickly once mature, so a new round every couple weeks keeps a steady supply coming.' },
   turnips: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Fast enough that another sowing every few weeks keeps young, tender roots coming all season.' },
   beets: { everyWeeks: 3, cutoffWeeksBeforeFrost: 6, note: 'Another sowing every few weeks keeps a steady supply of young, tender roots coming.' },
@@ -407,11 +407,11 @@ const SUCCESSION_INFO: Partial<Record<CropKey, SuccessionInfo>> = {
   dill: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Bolts in heat, so a fresh round every few weeks keeps leaves coming rather than one batch that flowers all at once.' },
   beans: { everyWeeks: 3, cutoffWeeksBeforeFrost: 9, note: 'Bush beans slow down after their first flush, so another sowing every few weeks keeps a steady harvest through the season.' },
   kohlrabi: { everyWeeks: 3, cutoffWeeksBeforeFrost: 6, note: 'Best harvested small before it turns woody, so another round every few weeks keeps young bulbs coming.' },
-  corn: { everyWeeks: 2, cutoffWeeksBeforeFrost: 12, note: 'A whole planting tassels and ripens within about a week of itself, so staggered sowings every couple weeks are the only way to spread the harvest out instead of getting it all at once.' },
-  basil: { everyWeeks: 4, cutoffWeeksBeforeFrost: 8, note: 'Leaf quality drops once a plant flowers, so starting a fresh round every few weeks keeps you in tender, best-quality leaves. Very frost-tender, so it needs real runway before frost.' },
-  cucumbers: { everyWeeks: 4, cutoffWeeksBeforeFrost: 10, note: 'Production and disease resistance decline after several weeks of bearing, so a fresh round every few weeks keeps vines productive instead of relying on one aging planting.' },
-  zucchini: { everyWeeks: 4, cutoffWeeksBeforeFrost: 10, note: 'Vine borers and mildew often take plants out midseason, so a fresh round every few weeks is cheap insurance and keeps the harvest going.' },
-  squash: { everyWeeks: 4, cutoffWeeksBeforeFrost: 10, note: 'Vine borers and mildew often take plants out midseason, so a fresh round every few weeks is cheap insurance and keeps the harvest going.' },
+  corn: { everyWeeks: 2, cutoffWeeksBeforeFrost: 12, note: 'Each planting ripens all at once, so a few smaller plantings spread out the harvest.' },
+  basil: { everyWeeks: 4, cutoffWeeksBeforeFrost: 8, note: 'Leaves are best before it flowers, so a fresh round every few weeks keeps them tender.' },
+  cucumbers: { everyWeeks: 4, cutoffWeeksBeforeFrost: 10, note: 'Vines slow down after several weeks of picking. A fresh round keeps cucumbers coming.' },
+  zucchini: { everyWeeks: 4, cutoffWeeksBeforeFrost: 10, note: 'Borers and mildew often end plants midseason. A fresh round keeps the harvest going.' },
+  squash: { everyWeeks: 4, cutoffWeeksBeforeFrost: 10, note: 'Borers and mildew often end plants midseason. A fresh round keeps the harvest going.' },
 };
 
 /** The last date another round of a succession crop should still be sown —
@@ -546,31 +546,31 @@ const FEED_INFO: Partial<Record<CropKey, FeedInfo>> = {
   // Citrus and other container fruit trees — the case that prompted this:
   // regular feeding through the growing season is standard practice,
   // unlike most of what's in this table.
-  lemon: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly if using a slow-release granular; space those applications further apart). Stop a few weeks before your first fall frost so you are not pushing tender new growth into the cold.' },
-  lime: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly if using a slow-release granular). Stop a few weeks before your first fall frost. Lime is especially cold-sensitive, so avoid encouraging new growth late in the season.' },
-  orange: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly if using a slow-release granular). Stop a few weeks before your first fall frost so you are not pushing tender new growth into the cold.' },
-  kumquat: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Feed monthly with a balanced citrus fertilizer during active growth (or quarterly if using a slow-release granular). Stop a few weeks before your first fall frost, same as any citrus, even though kumquat tolerates a little more cold once dormant.' },
-  avocado: { everyWeeks: 5, startWeeks: 2, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Feed roughly every 5 weeks through the growing season with a citrus/avocado-formulated fertilizer, and water deeply afterward. Avocado is sensitive to the salt buildup fertilizer can leave behind.' },
-  olive: { everyWeeks: 10, startWeeks: 1, cutoffWeeksBeforeFrost: 8, perennial: true, note: 'A light feeder: 2-3 applications spread through the growing season is plenty. Overfeeding pushes leafy growth at the expense of fruit and oil quality.' },
-  pomegranate: { everyWeeks: 9, startWeeks: 1, cutoffWeeksBeforeFrost: 7, perennial: true, note: 'A moderate feeder: a few applications through the growing season is enough. Too much nitrogen encourages leafy growth over fruiting.' },
-  blueberries: { everyWeeks: 8, startWeeks: 1, cutoffWeeksBeforeFrost: 8, perennial: true, note: 'Use an acid-forming fertilizer (the kind made for azaleas/camellias) a couple of times through the growing season. Regular garden fertilizer can push soil pH the wrong way for blueberries.' },
-  strawberries: { everyWeeks: 7, startWeeks: 1, cutoffWeeksBeforeFrost: 8, perennial: true, note: 'A light, regular feeding through the growing season supports fruiting in an established planting more than one heavy application.' },
+  lemon: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Use a citrus fertilizer. If yours is slow-release, feed every three months instead of monthly.' },
+  lime: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Use a citrus fertilizer. If yours is slow-release, feed every three months instead of monthly.' },
+  orange: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Use a citrus fertilizer. If yours is slow-release, feed every three months instead of monthly.' },
+  kumquat: { everyWeeks: 4, startWeeks: 1, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Use a citrus fertilizer. If yours is slow-release, feed every three months instead of monthly.' },
+  avocado: { everyWeeks: 5, startWeeks: 2, cutoffWeeksBeforeFrost: 6, perennial: true, note: 'Use a citrus and avocado fertilizer, then water deeply.' },
+  olive: { everyWeeks: 10, startWeeks: 1, cutoffWeeksBeforeFrost: 8, perennial: true, note: 'Go light. Too much food gives you leaves, not olives.' },
+  pomegranate: { everyWeeks: 9, startWeeks: 1, cutoffWeeksBeforeFrost: 7, perennial: true, note: 'Go light. Too much food gives you leaves, not fruit.' },
+  blueberries: { everyWeeks: 8, startWeeks: 1, cutoffWeeksBeforeFrost: 8, perennial: true, note: 'Use a fertilizer for acid-loving plants, the kind made for azaleas. Regular fertilizer can harm them.' },
+  strawberries: { everyWeeks: 7, startWeeks: 1, cutoffWeeksBeforeFrost: 8, perennial: true, note: 'A light feeding now and then works better than one big one.' },
   // Heavy-feeding annual vegetables — fed on a recurring cadence once
   // they're actively growing, not just once at planting.
-  tomatoes: { everyWeeks: 4, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Once flowering begins, feed every 3-4 weeks with a lower-nitrogen fertilizer (higher phosphorus/potassium). Too much nitrogen grows leaves at the expense of fruit.' },
-  peppers: { everyWeeks: 5, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Once flowering begins, feed every 4-5 weeks with a lower-nitrogen fertilizer. Too much nitrogen grows leaves at the expense of fruit.' },
-  tomatillos: { everyWeeks: 4, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Once flowering begins, feed every 3-4 weeks with a lower-nitrogen fertilizer, same as tomatoes. Too much nitrogen grows leaves instead of fruit.' },
-  eggplant: { everyWeeks: 5, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Once flowering begins, feed every 4-5 weeks with a lower-nitrogen fertilizer, same reasoning as tomatoes and peppers.' },
+  tomatoes: { everyWeeks: 4, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Use a tomato fertilizer, low in nitrogen. Too much nitrogen gives you leaves, not fruit.' },
+  peppers: { everyWeeks: 5, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Use a low-nitrogen fertilizer. Too much nitrogen gives you leaves, not fruit.' },
+  tomatillos: { everyWeeks: 4, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Use a tomato fertilizer, low in nitrogen. Too much nitrogen gives you leaves, not fruit.' },
+  eggplant: { everyWeeks: 5, startWeeks: 5, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Use a low-nitrogen fertilizer. Too much nitrogen gives you leaves, not fruit.' },
   cucumbers: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A heavy feeder once vining starts: feed every 3-4 weeks to keep production going.' },
   squash: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A heavy feeder once vining starts: feed every 3-4 weeks to keep production going.' },
   zucchini: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A heavy feeder once vining starts: feed every 3-4 weeks to keep production going.' },
   pumpkin: { everyWeeks: 5, startWeeks: 4, cutoffWeeksBeforeFrost: 10, perennial: false, note: 'A heavy feeder with a long season ahead of it: feed every 4-5 weeks to support the large fruit it is building toward.' },
   watermelon: { everyWeeks: 5, startWeeks: 4, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'A heavy feeder: feed every 4-5 weeks once vines are actively growing.' },
   cantaloupe: { everyWeeks: 5, startWeeks: 4, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'A heavy feeder: feed every 4-5 weeks once vines are actively growing.' },
-  corn: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'A heavy nitrogen feeder: a feeding when plants are about knee-high and again as tassels form covers its two biggest need windows.' },
+  corn: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Corn is hungry. Feed it when knee-high, and again as the tassels form.' },
   okra: { everyWeeks: 5, startWeeks: 4, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'Feed every 4-5 weeks through its long, hot growing season to keep pods coming.' },
   celery: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A heavy feeder: consistent feeding every 3-4 weeks supports the stalk growth it needs.' },
-  onions: { everyWeeks: 3, startWeeks: 2, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Feed every couple weeks with a nitrogen-rich fertilizer while bulbs are forming, then stop once bulbing is well underway. Continuing to feed late can hurt storage quality.' },
+  onions: { everyWeeks: 3, startWeeks: 2, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Use a nitrogen-rich fertilizer while the bulbs form, then stop. Feeding late hurts storage.' },
   leeks: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A steady feeder: feed every 3-4 weeks to support the long shaft it is building.' },
   broccoli: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A heavy nitrogen feeder: feed every 3-4 weeks for a fuller head.' },
   cauliflower: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 6, perennial: false, note: 'A heavy nitrogen feeder: feed every 3-4 weeks for steady, unchecked growth.' },
@@ -581,16 +581,16 @@ const FEED_INFO: Partial<Record<CropKey, FeedInfo>> = {
   // Fruit trees, cane berries, and grapes: one feeding a year, in early
   // spring as buds swell, which is all most of them want. More pushes
   // leaves over fruit. (everyWeeks 52 means a single round per season.)
-  apple: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed once a year in early spring, as the buds start to swell, with a balanced fruit tree fertilizer spread out to the edge of the branches. Skip it the year you plant: let the roots settle first.' },
-  pear: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed lightly once a year in early spring as buds swell. Go easy: too much nitrogen invites fire blight. Skip it the year you plant.' },
-  plum: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed once a year in early spring, as the buds start to swell, with a balanced fruit tree fertilizer. Skip it the year you plant.' },
-  peach: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed once a year in early spring, before bud break, with a balanced fruit tree fertilizer. Skip it the year you plant.' },
-  cherry: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed once a year in early spring, before bud break, with a balanced fruit tree fertilizer. Skip it the year you plant.' },
+  apple: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Once a year, as the buds swell. Use fruit tree fertilizer, spread out to the edge of the branches.' },
+  pear: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Once a year, as the buds swell. Go light: too much nitrogen invites disease.' },
+  plum: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Once a year, as the buds swell, with a fruit tree fertilizer.' },
+  peach: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Once a year, before the buds open, with a fruit tree fertilizer.' },
+  cherry: { everyWeeks: 52, startWeeks: -3, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Once a year, before the buds open, with a fruit tree fertilizer.' },
   figs: { everyWeeks: 52, startWeeks: 2, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Figs need little feeding: once in spring as new leaves appear is plenty. More gives you leaves instead of figs.' },
   raspberries: { everyWeeks: 52, startWeeks: -2, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed once in early spring as new canes start to grow, with a berry fertilizer or compost worked in around the plants.' },
   blackberries: { everyWeeks: 52, startWeeks: -2, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Feed once in early spring as new canes start to grow, with a berry fertilizer or compost worked in around the plants.' },
   grapes: { everyWeeks: 52, startWeeks: 0, cutoffWeeksBeforeFrost: 0, perennial: true, note: 'Grapes need only a light feeding once in spring as buds break. Heavy feeding grows vines instead of grapes.' },
-  dahlias: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'A heavy bloomer: feed every 3-4 weeks with a low-nitrogen, higher-phosphorus/potassium fertilizer to support flowering without excess foliage.' },
+  dahlias: { everyWeeks: 4, startWeeks: 3, cutoffWeeksBeforeFrost: 8, perennial: false, note: 'Use a low-nitrogen bloom fertilizer for more flowers and fewer leaves.' },
 };
 
 /** A perennial crop's real fertilizing window for one specific year, timed
@@ -800,7 +800,7 @@ export function getNettingReminders(profile: GardenProfile, date: Date): DailyTa
       crop: crop,
       iconBg: cropIconBg(crop),
       title: `Net your ${cropInSentence(crop)} against birds`,
-      detail: 'Birds find ripening fruit fast, often the day before you would pick it. Drape bird netting over the plants now, before the fruit colors up, and pin the edges down so birds cannot get underneath.',
+      detail: 'Drape netting over the plants before the fruit colors up, and pin the edges down.',
       category: 'tend',
       buyUrl: amazonProductUrl('B0BZ7TNY6Q'), // RIFNY fine-mesh garden netting
     });

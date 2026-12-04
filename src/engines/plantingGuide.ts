@@ -71,7 +71,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -6,
-      note: 'Transplant seedlings out once nights stay reliably above 50°F.',
+      note: 'Wait for nights that stay above 50°F.',
     },
   },
   cucumbers: {
@@ -79,7 +79,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -3,
-      note: 'Soil should be warm; cold soil stalls germination.',
+      note: 'Wait for warm soil. Cold soil stalls the seeds.',
     },
   },
   lettuce: {
@@ -87,24 +87,24 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -6,
-      note: 'Tolerates light frost, no need to wait for it to fully pass.',
+      note: 'A light frost is fine.',
     },
     fall: {
       method: 'Direct sow, or start seedlings in containers',
       outdoorWeeksFromFrost: -7,
-      note: 'Tolerates light frost and often outperforms a spring crop, which tends to bolt as it finishes.',
+      note: 'A light frost is fine, and cool weather keeps it from bolting.',
     },
   },
   carrots: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -2,
-      note: "Doesn't transplant well. The taproot doesn't like being disturbed.",
+      note: "Sow them where they'll grow. Carrots don't like being moved.",
     },
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -10,
-      note: 'A fall crop is a favorite for a reason: cold weather converts starches to sugar, sweetening the roots.',
+      note: 'Cold weather makes them sweeter.',
     },
   },
   peppers: {
@@ -112,7 +112,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors',
       outdoorWeeksFromFrost: 2,
       indoorWeeksFromFrost: -8,
-      note: 'Peppers want warmer soil than tomatoes, give it an extra week or two past last frost.',
+      note: 'They like warmer soil than tomatoes.',
     },
   },
   basil: {
@@ -120,28 +120,28 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start indoors, or direct sow once it warms up',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -6,
-      note: 'Very frost-tender; cold sets it back badly.',
+      note: 'Keep it away from any frost.',
     },
   },
   potatoes: {
     spring: {
       method: 'Plant seed potato pieces (with eyes) directly in the ground',
       outdoorWeeksFromFrost: -3,
-      note: 'Tolerates light frost.',
+      note: 'A light frost is fine.',
     },
   },
   garlic: {
     fall: {
       method: 'Plant cloves directly in the ground',
       outdoorWeeksFromFrost: 3,
-      note: 'Plant a few weeks after your first fall frost, before the ground freezes solid. Mulch heavily and it overwinters to harvest next summer. Spring-planted garlic rarely bulbs properly, so fall is really the only window.',
+      note: 'Cover with a thick layer of mulch, and harvest next summer.',
     },
   },
   strawberries: {
     spring: {
       method: 'Plant bare-root crowns or starts directly in the ground',
       outdoorWeeksFromFrost: -3,
-      note: 'Grown from crowns, not seed, for a first-year harvest.',
+      note: "You'll get berries the first year.",
     },
   },
   squash: {
@@ -149,14 +149,14 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -3,
-      note: 'Soil should be warm.',
+      note: 'Wait for warm soil.',
     },
   },
   corn: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: 1,
-      note: "Doesn't transplant well.",
+      note: 'Plant in a block, not one long row, so the ears fill out.',
     },
   },
   onions: {
@@ -164,7 +164,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or plant sets or seedlings',
       outdoorWeeksFromFrost: -3,
       indoorWeeksFromFrost: -11,
-      note: 'Get it in as early as the soil can be worked.',
+      note: 'Earlier is better.',
     },
   },
   broccoli: {
@@ -172,13 +172,13 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -1,
       indoorWeeksFromFrost: -6,
-      note: 'Tolerates light frost; getting it in before summer heat prevents premature bolting.',
+      note: 'A light frost is fine. Early planting keeps it from bolting in summer heat.',
     },
     fall: {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -12,
       indoorWeeksFromFrost: -18,
-      note: 'Fall broccoli often tastes sweeter than spring, since cool weather curbs bitterness. Protect the head if a hard frost threatens.',
+      note: 'Fall broccoli is often sweeter than spring. Cover the heads in a hard frost.',
     },
   },
   cauliflower: {
@@ -186,13 +186,13 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -1,
       indoorWeeksFromFrost: -6,
-      note: 'Needs steady, unchecked growth; a check in growth from cold or heat causes small heads.',
+      note: 'Steady water and mild weather give you full heads.',
     },
     fall: {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -13,
       indoorWeeksFromFrost: -19,
-      note: 'A late-summer heat wave can stress young transplants, so keep them consistently watered while they establish for the cool finish ahead.',
+      note: 'Keep young plants well watered through any late heat.',
     },
   },
   cabbage: {
@@ -200,13 +200,13 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -1,
       indoorWeeksFromFrost: -6,
-      note: 'Tolerates light frost; plant early for a head before summer heat.',
+      note: 'A light frost is fine. Early planting beats the summer heat.',
     },
     fall: {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -11,
       indoorWeeksFromFrost: -17,
-      note: 'A favorite second-season crop: cool fall weather tends to produce firmer, sweeter heads than spring does.',
+      note: 'Cool weather makes firmer, sweeter heads.',
     },
   },
   kale: {
@@ -214,24 +214,24 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -7,
-      note: 'Very cold-hardy, can go in weeks before last frost.',
+      note: 'Very cold-hardy, so it can go in early.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -9,
-      note: 'Very cold-hardy; flavor actually improves after a light frost.',
+      note: 'A light frost makes it taste better.',
     },
   },
   spinach: {
     spring: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -3,
-      note: 'Bolts fast in heat; get it in as early as the soil can be worked.',
+      note: 'Get it in early. It bolts fast in heat.',
     },
     fall: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -6,
-      note: 'One of the most frost-tolerant crops there is, a fall crop can often be picked well past the first frost.',
+      note: 'It shrugs off frost, so you can keep picking into the cold.',
     },
   },
   chard: {
@@ -239,60 +239,60 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -1,
       indoorWeeksFromFrost: -5,
-      note: 'More heat-tolerant than spinach and keeps producing leaves all season.',
+      note: 'It keeps giving you leaves all season.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -8,
-      note: 'Tolerates a light frost and keeps producing into cooler weather better than most greens.',
+      note: 'A light frost is fine.',
     },
   },
   beets: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -2,
-      note: 'Soak seed clusters overnight before sowing to speed germination.',
+      note: 'Soak the seeds overnight first so they sprout faster.',
     },
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -8,
-      note: 'Roots grown in cooler fall weather are often sweeter than a spring crop.',
+      note: 'Cool weather makes them sweeter.',
     },
   },
   radishes: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -3,
-      note: 'Very fast, ready in weeks. Sow in succession for a steady supply.',
+      note: 'Ready in weeks. Sow a few more every couple of weeks.',
     },
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -11,
-      note: 'So fast (25-30 days) that it works as a repeat, succession-sow crop from late summer through most of fall, not a one-shot planting.',
+      note: 'Ready in about a month. Sow a few more every couple of weeks.',
     },
   },
   turnips: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -3,
-      note: 'Tolerates light frost; thin seedlings so roots have room to size up.',
+      note: 'A light frost is fine. Thin them so the roots have room.',
     },
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -6,
-      note: 'A classic fall crop, roots sweeten after a light frost.',
+      note: 'A light frost makes them sweeter.',
     },
   },
   rutabaga: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -1,
-      note: 'Slower and larger than turnips; give it a longer runway before fall.',
+      note: 'Slower than turnips, so give them time.',
     },
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -12,
-      note: 'Slower than turnips, so give it more runway before frost; flavor improves with cold.',
+      note: 'Slower than turnips. Cold makes them sweeter.',
     },
   },
   kohlrabi: {
@@ -300,31 +300,31 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -7,
-      note: 'Harvest while the bulb is still small; oversized ones turn woody.',
+      note: 'Pick them small. Big ones turn woody.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -8,
-      note: 'Handles light frost well, and the bulb stays milder in cool weather.',
+      note: 'A light frost is fine, and cool weather keeps them mild.',
     },
   },
   peas: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -3,
-      note: 'Cold-tolerant and heat-averse; get it in as early as possible.',
+      note: 'Get them in early. They like the cold, not the heat.',
     },
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -9,
-      note: 'Trickier than a spring crop since it starts in lingering summer heat, but pods finish in the cool weather peas actually prefer.',
+      note: 'Keep them watered while it is still warm. The pods like cool weather.',
     },
   },
   beans: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: 1,
-      note: 'Frost-tender; seeds rot in cold, wet soil, so wait until it has truly warmed up.',
+      note: 'Wait for warm soil. The seeds rot in cold, wet ground.',
     },
   },
   zucchini: {
@@ -332,14 +332,14 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -3,
-      note: 'Extremely productive once it gets going; check on it daily.',
+      note: 'Once it starts, check it every day. It grows fast.',
     },
   },
   pumpkin: {
     spring: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: 1,
-      note: 'Needs a long season and plenty of room to sprawl.',
+      note: 'Give it plenty of room to sprawl.',
     },
   },
   eggplant: {
@@ -347,7 +347,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors',
       outdoorWeeksFromFrost: 2,
       indoorWeeksFromFrost: -8,
-      note: 'Slow to start and wants consistently warm soil, similar timing to peppers.',
+      note: 'It needs warm soil, like peppers.',
     },
   },
   celery: {
@@ -355,14 +355,14 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -9,
-      note: 'Slow to start and thirsty throughout; do not let it dry out even briefly. Wait for milder nights to plant out: a week or more of nights in the 40s can make it bolt.',
+      note: "Wait for milder nights, and don't let it dry out.",
     },
   },
   asparagus: {
     spring: {
       method: 'Plant crowns directly in the ground',
       outdoorWeeksFromFrost: -1,
-      note: "A perennial: crowns planted now won't be harvestable until year three, so this tracks the establishment year.",
+      note: 'It comes back every year. The first real harvest is in year three.',
     },
   },
   brusselssprouts: {
@@ -370,7 +370,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: 0,
       indoorWeeksFromFrost: -6,
-      note: 'A long-season crop; sprouts actually sweeten after a light frost in fall, so this one planting already carries you into the second season.',
+      note: 'A long grower. Fall frost makes the sprouts sweeter.',
     },
     // The way most gardeners grow it: planted in late summer or fall, it
     // matures in cool weather and frost sweetens the sprouts. Spring
@@ -379,7 +379,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Plant seedlings, or start seeds indoors',
       outdoorWeeksFromFrost: -12,
       indoorWeeksFromFrost: -18,
-      note: 'The best season for brussels sprouts: they mature in cool weather, and a few light frosts make them sweeter. Harvest from the bottom of the stalk up.',
+      note: 'A few light frosts make them sweeter. Pick from the bottom up.',
     },
   },
   leeks: {
@@ -387,26 +387,26 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -10,
-      note: 'Slow-growing; hill soil around the stem as it grows to blanch it white.',
+      note: 'Hill soil around the stems as they grow to keep them white.',
     },
     fall: {
       method: 'Plant seedlings',
       outdoorWeeksFromFrost: -16,
-      note: 'Planted by late summer, leeks size up through fall and hold in the ground into winter, so you can pull them as you need them.',
+      note: 'They hold in the ground into winter, so pull them as you need them.',
     },
   },
   okra: {
     spring: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: 2,
-      note: "Loves heat; don't rush it into cold soil, seeds will just sit there.",
+      note: 'It loves heat, so wait for warm soil.',
     },
   },
   sweetpotatoes: {
     spring: {
       method: 'Plant slips (rooted cuttings), not seed',
       outdoorWeeksFromFrost: 3,
-      note: 'Wait until soil is thoroughly warm before planting slips.',
+      note: 'Wait until the soil is really warm.',
     },
   },
   watermelon: {
@@ -414,7 +414,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 2,
       indoorWeeksFromFrost: -2, // 4 weeks indoors: melons sulk if their roots outgrow the pot
-      note: 'Needs warm soil and a long season.',
+      note: 'It needs warm soil and a long summer.',
     },
   },
   cantaloupe: {
@@ -422,19 +422,19 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 2,
       indoorWeeksFromFrost: -2, // 4 weeks indoors: melons sulk if their roots outgrow the pot
-      note: 'Similar needs to watermelon, but a shorter season.',
+      note: 'It needs warm soil and plenty of sun.',
     },
   },
   arugula: {
     spring: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -2,
-      note: 'Fast and bolt-prone; sow every couple weeks for a steady supply.',
+      note: 'Sow a little more every couple of weeks.',
     },
     fall: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -11,
-      note: "Fast enough to sow every couple weeks from late summer through fall. Cool weather also slows bolting, so it holds longer than a spring crop.",
+      note: 'Sow a little more every couple of weeks. It lasts longer in cool weather.',
     },
   },
   collards: {
@@ -442,12 +442,12 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -7,
-      note: 'More cold- and heat-tolerant than most greens, a forgiving crop.',
+      note: 'An easy one. It handles cold and heat.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -9,
-      note: 'Like kale, flavor sweetens after a light frost.',
+      note: 'A light frost makes them sweeter.',
     },
   },
   bokchoy: {
@@ -455,36 +455,36 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -6,
-      note: 'Fast-growing but bolts quickly once heat arrives, so plant early.',
+      note: 'Get it in early. It bolts once the heat arrives.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -7,
-      note: "Bolts less in fall's cooling temperatures than it does in spring's warming ones.",
+      note: 'Cool weather keeps it from bolting.',
     },
   },
   cilantro: {
     spring: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -1,
-      note: 'Bolts fast in heat; sow every few weeks instead of one big batch.',
+      note: 'Sow a little every few weeks. It bolts fast in heat.',
     },
     fall: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -7,
-      note: "Actually an easier season for cilantro than spring: it bolts fast in heat, and fall's cooling weather holds it longer.",
+      note: 'Easier than spring. Cool weather makes it last longer.',
     },
   },
   dill: {
     spring: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -1,
-      note: 'Bolts in heat like cilantro, so plant in succession.',
+      note: 'Sow a little every few weeks. It bolts in heat.',
     },
     fall: {
       method: 'Direct sow',
       outdoorWeeksFromFrost: -6,
-      note: "Cooler fall weather slows the bolting that cuts a spring crop short.",
+      note: 'Cool weather makes it last longer.',
     },
   },
   parsley: {
@@ -492,12 +492,12 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -10,
-      note: 'Slow to germinate; be patient, it can take a few weeks to sprout.',
+      note: 'Be patient. It can take a few weeks to sprout.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -10,
-      note: 'Slow to start, but cold-hardy enough that a fall planting often overwinters in milder climates.',
+      note: 'Slow to start, but it often lasts through a mild winter.',
     },
   },
   chives: {
@@ -505,180 +505,180 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -2,
       indoorWeeksFromFrost: -8,
-      note: 'Easygoing and cold-tolerant; comes back reliably once established.',
+      note: 'Easygoing, and it comes back every year.',
     },
   },
   mint: {
     spring: {
       method: 'Start from a nursery start, not seed',
       outdoorWeeksFromFrost: -1,
-      note: 'Spreads aggressively. Grow it in a container unless you want it everywhere.',
+      note: 'Keep it in a pot. It spreads everywhere.',
     },
   },
   rosemary: {
     spring: {
       method: 'Start from a nursery start; seed is slow and unreliable',
       outdoorWeeksFromFrost: 0,
-      note: "Drought-tolerant once established; go easy on water, it dislikes wet roots.",
+      note: 'Go easy on the water. It dislikes wet roots.',
     },
   },
   thyme: {
     spring: {
       method: 'Start from a nursery start; seed is slow and unreliable',
       outdoorWeeksFromFrost: 0,
-      note: 'Drought-tolerant like rosemary, so do not overwater.',
+      note: 'Go easy on the water.',
     },
   },
   oregano: {
     spring: {
       method: 'Start from a nursery start; seed is slow and unreliable',
       outdoorWeeksFromFrost: 0,
-      note: 'Drought-tolerant once established, more flavorful when grown a little lean.',
+      note: 'Go easy on the water. Drier plants have more flavor.',
     },
   },
   sage: {
     spring: {
       method: 'Start from a nursery start; seed is slow and unreliable',
       outdoorWeeksFromFrost: 0,
-      note: 'Drought-tolerant once established; needs good drainage more than frequent water.',
+      note: 'Go easy on the water, and plant it where the soil drains well.',
     },
   },
   blueberries: {
     spring: {
       method: 'Plant a potted bush, not seed',
       outdoorWeeksFromFrost: -1,
-      note: 'A perennial. Needs acidic soil; expect a light harvest this first year.',
+      note: 'It needs acidic soil. Expect a light harvest the first year.',
     },
   },
   raspberries: {
     spring: {
       method: 'Plant bare-root canes',
       outdoorWeeksFromFrost: -2,
-      note: 'A perennial. This first season is mostly about establishing; fuller harvests come next year.',
+      note: 'The first year is for settling in. More berries come next year.',
     },
   },
   blackberries: {
     spring: {
       method: 'Plant bare-root canes',
       outdoorWeeksFromFrost: -2,
-      note: 'A perennial. This first season is mostly about establishing; fuller harvests come next year.',
+      note: 'The first year is for settling in. More berries come next year.',
     },
   },
   grapes: {
     spring: {
       method: 'Plant a bare-root or potted vine',
       outdoorWeeksFromFrost: -1,
-      note: 'A perennial vine that needs a trellis or arbor to climb. Expect little to no fruit this first year while it establishes.',
+      note: 'Give it something to climb. Expect little or no fruit the first year.',
     },
   },
   rhubarb: {
     spring: {
       method: 'Plant crowns directly in the ground',
       outdoorWeeksFromFrost: -2,
-      note: "A perennial: don't harvest any stalks this first year, let it build strength for years of harvests to come. Only the stalks are edible; the leaves are toxic and belong in the compost, not the kitchen.",
+      note: "Don't pick any stalks the first year. Never eat the leaves: they're toxic.",
     },
   },
   figs: {
     spring: {
       method: 'Plant a potted or bare-root tree',
       outdoorWeeksFromFrost: 0,
-      note: 'A perennial that fruits best in warm climates. In colder zones, grow it in a large container you can move to shelter for winter.',
+      note: 'Where winters are cold, grow it in a big pot you can move to shelter.',
     },
   },
   lemon: {
     spring: {
       method: 'Plant a potted tree',
       outdoorWeeksFromFrost: 1,
-      note: 'Very frost-tender. In climates with real winters, keep it in a container you can bring indoors near a sunny window before the first frost.',
+      note: 'Frost hurts it. Where winters are cold, grow it in a pot you can bring inside.',
     },
   },
   lime: {
     spring: {
       method: 'Plant a potted tree',
       outdoorWeeksFromFrost: 1,
-      note: 'Even more cold-sensitive than lemon. Grow it in a container you can move indoors well before frost.',
+      note: 'Even more tender than lemon. Where winters are cold, grow it in a pot you can bring inside.',
     },
   },
   orange: {
     spring: {
       method: 'Plant a potted tree',
       outdoorWeeksFromFrost: 1,
-      note: 'Frost-tender like other citrus. A container you can bring in for winter is the safest bet outside warm climates.',
+      note: 'Frost hurts it. Where winters are cold, grow it in a pot you can bring inside.',
     },
   },
   kumquat: {
     spring: {
       method: 'Plant a potted tree',
       outdoorWeeksFromFrost: 0,
-      note: 'The most cold-hardy citrus, tolerating a brief light frost, but still safest overwintered indoors or in a sheltered spot outside true citrus climates.',
+      note: 'The hardiest citrus. Give it shelter where winters are cold.',
     },
   },
   olive: {
     spring: {
       method: 'Plant a potted or bare-root tree',
       outdoorWeeksFromFrost: 0,
-      note: 'More cold-tolerant than citrus once established, but young trees and containers still benefit from winter shelter outside mild climates.',
+      note: 'Shelter a young tree where winters are cold.',
     },
   },
   avocado: {
     spring: {
       method: 'Plant a potted tree',
       outdoorWeeksFromFrost: 2,
-      note: 'Very frost-tender, especially while young. Grow it in a container you can bring indoors, and expect it to take several years to fruit.',
+      note: 'Frost hurts it, especially while young. Fruit takes several years.',
     },
   },
   pomegranate: {
     spring: {
       method: 'Plant a potted or bare-root tree',
       outdoorWeeksFromFrost: -1,
-      note: 'More cold-hardy than citrus, but a container still lets you shelter it through hard freezes outside its favored warm, dry climates.',
+      note: 'Where winters freeze hard, grow it in a pot you can shelter.',
     },
   },
   peach: {
     spring: {
       method: 'Plant a bare-root or potted tree while still dormant',
       outdoorWeeksFromFrost: -2,
-      note: 'Cold-hardy while dormant, so it goes in before your last frost rather than after. Full sun and good drainage matter more than warmth at planting time. Most varieties are self-fruitful, so you do not need a second tree.',
+      note: 'Pick a sunny spot that drains well. One tree is usually enough for fruit.',
     },
   },
   cherry: {
     spring: {
       method: 'Plant a bare-root or potted tree while still dormant',
       outdoorWeeksFromFrost: -2,
-      note: 'Cold-hardy while dormant, so it goes in before your last frost rather than after. Sweet cherries often need a second tree nearby for cross-pollination; sour (pie) cherries are usually self-fruitful on their own.',
+      note: "Sweet cherries often need a second tree nearby to fruit. Sour ones usually don't.",
     },
   },
   apple: {
     spring: {
       method: 'Plant a bare-root or potted tree while still dormant',
       outdoorWeeksFromFrost: -2,
-      note: 'Cold-hardy while dormant, so it goes in before your last frost rather than after. Most apples need a second apple (or crabapple) of a different variety nearby for pollination, so check the tag or plant two.',
+      note: 'Most apples need a second variety nearby to fruit. Check the tag.',
     },
   },
   pear: {
     spring: {
       method: 'Plant a bare-root or potted tree while still dormant',
       outdoorWeeksFromFrost: -2,
-      note: 'Cold-hardy while dormant, so it goes in before your last frost rather than after. Most pears need a second variety nearby for pollination.',
+      note: 'Most pears need a second variety nearby to fruit. Check the tag.',
     },
   },
   plum: {
     spring: {
       method: 'Plant a bare-root or potted tree while still dormant',
       outdoorWeeksFromFrost: -2,
-      note: 'Cold-hardy while dormant, so it goes in before your last frost rather than after. European plums are usually self-fruitful; Japanese plums usually need a second variety nearby.',
+      note: "Japanese plums usually need a second variety nearby to fruit. European ones usually don't.",
     },
   },
   greenonions: {
     spring: {
       method: 'Direct sow, or plant sets',
       outdoorWeeksFromFrost: -4,
-      note: 'Tough and cold-tolerant, so they go in as soon as the soil can be worked. Great in a pot, too.',
+      note: 'They can take the cold, and they grow well in a pot.',
     },
     fall: {
       method: 'Direct sow, or plant sets',
       outdoorWeeksFromFrost: -8,
-      note: 'A fall sowing gives you green onions well into the cold months.',
+      note: "You'll be picking well into the cold months.",
     },
   },
   tomatillos: {
@@ -686,7 +686,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -6,
-      note: 'Grows just like a tomato. Plant at least two: one tomatillo on its own rarely sets fruit.',
+      note: 'Plant at least two. One on its own rarely sets fruit.',
     },
   },
   marigold: {
@@ -694,7 +694,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -6,
-      note: 'Thrives in heat once established. A classic vegetable-garden companion, its scent is said to help keep some pests away.',
+      note: 'It loves heat, and it looks good next to vegetables.',
     },
   },
   zinnia: {
@@ -702,14 +702,14 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -4,
-      note: 'Fast and prolific, one of the easiest cut flowers to grow from seed.',
+      note: 'One of the easiest cut flowers to grow from seed.',
     },
   },
   sunflower: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: 1,
-      note: "Doesn't transplant well thanks to a deep taproot, so sow it directly where it will grow.",
+      note: "Sow it where it will grow. It doesn't like being moved.",
     },
   },
   cosmos: {
@@ -717,14 +717,14 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: 1,
       indoorWeeksFromFrost: -5,
-      note: 'Thrives in poor soil and heat. Rich soil or heavy feeding gives lots of foliage but fewer flowers.',
+      note: 'Skip the fertilizer. Rich soil gives you leaves, not flowers.',
     },
   },
   nasturtium: {
     spring: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: 1,
-      note: "Doesn't transplant well. Both the leaves and flowers are edible, with a peppery, watercress-like bite.",
+      note: 'Sow it where it will grow. You can eat the leaves and flowers.',
     },
   },
   pansy: {
@@ -732,26 +732,26 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Direct sow, or start indoors for a head start',
       outdoorWeeksFromFrost: -3,
       indoorWeeksFromFrost: -12,
-      note: 'Tolerates light frost and cool weather, but struggles once summer heat arrives.',
+      note: 'It likes cool weather and fades in summer heat.',
     },
     fall: {
       method: 'Direct sow, or start seedlings',
       outdoorWeeksFromFrost: -6,
-      note: 'A classic fall planting in mild climates, where it often blooms right through a light winter.',
+      note: 'In mild places, fall pansies often bloom all winter.',
     },
   },
   dahlias: {
     spring: {
       method: 'Plant tubers directly in the ground',
       outdoorWeeksFromFrost: 2,
-      note: 'Tubers rot in cold, wet soil, so wait until it has truly warmed up. In freezing climates, dig up and store the tubers indoors after the first fall frost.',
+      note: 'Wait for warm soil. Tubers rot in cold, wet ground.',
     },
   },
   other: {
     spring: {
       method: 'Check the seed packet or plant tag',
       outdoorWeeksFromFrost: 0,
-      note: 'Timing varies a lot by plant. Around your last frost date is a reasonable default.',
+      note: 'Around your last frost is a good default.',
     },
   },
 };
@@ -1124,28 +1124,29 @@ export function plantingGuidanceFor(
   const isPastDue = now >= chosen.outdoorDate;
   const label = cropLabel(crop);
 
+  // The headline already says when ("Plant Garlic now", "Plant Garlic around
+  // November 25"), so the detail is only how, plus one tip. It used to repeat
+  // the date and the advice until it filled the page (TestFlight note
+  // 2026-12-04). plantingGuide.test.ts holds every crop to a short length.
+  const { method, note, indoorWeeksFromFrost } = chosen.window;
+  // Once it's time to plant outside, it's too late to start seeds indoors.
+  const howNow = indoorWeeksFromFrost == null ? method : method.startsWith('Direct sow') ? 'Direct sow' : method.includes('sets') ? 'Plant sets or seedlings' : 'Plant seedlings';
+
   // Inside a mild-winter fall range: plant now, with the real deadline.
   if (chosen.until && isPastDue && now.getTime() <= chosen.until.getTime()) {
     return {
       headline: `Plant ${label} now`,
-      detail: `${chosen.window.method}. With your mild winters, any time until about ${formatDate(chosen.until)} works. ${chosen.window.note}`,
+      detail: `${howNow}, any time until about ${formatDate(chosen.until)}. ${note}`,
       isPastDue: true,
       date: chosen.outdoorDate,
     };
   }
 
-  let detail: string;
-  if (chosen.window.indoorWeeksFromFrost != null) {
-    const indoorLabel = formatDate(addWeeks(chosen.frostDate, chosen.window.indoorWeeksFromFrost));
-    const frostPhrase = chosen.season === 'spring' ? 'after your last frost' : 'before your first fall frost';
-    detail = isPastDue
-      ? `${chosen.window.method}. The window opened around ${indoorLabel} indoors, moving outside around ${outdoorLabel}. Plant now if you haven't yet. ${chosen.window.note}`
-      : `${chosen.window.method} around ${indoorLabel}. Move outside around ${outdoorLabel}, ${frostPhrase}. ${chosen.window.note}`;
-  } else {
-    detail = isPastDue
-      ? `${chosen.window.method}. The window opened around ${outdoorLabel}. Plant it now. ${chosen.window.note}`
-      : `${chosen.window.method}, around ${outdoorLabel}. ${chosen.window.note}`;
-  }
+  const detail = isPastDue
+    ? `${howNow}. ${note}`
+    : indoorWeeksFromFrost != null
+      ? `${method} around ${formatDate(addWeeks(chosen.frostDate, indoorWeeksFromFrost))}. Move outside around ${outdoorLabel}. ${note}`
+      : `${method}. ${note}`;
 
   return {
     // A date that's already passed reads as "you missed it" rather than

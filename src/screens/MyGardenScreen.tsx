@@ -30,6 +30,7 @@ import { PlantedBackdate } from '../engines/alertsEngine';
 import { BUCKET_LABEL, SEASON_SHAPE } from '../plantStageContent';
 import { plantingGuidanceFor } from '../engines/plantingGuide';
 import { confirmPlanting } from '../components/confirmPlanting';
+import { confirmRemoveCrop } from '../components/confirmRemoveCrop';
 import {
   assumedPlantedDateForBucket,
   effectiveBackdate,
@@ -140,6 +141,8 @@ export interface MyGardenScreenProps {
    * the crop picker to that same category instead of always defaulting
    * back to Vegetables. */
   onAddCrop: (category: CropCategory | 'all') => void;
+  /** Takes the crop off My Garden, from its Edit panel. Asks first. */
+  onRemoveCrop: (crop: CropKey) => void;
   onOpenLog: () => void;
   /** Seed starting 101 and Soil 101, from the Guides list. */
   onOpenSeedGuide: () => void;
@@ -153,6 +156,7 @@ export default function MyGardenScreen({
   onProfileChange,
   onOpenCrop,
   onAddCrop,
+  onRemoveCrop,
   onOpenLog,
   onOpenSeedGuide,
   onOpenSoilGuide,
@@ -239,8 +243,8 @@ export default function MyGardenScreen({
         {/* Both how-to guides, above the crops so a long list never buries
             them (TestFlight note 2026-12-04). */}
         <View style={styles.guideButtons}>
-          <PillButton label="Seed starting 101" icon="sprout" onPress={onOpenSeedGuide} style={styles.guideButton} />
-          <PillButton label="Soil building 101" icon="shovel" onPress={onOpenSoilGuide} style={styles.guideButton} />
+          <PillButton label="Seed starting 101" icon="sprout" small onPress={onOpenSeedGuide} style={styles.guideButton} />
+          <PillButton label="Soil building 101" icon="shovel" small onPress={onOpenSoilGuide} style={styles.guideButton} />
         </View>
 
         {crops.length > 0 ? (
@@ -322,11 +326,11 @@ export default function MyGardenScreen({
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <View style={styles.metaRow}>
                       <Text style={styles.cropName}>{cropLabel(crop)}</Text>
-                      {!notPlanted && !editing ? (
+                      {!editing ? (
                         <TouchableOpacity
                           onPress={() => setEditingPlantedFor(crop)}
                           accessibilityRole="button"
-                          accessibilityLabel={`Edit when ${cropLabel(crop)} was planted`}
+                          accessibilityLabel={`Edit ${cropLabel(crop)}`}
                           hitSlop={{ top: 8, bottom: 8, left: 6, right: 8 }}
                         >
                           <Text style={styles.editLinkText}>Edit</Text>
@@ -383,12 +387,29 @@ export default function MyGardenScreen({
                                 </TouchableOpacity>
                               );
                             })}
-                          <TouchableOpacity style={styles.pillLink} onPress={() => setEditingPlantedFor(null)} accessibilityRole="button">
-                            <Text style={styles.pillLinkText}>Done</Text>
-                          </TouchableOpacity>
                         </>
                       )}
                     </View>
+                    {editing ? (
+                      <View style={styles.editFoot}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            confirmRemoveCrop(cropLabel(crop), () => {
+                              setEditingPlantedFor(null);
+                              onRemoveCrop(crop);
+                            })
+                          }
+                          style={styles.pillLink}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${cropLabel(crop)} from my garden`}
+                        >
+                          <Text style={styles.removeText}>Remove from my garden</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.pillLink} onPress={() => setEditingPlantedFor(null)} accessibilityRole="button">
+                          <Text style={styles.pillLinkText}>Done</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ) : null}
                   </View>
                 ) : null}
               </View>
@@ -454,7 +475,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   // Its own group: 24 above and below, like the page header.
   guideButtons: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
-  guideButton: { flex: 1, paddingHorizontal: space.xs },
+  guideButton: { flex: 1, minHeight: 48, paddingHorizontal: space.sm },
   addTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.pine },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, paddingVertical: 16 },
   cropName: { fontFamily: fonts.bodyBold, fontSize: 15.5, color: colors.ink },
@@ -482,7 +503,9 @@ const styles = StyleSheet.create({
   pillSelected: { backgroundColor: colors.pine, borderColor: colors.pine },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
   pillTextSelected: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onPine },
-  pillLink: { paddingVertical: 8, paddingHorizontal: 8 },
+  editFoot: { flexDirection: 'row', justifyContent: 'space-between' },
+  pillLink: { paddingVertical: 8 },
+  removeText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.clay },
   pillLinkText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.pine, textDecorationLine: 'underline' },
   logCard: {
     flexDirection: 'row',

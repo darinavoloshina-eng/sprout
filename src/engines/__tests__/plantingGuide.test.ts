@@ -1,4 +1,6 @@
 import { seedStartPlan, plantingGuidanceFor } from '../plantingGuide';
+import { CROP_META } from '../../cropMeta';
+import { CropKey } from '../scheduleEngine';
 import { FrostEstimate } from '../../types';
 
 function makeFrostDates(
@@ -84,15 +86,12 @@ describe('plantingGuidanceFor', () => {
     it('hands guidance to the fall window once spring has closed and fall is nearer', () => {
       // Broccoli: fall outdoor target is 12 weeks before first frost.
       const frostDates = makeFrostDates('04-15', '11-15');
-      const fallTarget = new Date(2024, 7, 23); // ~Aug 23, 12 weeks before Nov 15
       const now = new Date(2024, 8, 3); // Sep 3 — matches the reported real-world case
       const guidance = plantingGuidanceFor('broccoli', frostDates, now);
       // Past due, so the headline says so directly rather than naming a
-      // now-past date (which read as "you missed it" — see the detail for
-      // the actual target date instead).
+      // now-past date (which read as "you missed it").
       expect(guidance.headline).toBe('Plant Broccoli now');
       expect(guidance.isPastDue).toBe(true);
-      expect(guidance.detail).toContain(fallTarget.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }));
       expect(guidance.detail).toContain('sweeter than spring');
     });
 
@@ -123,7 +122,7 @@ describe('plantingGuidanceFor', () => {
       const capTarget = new Date(2024, 10, 25);
       const guidance = plantingGuidanceFor('garlic', frostDates, new Date(2024, 3, 1));
       expect(guidance.detail).toContain('Plant cloves directly in the ground');
-      expect(guidance.detail).toContain(capTarget.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }));
+      expect(guidance.headline).toContain(capTarget.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }));
     });
 
     it('falls back to fully generic guidance only when there is no frost estimate at all', () => {
@@ -274,9 +273,38 @@ describe('plantingGuidanceFor', () => {
     it('treats perennial fruit like rhubarb as an establishment-year planting', () => {
       const frostDates = makeFrostDates('05-01');
       const guidance = plantingGuidanceFor('rhubarb', frostDates, new Date(2024, 2, 1));
-      expect(guidance.detail).toContain('perennial');
+      expect(guidance.detail).toContain('first year');
       expect(guidance.detail).toContain('toxic');
     });
+  });
+});
+
+describe('planting advice stays short (TestFlight 2026-12-04, garlic)', () => {
+  const PLACES = [
+    makeFrostDates('02-24', '12-05'),
+    { ...makeFrostDates('02-24', '12-05'), warmNightsMonthDay: '04-25' },
+    makeFrostDates('04-25', '10-15'),
+    { ...makeFrostDates('01-20', null), latitude: 27 },
+  ];
+
+  it('fits every crop, in every month, in a few short lines', () => {
+    const long: string[] = [];
+    for (const crop of Object.keys(CROP_META) as CropKey[]) {
+      for (const place of PLACES) {
+        for (let month = 0; month < 12; month++) {
+          const { headline, detail } = plantingGuidanceFor(crop, place, new Date(2026, month, 10));
+          if (detail.length > (headline.endsWith('now') ? 145 : 185)) long.push(`${detail.length} ${headline}: ${detail}`);
+          if (/window opened|plant it now/i.test(detail)) long.push(detail);
+        }
+      }
+    }
+    expect([...new Set(long)]).toEqual([]);
+  });
+
+  it('gives garlic the how and one tip under "Plant Garlic now"', () => {
+    const g = plantingGuidanceFor('garlic', PLACES[0], new Date(2026, 11, 4));
+    expect(g.headline).toBe('Plant Garlic now');
+    expect(g.detail).toBe('Plant cloves directly in the ground. Cover with a thick layer of mulch, and harvest next summer.');
   });
 });
 

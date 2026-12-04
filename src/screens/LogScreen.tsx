@@ -208,7 +208,7 @@ export default function LogScreen({
         <View style={styles.totalCard}>
           <Text style={styles.totalEyebrow}>Your harvest · {year} season</Text>
           <Text style={styles.totalTitle} numberOfLines={1} adjustsFontSizeToFit>
-            {season.dollars > 0 ? `You grew ${formatDollars(season.dollars)} of food` : 'First pick on the way'}
+            {season.dollars > 0 ? `You grew ${formatDollars(season.dollars)} of food` : 'First pick is on the way!'}
           </Text>
           <Text style={styles.totalSub}>
             {totalLbs > 0
@@ -259,10 +259,12 @@ export default function LogScreen({
         ) : null}
 
         <Text style={styles.sectionTitle}>Recent picks</Text>
+        {/* Above the list, so a long season never buries it. */}
+        <PillButton label="Log a pick" icon="basket" onPress={onAddHarvest} />
         {recent.length === 0 ? (
           <View style={[styles.emptyCard, styles.emptyCardOwl]}>
             <OwlMark size={44} />
-            <Text style={[styles.emptyText, { flex: 1 }]}>Nothing logged yet. Tap Log a pick, even for a couple of leaves.</Text>
+            <Text style={[styles.emptyText, { flex: 1 }]}>Nothing logged yet. Every leaf counts.</Text>
           </View>
         ) : (
           <View style={styles.listCard}>
@@ -396,8 +398,6 @@ export default function LogScreen({
               : "Nothing to compare yet, this needs a harvest logged in a previous year. Check back once you've made it through a second season."}
           </Text>
         </View>
-
-        <PillButton label="Log a pick" icon="basket" onPress={onAddHarvest} style={{ marginTop: 4 }} />
       </ScrollView>
 
       <KeyboardDoneBar />
