@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CropKey } from '../engines/scheduleEngine';
 import { CropNote, GardenProfile, HarvestEntry } from '../types';
+import { OwlMark } from '../components/OwlMark';
 import { colors, fonts, radius, page, sectionHeading } from '../theme';
 import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
@@ -259,8 +260,9 @@ export default function LogScreen({
 
         <Text style={styles.sectionTitle}>Recent picks</Text>
         {recent.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>Nothing logged yet. Tap Log a pick to record your first, even a couple leaves count.</Text>
+          <View style={[styles.emptyCard, styles.emptyCardOwl]}>
+            <OwlMark size={44} />
+            <Text style={[styles.emptyText, { flex: 1 }]}>Nothing logged yet. Tap Log a pick, even for a couple of leaves.</Text>
           </View>
         ) : (
           <View style={styles.listCard}>
@@ -445,6 +447,7 @@ const styles = StyleSheet.create({
   },
   recipeTitle: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 20, color: colors.ink, marginTop: 8 },
   recipeTime: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft, marginTop: 4 },
+  emptyCardOwl: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   listCard: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 12 },

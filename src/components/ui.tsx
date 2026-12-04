@@ -86,7 +86,7 @@ export function TabBar({
             accessibilityState={{ selected }}
           >
             <LineIcon name={tab.icon} size={22} color={selected ? colors.pine : colors.inkSoft} />
-            <Text style={selected ? styles.tabLabelActive : styles.tabLabel}>{tab.label}</Text>
+            <Text style={selected ? styles.tabLabelActive : styles.tabLabel} numberOfLines={1} maxFontSizeMultiplier={1.1}>{tab.label}</Text>
           </TouchableOpacity>
         );
       })}

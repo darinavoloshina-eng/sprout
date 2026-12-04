@@ -16,7 +16,6 @@ import { colors, fonts, radius, space, page, sectionHeading } from '../theme';
 import { cropPhoto } from '../cropPhotos';
 import {
   CATEGORY_COLOR,
-  CATEGORY_LABEL,
   TaskCategory,
   getTasksForDate,
   harvestWindowsFor,
@@ -26,7 +25,17 @@ import {
 import { cropLabel } from '../cropMeta';
 import { NEXT_ACTION } from '../plantStageContent';
 import { CropIcon, IconCircle, TabBar, TabKey } from '../components/ui';
+import { OwlMark } from '../components/OwlMark';
 import { useToday } from '../hooks/useToday';
+
+// One dot color per kind of day. Pruning is part of looking after plants, and
+// its dark green couldn't be told from the other green at dot size.
+const DOT_KEY: { label: string; categories: TaskCategory[]; color: string }[] = [
+  { label: 'Garden job', categories: ['tend', 'prune'], color: CATEGORY_COLOR.tend },
+  { label: 'Feed', categories: ['feed'], color: CATEGORY_COLOR.feed },
+  { label: 'Harvest', categories: ['harvest'], color: CATEGORY_COLOR.harvest },
+  { label: 'Collect seeds', categories: ['seed'], color: CATEGORY_COLOR.seed },
+];
 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -88,6 +97,13 @@ export default function CalendarScreen({
     return Array.from(cats);
   }
 
+  // The key only explains what's on this month's page.
+  const monthDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const monthCategories = new Set(monthDays.flatMap(categoriesForDay));
+  const keyItems = DOT_KEY.filter((k) => k.categories.some((c) => monthCategories.has(c)));
+  const monthHasHarvest = monthDays.some(hasHarvestWindow);
+  const monthHasSeeds = monthDays.some(hasSeedWindow);
+
   function hasHarvestWindow(day: number): boolean {
     return harvestWindowsFor(profile, new Date(year, month, day)).length > 0;
   }
@@ -120,7 +136,9 @@ export default function CalendarScreen({
               >
                 <Text style={styles.monthNavArrow}>‹</Text>
               </TouchableOpacity>
-              <Text style={styles.title}>{monthLabel}</Text>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+                {monthLabel}
+              </Text>
               <TouchableOpacity
                 onPress={() => goToMonth(1)}
                 accessibilityRole="button"
@@ -176,44 +194,44 @@ export default function CalendarScreen({
                       onPress={() => setSelected(date)}
                       accessibilityRole="button"
                     >
-                      {isToday ? (
-                        <View style={styles.todayCircle}>
-                          <Text style={styles.todayNumber}>{day}</Text>
-                        </View>
-                      ) : (
-                        <Text style={[styles.dayNumber, isSelected && styles.dayNumberSelected]}>
+                      <View style={[styles.dayCircle, isSelected && styles.dayCircleSelected, isToday && styles.dayCircleToday]}>
+                        <Text style={[styles.dayNumber, isSelected && styles.dayNumberSelected, isToday && styles.todayNumber]}>
                           {day}
                         </Text>
-                      )}
+                      </View>
                       <View style={styles.dotRow}>
-                        {cats.slice(0, 3).map((c) => (
-                          <View
-                            key={c}
-                            style={[styles.dot, { backgroundColor: CATEGORY_COLOR[c] }]}
-                          />
-                        ))}
+                        {DOT_KEY.filter((k) => k.categories.some((c) => cats.includes(c)))
+                          .slice(0, 3)
+                          .map((k) => (
+                            <View key={k.label} style={[styles.dot, { backgroundColor: k.color }]} />
+                          ))}
                       </View>
                     </TouchableOpacity>
                   );
                 })}
               </View>
-              <View style={styles.legendRow}>
-                {(Object.keys(CATEGORY_LABEL) as TaskCategory[]).map((c) => (
-                  <View key={c} style={styles.legendItem}>
-                    <View style={[styles.legendDot, { backgroundColor: CATEGORY_COLOR[c] }]} />
-                    <Text style={styles.legendText}>{CATEGORY_LABEL[c]}</Text>
-                  </View>
-                ))}
-                <View style={styles.legendItem}>
-                  <View style={styles.legendSwatch} />
-                  <Text style={styles.legendText}>Likely harvest window</Text>
+              {keyItems.length > 0 || monthHasHarvest || monthHasSeeds ? (
+                <View style={styles.legendRow}>
+                  {keyItems.map((k) => (
+                    <View key={k.label} style={styles.legendItem}>
+                      <View style={[styles.legendDot, { backgroundColor: k.color }]} />
+                      <Text style={styles.legendText}>{k.label}</Text>
+                    </View>
+                  ))}
+                  {monthHasHarvest ? (
+                    <View style={styles.legendItem}>
+                      <View style={styles.legendSwatch} />
+                      <Text style={styles.legendText}>May be ready to pick</Text>
+                    </View>
+                  ) : null}
+                  {monthHasSeeds ? (
+                    <View style={styles.legendItem}>
+                      <View style={[styles.legendSwatch, { backgroundColor: colors.seedBrownBg }]} />
+                      <Text style={styles.legendText}>Seeds may be ready</Text>
+                    </View>
+                  ) : null}
                 </View>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendSwatch, { backgroundColor: colors.seedBrownBg }]} />
-                  <Text style={styles.legendText}>Likely seed window</Text>
-                </View>
-                <Text style={styles.legendHint}>· tap a day</Text>
-              </View>
+              ) : null}
             </View>
 
             <Text style={styles.dayHeader}>{dayHeader}</Text>
@@ -243,7 +261,8 @@ export default function CalendarScreen({
             ) : null}
             {selectedTasks.length === 0 && selectedHarvestWindows.length === 0 && selectedSeedWindows.length === 0 ? (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyText}>No tasks this day, a quiet one.</Text>
+                <OwlMark size={44} />
+                <Text style={styles.emptyText}>A quiet day. Nothing to do.</Text>
               </View>
             ) : selectedTasks.length > 0 ? (
               <View style={{ gap: space.md }}>
@@ -296,7 +315,7 @@ const styles = StyleSheet.create({
   content: { ...page },
   eyebrow: { marginBottom: -space.sm, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pine, },
   headerRow: { marginBottom: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthNavRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  monthNavRow: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   monthNavBtn: {
     width: 36,
     height: 36,
@@ -306,7 +325,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   monthNavArrow: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.pine, marginTop: -2 },
-  title: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
+  title: { flexShrink: 1, fontFamily: fonts.heading, fontSize: 32, lineHeight: 36, color: colors.ink },
   todayLink: { alignSelf: 'flex-start' },
   todayLinkText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.pine, textDecorationLine: 'underline' },
   toggle: {
@@ -326,7 +345,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: fonts.mono,
-    fontSize: 10,
+    fontSize: 13,
     color: colors.inkSoft,
   },
   daysGrid: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -336,19 +355,24 @@ const styles = StyleSheet.create({
   dayCell: { width: '14.28%', alignItems: 'center', paddingVertical: 4, gap: 2 },
   dayCellHarvestWindow: { backgroundColor: colors.sevFyiBg, borderRadius: 4 },
   dayCellSeedWindow: { backgroundColor: colors.seedBrownBg, borderRadius: 4 },
-  dayNumber: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.ink },
+  dayNumber: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.ink },
   dayNumberSelected: { color: colors.mossGreen, fontFamily: fonts.bodyBold },
-  todayCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.pine,
+  // Every day sits in the same circle, so the rows line up. Today is filled,
+  // the day you tapped has a ring.
+  dayCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  todayNumber: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onPine },
-  dotRow: { flexDirection: 'row', gap: 2, height: 5, justifyContent: 'center' },
-  dot: { width: 5, height: 5, borderRadius: 2.5 },
+  dayCircleSelected: { borderColor: colors.pine },
+  dayCircleToday: { backgroundColor: colors.pine, borderColor: colors.pine },
+  todayNumber: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPine },
+  dotRow: { flexDirection: 'row', gap: 2, height: 6, justifyContent: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3 },
   legendRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -360,10 +384,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendDot: { width: 6, height: 6, borderRadius: 3 },
-  legendSwatch: { width: 10, height: 10, borderRadius: 3, backgroundColor: colors.sevFyiBg },
-  legendText: { fontFamily: fonts.bodySemiBold, fontSize: 11.5, color: colors.inkSoft },
-  legendHint: { fontFamily: fonts.body, fontSize: 11.5, color: colors.inkSoft },
+  legendDot: { width: 8, height: 8, borderRadius: 4 },
+  legendSwatch: { width: 12, height: 12, borderRadius: 3, backgroundColor: colors.sevFyiBg },
+  legendText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.inkSoft },
   harvestWindowCard: {
     backgroundColor: colors.sevFyiBg,
     borderRadius: 20,
@@ -388,7 +411,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.inkSoft,
   },
-  emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 16 },
+  emptyCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
   taskRow: {
     flexDirection: 'row',

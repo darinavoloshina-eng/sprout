@@ -80,6 +80,8 @@ export interface PlantDetailScreenProps {
   seedStartSkipped?: boolean;
   onToggleIndoorStart?: () => void;
   onOpenSeedGuide?: () => void;
+  /** Takes the crop off My Garden. Asks first. */
+  onRemove?: () => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }
@@ -132,6 +134,7 @@ export default function PlantDetailScreen({
   seedStartSkipped,
   onToggleIndoorStart,
   onOpenSeedGuide,
+  onRemove,
   activeTab = 'garden',
   onTabPress,
 }: PlantDetailScreenProps) {
@@ -440,6 +443,25 @@ export default function PlantDetailScreen({
             />
           </View>
         </View>
+
+        {onRemove ? (
+          <TouchableOpacity
+            onPress={() =>
+              Alert.alert(
+                `Remove ${cropName}?`,
+                "It'll come off My Garden and stop generating tasks. Its photos and harvest history are kept.",
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Remove', style: 'destructive', onPress: onRemove },
+                ]
+              )
+            }
+            style={styles.removeLink}
+            accessibilityRole="button"
+          >
+            <Text style={styles.removeText}>Remove from my garden</Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
       <KeyboardDoneBar />
 
@@ -472,9 +494,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingVertical: 4,
     paddingHorizontal: 12,
-    marginTop: 12,
+    marginTop: 4,
   },
   heroChipText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.ink },
+  removeLink: { alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 16 },
+  removeText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.clay },
   statsRow: { flexDirection: 'row', gap: 12 },
   statTile: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 12 },
   statValue: { fontFamily: fonts.heading, fontSize: 24, color: colors.ink },
