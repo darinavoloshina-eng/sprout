@@ -6,9 +6,9 @@
 
 - Platform: iPhone (iOS), on the App Store: https://apps.apple.com/us/app/id6817450373
 - Price: free for up to 4 crops, with every feature included. GardenWise Pro removes the crop limit for $2.99/month or $24.99/year (each with a 14-day free trial), or $59.99 once for lifetime access.
-- Crops: 68 vegetables, herbs, berries and fruit trees (for example tomatoes, peppers, lettuce, kale, garlic, basil, strawberries, blueberries, lemons, figs, apples).
+- Crops: 69 food crops (vegetables, herbs, berries and fruit trees, for example tomatoes, peppers, lettuce, kale, garlic, basil, strawberries, blueberries, lemons, figs, apples), plus a few flowers such as sunflowers and marigolds.
 - How planting dates work: GardenWise estimates the last spring frost and first fall frost from the last ten years of daily temperature records at the user's location, then counts forward or back for each crop. It handles cold, mild and mild-winter climates, including fall planting windows.
-- Features: suggestions for what grows well locally, sorted by when to plant; Seed Starting 101 (a five-step guide) with start-indoors, harden-off and transplant dates; a watering plan that adjusts for rain; feeding reminders with organic fertilizer suggestions; frost alerts that name which plants to cover; Diagnose a plant (a step-by-step check for pests and problems); a harvest log and season recap.
+- Features: suggestions for what grows well locally, sorted by when to plant; Seed starting 101 (a five-step guide) with start-indoors, harden-off and transplant dates; Soil building 101 (what to buy, six steps to healthy soil, and signs your soil needs help); a watering plan that adjusts for rain; feeding reminders with organic fertilizer suggestions; frost alerts that name which plants to cover; Diagnose a plant (a step-by-step check for pests and problems); a harvest log and season recap.
 - Small spaces welcome: one 4 x 4 ft raised bed is enough to start; the watering plan is sized to the user's bed and sun.
 - Seed starting is optional: direct-sow crops are marked, and gardeners buying nursery seedlings can skip the indoor steps.
 - Reminders arrive only on days with a real garden task.
@@ -28,6 +28,12 @@
 - [Raised Bed vs. In-Ground Gardening](https://gardenwise.io/blog/raised-bed-vs-in-ground-gardening.html)
 - [Container Citrus Tree Care](https://gardenwise.io/blog/container-citrus-tree-care.html)
 - [When to Fertilize Fruit Trees](https://gardenwise.io/blog/when-to-fertilize-fruit-trees.html)
+- [Does Rain Count as Watering?](https://gardenwise.io/blog/does-rain-count-as-watering.html)
+- [The 10 Easiest Vegetables to Grow](https://gardenwise.io/blog/easiest-vegetables-to-grow.html)
+- [How to Store Garden Vegetables](https://gardenwise.io/blog/how-to-store-garden-vegetables.html)
+- [When to Plant Tomatoes Outside](https://gardenwise.io/blog/when-to-plant-tomatoes-outside.html)
+- [How to Improve Garden Soil for Vegetables](https://gardenwise.io/blog/how-to-improve-garden-soil.html)
+- [What to Fill a Raised Bed With](https://gardenwise.io/blog/what-to-fill-a-raised-bed-with.html)
 
 ## More
 
