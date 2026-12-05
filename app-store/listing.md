@@ -63,7 +63,7 @@ Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## App Review Information
 - **Sign-in required:** No
-- **Contact email:** gardenwiseinfo@gmail.com
+- **Contact email:** hello@gardenwise.io
 - **Notes** (963/4000):
 
 Thanks for reviewing GardenWise.
