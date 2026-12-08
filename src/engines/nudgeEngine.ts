@@ -23,6 +23,7 @@
 // would only repeat what's on screen.
 
 import { GardenProfile } from '../types';
+import { IconName, iconForGlyph } from '../iconGlyphs';
 import { DailyTask, dateKey, effectiveBucket, firstSeedSowing, harvestWindowStart, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
 import { formatWaterVolume } from '../utils/units';
 import { computeSchedule, wateringDaysOfWeek } from './scheduleEngine';
@@ -81,6 +82,7 @@ function joinNames(items: string[]): string {
 }
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 function firstSentence(text: string): string {
   const match = text.match(/^.*?[.!?](\s|$)/);
@@ -129,8 +131,9 @@ function actionNudge(tasks: DailyTask[], fireAt: Date): PlannedNudge {
 }
 
 /** One line covering the coming week's watering, or null if there's
- * nothing to water (e.g. an empty garden). */
-export function weeklyWateringLine(profile: GardenProfile, weekStart: Date): string | null {
+ * nothing to water (e.g. an empty garden). Short day names fit a
+ * notification; the weekly email spells them out (fullDays). */
+export function weeklyWateringLine(profile: GardenProfile, weekStart: Date, fullDays = false): string | null {
   const parts: string[] = [];
   const result = computeSchedule({
     crops: plantedBedCrops(profile, weekStart),
@@ -146,7 +149,7 @@ export function weeklyWateringLine(profile: GardenProfile, weekStart: Date): str
   const days = wateringDaysOfWeek(result.sessionsPerWeek);
   if (days.length > 0) {
     parts.push(
-      `Water ${joinNames(days.map((d) => DAY_NAMES[d]))}, about ${profile.method === 'hand' ? formatWaterVolume(result.gallonsPerSession, profile.units ?? 'imperial') : `${result.minutesPerSession} min`} each.`
+      `Water ${joinNames(days.map((d) => (fullDays ? FULL_DAY_NAMES : DAY_NAMES)[d]))}, about ${profile.method === 'hand' ? formatWaterVolume(result.gallonsPerSession, profile.units ?? 'imperial') : `${result.minutesPerSession} min`} each.`
     );
   }
 
@@ -163,9 +166,29 @@ export function weeklyWateringLine(profile: GardenProfile, weekStart: Date): str
   return parts.length > 0 ? parts.join(' ') : null;
 }
 
+// The drawn icon for each kind of job in the weekly email. Crop jobs
+// carry the crop's emoji as their icon key, so they're matched by kind
+// instead; anything else (a reminder the person set) uses its own key.
+const TASK_KIND_ICON: [string, IconName][] = [
+  ['seedstart-', 'sprout'],
+  ['seeds-', 'sprout'],
+  ['hardenoff-', 'sun'],
+  ['transplant-', 'shovel'],
+  ['plant-', 'shovel'],
+  ['succession-', 'shovel'],
+  ['feed-', 'flask'],
+  ['net-', 'leaf'],
+  ['harvest-', 'basket'],
+];
+
+export function taskIcon(task: DailyTask): IconName {
+  const kind = TASK_KIND_ICON.find(([prefix]) => task.id.startsWith(prefix));
+  return kind ? kind[1] : iconForGlyph(task.icon);
+}
+
 export interface WeeklyDigest {
   /** One entry per day that has a job, in order — empty in a quiet week. */
-  days: { date: Date; jobs: string[] }[];
+  days: { date: Date; jobs: string[]; icons: IconName[] }[];
   watering: string | null;
 }
 
@@ -176,10 +199,11 @@ export function weeklyDigest(profile: GardenProfile, weekStart: Date, now: Date)
   const days: WeeklyDigest['days'] = [];
   for (let i = 0; i < 7; i++) {
     const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i, MORNING_HOUR);
-    const jobs = nudgeWorthyTasks(profile, date, now).map((t) => t.title);
-    if (jobs.length > 0) days.push({ date, jobs });
+    const tasks = nudgeWorthyTasks(profile, date, now);
+    // icons lines up with jobs: the drawn icon for each kind of job.
+    if (tasks.length > 0) days.push({ date, jobs: tasks.map((t) => t.title), icons: tasks.map(taskIcon) });
   }
-  const watering = weeklyWateringLine(profile, weekStart);
+  const watering = weeklyWateringLine(profile, weekStart, true);
   if (days.length === 0 && !watering) return null;
   return { days, watering };
 }

@@ -19,13 +19,13 @@ database_id = "f3212214-8bfd-4e52-8a0d-8b260b5f6e71"
 [vars]
 # Master switch for sending any email at all. While "false", sign-ups,
 # opt-outs, and gardens are all saved in D1, but nothing is emailed and
-# Loops isn't touched — no Loops account or API key needed. Flip to "true"
-# and redeploy when you're ready; see README "Turning email on".
-EMAIL_SENDING_ENABLED = "false"
+# Resend isn't touched. Turned on 2026-12-07.
+EMAIL_SENDING_ENABLED = "true"
 # This Worker's own public URL — used to build the confirm/unsubscribe
 # links in emails. Same URL as SUBSCRIBE_ENDPOINT in src/api/subscribe.ts.
 WORKER_URL = "https://gardenwise-subscribe.darinavoloshina.workers.dev"
-# The two transactional email IDs from Loops (Transactional → each email's
-# "API" tab). Not secret — they're useless without LOOPS_API_KEY.
-LOOPS_CONFIRM_TRANSACTIONAL_ID = "REPLACE_ME"
-LOOPS_DIGEST_TRANSACTIONAL_ID = "REPLACE_ME"
+# Sender for the confirmation and Sunday emails. send.gardenwise.io is
+# verified in Resend (its DNS records live on a subdomain, so they don't
+# touch the Porkbun mailbox on the main domain). Replies go to hello@.
+EMAIL_FROM = "GardenWise <garden@send.gardenwise.io>"
+EMAIL_REPLY_TO = "hello@gardenwise.io"

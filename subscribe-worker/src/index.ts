@@ -2,10 +2,8 @@
 // The GardenWise app's one small server. Two jobs:
 //
 //  1. POST /  — the mailing list. Every opt-in and opt-out is recorded in
-//     the subscribers table here, our own copy of the list. When sending
-//     is enabled it's also forwarded to Loops — the app can't call Loops
-//     directly, since that would mean shipping the Loops API key inside
-//     the app bundle.
+//     the subscribers table here, which is the list itself. Occasional
+//     news emails to it are sent by hand for now.
 //  2. The weekly reminder email — /garden, /confirm, /unsubscribe, and
 //     the hourly cron. See reminders.ts.
 
@@ -15,9 +13,9 @@ import {
   handleDeleteGarden,
   handleEmailLink,
   handleSyncGarden,
+  handleTestEmail,
   json,
   runScheduled,
-  sendingEnabled,
 } from './reminders';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -52,24 +50,6 @@ async function handleSubscribe(request: Request, env: Env): Promise<Response> {
     .bind(email, optIn ? 1 : 0, source, now, now)
     .run();
 
-  if (!sendingEnabled(env)) return json({ ok: true });
-
-  // Loops treats create as an upsert, so re-sending an address that's
-  // already there just updates it.
-  const loopsRes = await fetch(`https://app.loops.so/api/v1/contacts/${optIn ? 'create' : 'update'}`, {
-    method: optIn ? 'POST' : 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.LOOPS_API_KEY}`,
-    },
-    body: JSON.stringify(optIn ? { email, source } : { email, subscribed: false }),
-  });
-
-  if (!loopsRes.ok) {
-    const text = await loopsRes.text().catch(() => '');
-    return json({ ok: false, error: `Loops error: ${text.slice(0, 200)}` }, 502);
-  }
-
   return json({ ok: true });
 }
 
@@ -81,6 +61,9 @@ export default {
     }
     if (url.pathname === '/confirm' || url.pathname === '/unsubscribe') {
       return handleEmailLink(request, url, env);
+    }
+    if (url.pathname === '/test-email' && request.method === 'POST') {
+      return handleTestEmail(request, env);
     }
     if (url.pathname === '/garden') {
       if (request.method === 'POST') return handleSyncGarden(request, env);

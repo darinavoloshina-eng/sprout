@@ -10,16 +10,11 @@
 //    mockup, but it's what alertsEngine and the whole stage-content system
 //    (My Garden, Plant Detail, Home's tasks) key off; dropping it would
 //    silently default every crop to "2-4 weeks" forever.
-// The mockup's 2d asked for an email tied to a weekly digest promise this
-// app can't keep (no backend to send it from) — that promise is still
-// dropped, but the address itself is collected again as the last onboarding
-// step. No account/auth system backs it — it's a local field, not a login —
-// but for a brand-new garden (no `existing` profile) providing it is what
-// actually triggers `saveProfile`; skipping shows the schedule for this
-// session only and nothing survives a restart. That gate only applies to
-// first-time setup — editing an already-saved garden via Settings always
-// persists on Skip too, since forcing email again on every edit would
-// punish returning users for a choice they already made once.
+// The last step offers the Sunday garden email (the week's jobs plus a
+// recipe; see subscribe-worker/src/emails.ts). Giving an address there
+// turns on emailRemindersEnabled and the news list opt-in; the Worker
+// sends a confirmation before anything else. Skipping is fine: the garden
+// is saved on the phone either way.
 //
 // Free used to mean four specific named crops and nothing else was even
 // visible in the crop step. It's a count now, not a list: every crop in
@@ -52,6 +47,7 @@ import { fetchWeather, geocodeSearch, reverseGeocode } from '../api/weather';
 import { getCurrentPositionWithTimeout } from '../api/location';
 import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
+import { askNotificationPermission } from '../notifications';
 import { CURRENT_SCHEMA_VERSION, FrostEstimate, GardenProfile, LocationInfo } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { recipePhoto } from '../content/recipePhotos';
@@ -319,7 +315,6 @@ export default function OnboardingScreen({
   const [method, setMethod] = useState<WateringMethod>(existing?.method ?? 'hand');
   const [notificationsEnabled, setNotificationsEnabled] = useState(existing?.notificationsEnabled ?? true);
   const [email, setEmail] = useState(existing?.email ?? '');
-  const [emailOptIn, setEmailOptIn] = useState(existing?.emailOptIn ?? false);
 
   const [location, setLocation] = useState<LocationInfo | null>(existing?.location ?? null);
   const [locating, setLocating] = useState(false);
@@ -526,6 +521,9 @@ export default function OnboardingScreen({
         units: existing?.units,
         email: finalEmail?.trim() || existing?.email,
         emailOptIn: finalEmailOptIn ?? existing?.emailOptIn,
+        // The email step is the Sunday email signup: giving an address there
+        // turns it on, and App's garden sync sends the confirmation.
+        emailRemindersEnabled: finalEmailOptIn ? true : existing?.emailRemindersEnabled,
         isPro: isPro || undefined,
         isLifetime: proUnlocked?.isPro ? proUnlocked.isLifetime : existing?.isLifetime,
         savedAt: new Date().toISOString(),
@@ -1128,7 +1126,13 @@ export default function OnboardingScreen({
             </TouchableOpacity>
 
             <View style={styles.spacer} />
-            <PillButton label="See your growing plan" onPress={() => setStep('email')} />
+            <PillButton
+              label="See your growing plan"
+              onPress={async () => {
+                if (notificationsEnabled) await askNotificationPermission();
+                setStep('email');
+              }}
+            />
           </>
         )}
 
@@ -1139,11 +1143,13 @@ export default function OnboardingScreen({
                 <Text style={styles.back}>‹ Back</Text>
               </TouchableOpacity>
             </View>
-            <Text style={styles.eyebrow}>Almost there</Text>
-            <Text style={styles.h1}>Add your email</Text>
+            <Text style={styles.eyebrow}>One more thing</Text>
+            <Text style={styles.h1} numberOfLines={1} adjustsFontSizeToFit>
+              Get the Sunday email
+            </Text>
             <Text style={styles.sub}>
-              Optional. Your garden is already saved on this phone either way. Add an email if
-              you'd like a way to find your way back here, or opt into occasional updates below.
+              Every Sunday evening: what your garden needs that week, and a Sunday supper recipe
+              to cook that night. Plus seed starting and soil tips when it's time. Unsubscribe anytime.
             </Text>
 
             <TextInput
@@ -1158,28 +1164,14 @@ export default function OnboardingScreen({
               accessibilityLabel="Email address"
             />
 
-            <TouchableOpacity
-              style={styles.emailOptInRow}
-              onPress={() => setEmailOptIn((v) => !v)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: emailOptIn }}
-            >
-              <View style={[styles.checkbox, emailOptIn && styles.checkboxChecked]}>
-                {emailOptIn ? <LineIcon name="check" size={15} color={colors.onPine} strokeWidth={2.6} /> : null}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.emailOptInTitle}>Send me occasional tips and updates</Text>
-                <Text style={styles.emailOptInSub}>
-                  Garden tips and product news, a few times a season at most. Unchecked, your
-                  email stays only on this phone.
-                </Text>
-              </View>
-            </TouchableOpacity>
+            <Text style={styles.emailNote}>
+              We'll send one email to confirm first. Your garden is saved on this phone either way.
+            </Text>
 
             <View style={styles.spacer} />
             <PillButton
-              label="Save and finish"
-              onPress={() => finish(sun ?? 'full', location, email, emailOptIn)}
+              label="Send me the Sunday email"
+              onPress={() => finish(sun ?? 'full', location, email, true)}
               disabled={!emailValid}
               busy={saving}
             />
@@ -1188,7 +1180,7 @@ export default function OnboardingScreen({
               accessibilityRole="button"
               disabled={saving}
             >
-              <Text style={styles.skipText}>{saving ? 'Saving…' : 'Skip for now'}</Text>
+              <Text style={styles.skipText}>{saving ? 'Saving…' : 'Not now'}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
@@ -1481,18 +1473,5 @@ const styles = StyleSheet.create({
   trialCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 12, alignItems: 'center' },
   trialCtaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
 
-  emailOptInRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16, marginTop: 12 },
-  checkbox: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  checkboxChecked: { backgroundColor: colors.pine, borderColor: colors.pine },
-  emailOptInTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  emailOptInSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  emailNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 12 },
 });

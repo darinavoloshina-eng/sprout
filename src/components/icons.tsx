@@ -9,61 +9,9 @@
 import React from 'react';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
-export type IconName =
-  | 'home'
-  | 'sprout'
-  | 'calendar'
-  | 'basket'
-  | 'settings'
-  | 'can'
-  | 'rain'
-  | 'camera'
-  | 'mulch'
-  | 'flame'
-  | 'lock'
-  | 'heart'
-  | 'search'
-  | 'pin'
-  | 'sun'
-  | 'partSun'
-  | 'cloud'
-  | 'storm'
-  | 'snow'
-  | 'fog'
-  | 'drop'
-  | 'thermometer'
-  | 'sparkle'
-  | 'check'
-  | 'close'
-  | 'plus'
-  | 'leaf'
-  | 'carrot'
-  | 'berry'
-  | 'tree'
-  | 'flower'
-  | 'bug'
-  | 'wilt'
-  | 'holes'
-  | 'spots'
-  | 'curl'
-  | 'slow'
-  | 'scissors'
-  | 'shovel'
-  | 'bee'
-  | 'eye'
-  | 'flask'
-  | 'timer'
-  | 'bulb'
-  | 'snowflake'
-  | 'pot'
-  | 'tray'
-  | 'book'
-  | 'star'
-  | 'ruler'
-  | 'offline'
-  | 'glove'
-  | 'stake'
-  | 'hose';
+export type { IconName } from '../iconGlyphs';
+import { IconName, iconForGlyph } from '../iconGlyphs';
+export { iconForGlyph };
 
 const CLOUD = 'M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 11.5a3.5 3.5 0 0 1 0 6.5z';
 const LEAF = 'M5 19c0-8 6-13 14-14 0 8-5 14-14 14z';
@@ -448,84 +396,6 @@ export function LineIcon({
       <Paths name={name} />
     </Svg>
   );
-}
-
-/** The drawn icon for an emoji that content or an engine still uses as an
- * icon key. Anything unknown falls back to the sprout, never an emoji. */
-const GLYPH: Record<string, IconName> = {
-  '💧': 'can',
-  '🌱': 'sprout',
-  '🥬': 'basket',
-  '🧺': 'basket',
-  '🥶': 'snowflake',
-  '❄️': 'snowflake',
-  '❄': 'snowflake',
-  '🧊': 'snowflake',
-  '🍂': 'leaf',
-  '🍃': 'leaf',
-  '🥀': 'wilt',
-  '🌿': 'curl',
-  '🔸': 'spots',
-  '🐛': 'bug',
-  '🕳️': 'holes',
-  '🕳': 'holes',
-  '🐢': 'slow',
-  '🐝': 'bee',
-  '✂️': 'scissors',
-  '✂': 'scissors',
-  '🧪': 'flask',
-  '⛏️': 'shovel',
-  '⛏': 'shovel',
-  '🪵': 'stake',
-  '👀': 'eye',
-  '🌼': 'flower',
-  '🌻': 'flower',
-  '⏲️': 'timer',
-  '⏲': 'timer',
-  '💡': 'bulb',
-  '🔥': 'flame',
-  '🪴': 'pot',
-  '📖': 'book',
-  '📚': 'book',
-  '🌟': 'star',
-  '✨': 'sparkle',
-  '🎉': 'sparkle',
-  '📍': 'pin',
-  '☀️': 'sun',
-  '☀': 'sun',
-  '🌤️': 'partSun',
-  '🌤': 'partSun',
-  '⛅': 'partSun',
-  '☁️': 'cloud',
-  '☁': 'cloud',
-  '🌧️': 'rain',
-  '🌧': 'rain',
-  '🌦️': 'rain',
-  '🌦': 'rain',
-  '⛈️': 'storm',
-  '⛈': 'storm',
-  '🌨️': 'snow',
-  '🌨': 'snow',
-  '🌫️': 'fog',
-  '🌫': 'fog',
-  '🌡️': 'thermometer',
-  '🌡': 'thermometer',
-  '📐': 'ruler',
-  '📡': 'offline',
-  '🧤': 'glove',
-  '🔒': 'lock',
-  '🔎': 'search',
-  '🔍': 'search',
-  '🚿': 'hose',
-  '🪣': 'can',
-  '🥕': 'carrot',
-  '🍓': 'berry',
-  '🌳': 'tree',
-  '🍅': 'flower',
-};
-
-export function iconForGlyph(glyph: string): IconName {
-  return GLYPH[glyph] ?? GLYPH[glyph.replace(/️/g, '')] ?? 'sprout';
 }
 
 /** An emoji icon key drawn as its line icon. */

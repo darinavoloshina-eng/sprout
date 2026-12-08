@@ -142,7 +142,7 @@ describe('weeklyDigest', () => {
     expect(digest.days).toHaveLength(1);
     expect(digest.days[0].date.getDay()).toBe(3);
     expect(digest.days[0].jobs).toEqual(['Stake your tomatoes']);
-    expect(digest.watering).toMatch(/^Water Mon, Wed & Fri/);
+    expect(digest.watering).toMatch(/^Water Monday, Wednesday & Friday/);
   });
 
   it('is null when there is nothing to do or water', () => {

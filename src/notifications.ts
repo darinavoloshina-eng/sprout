@@ -44,3 +44,18 @@ export async function syncNudges(enabled: boolean, plan: PlannedNudge[]): Promis
     }).catch(() => {});
   }
 }
+
+/** Shows Apple's "Allow notifications?" prompt right after the person has
+ * read what the reminders are for (the Garden reminders row at the end of
+ * onboarding), instead of cold on the Home screen a moment later. Asking
+ * in context gets far more yeses, and a "Don't Allow" is permanent. Does
+ * nothing if they've already answered. */
+export async function askNotificationPermission(): Promise<void> {
+  try {
+    const current = await Notifications.getPermissionsAsync();
+    if (current.status !== 'undetermined') return;
+    await Notifications.requestPermissionsAsync();
+  } catch {
+    // Best-effort: syncNudges asks again later if this didn't happen.
+  }
+}
