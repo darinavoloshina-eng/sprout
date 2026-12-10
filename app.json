@@ -12,7 +12,8 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSLocationWhenInUseUsageDescription": "GardenWise uses your location to fetch local rainfall and temperature so your watering schedule matches your garden. You can type your address instead."
       },
-      "buildNumber": "49"
+      "buildNumber": "50",
+      "usesAppleSignIn": true
     },
     "plugins": [
       "./plugins/withSceneDelegate",
@@ -26,6 +27,7 @@
         }
       ],
       "expo-notifications",
+      "expo-apple-authentication",
       "expo-font",
       [
         "expo-image-picker",

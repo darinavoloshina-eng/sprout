@@ -154,6 +154,8 @@ export interface GardenProfile {
   /** dateKey of the last frost whose "Get your soil ready" card the user
    * closed on Home, so it stays closed for that spring only. */
   soilCardDismissed?: string;
+  /** True once the one-time "Try Pro free" card on Home is closed. */
+  trialCardDismissed?: boolean;
   isPro?: boolean;
   // True when the active entitlement came from the one-time Lifetime
   // purchase rather than a recurring subscription — RevenueCat's

@@ -671,6 +671,7 @@ export default function App() {
             setScreen('plant');
           }}
           onOpenRecipe={(crop) => openRecipe(crop, 'home')}
+          onOpenPaywall={openPaywall}
           activeTab="home"
           onTabPress={handleTabPress}
         />

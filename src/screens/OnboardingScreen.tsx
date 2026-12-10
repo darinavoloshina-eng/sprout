@@ -48,6 +48,8 @@ import { getCurrentPositionWithTimeout } from '../api/location';
 import { saveProfile } from '../api/storage';
 import { recordEmailOptIn } from '../api/subscribe';
 import { askNotificationPermission } from '../notifications';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { appleSignInAvailable, emailFromApple } from '../api/appleEmail';
 import { CURRENT_SCHEMA_VERSION, FrostEstimate, GardenProfile, LocationInfo } from '../types';
 import { colors, fonts, radius, space } from '../theme';
 import { recipePhoto } from '../content/recipePhotos';
@@ -147,7 +149,7 @@ const WATER_OPTIONS: { key: WateringMethod; icon: IconName; label: string; descr
 ];
 const STEP_LABELS = ['seed', 'sprout', 'leaf', 'bloom'];
 
-type Step = 'welcome' | 'crops' | 'payoff' | 'location' | 'space' | 'save' | 'email';
+type Step = 'welcome' | 'crops' | 'payoff' | 'location' | 'space' | 'email';
 
 function StepDots({ current }: { current: 0 | 1 | 2 | 3 }) {
   return (
@@ -313,8 +315,14 @@ export default function OnboardingScreen({
   // Hand watering by default: it's what most beginners do, and a drip
   // default meant "Water the garden · 44 min" for someone with a can.
   const [method, setMethod] = useState<WateringMethod>(existing?.method ?? 'hand');
-  const [notificationsEnabled, setNotificationsEnabled] = useState(existing?.notificationsEnabled ?? true);
+  const [notificationsEnabled] = useState(existing?.notificationsEnabled ?? true);
   const [email, setEmail] = useState(existing?.email ?? '');
+  // The email step: Continue with Apple (one tap, where available) on top,
+  // then OR and a typed email, the way most sign-up screens do.
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  useEffect(() => {
+    appleSignInAvailable().then(setAppleAvailable);
+  }, []);
 
   const [location, setLocation] = useState<LocationInfo | null>(existing?.location ?? null);
   const [locating, setLocating] = useState(false);
@@ -463,6 +471,14 @@ export default function OnboardingScreen({
   const step0Valid = crops.size > 0;
   const step1Valid = !!location && !!sun;
   const emailValid = /\S+@\S+\.\S+/.test(email.trim());
+
+  // Setup's last step: the iPhone asks about reminders right after they sign
+  // up (or tap Not now), then the plan opens. Reminders are on by default and
+  // can be turned off in Settings.
+  async function finishWithReminders(finalSun: SunExposure, finalLocation: LocationInfo | null, finalEmail?: string, optIn?: boolean) {
+    if (notificationsEnabled) await askNotificationPermission();
+    return finish(finalSun, finalLocation, finalEmail, optIn);
+  }
 
   async function finish(
     finalSun: SunExposure,
@@ -1065,93 +1081,51 @@ export default function OnboardingScreen({
             <Text style={styles.recapFoot}>You can change this anytime in Settings.</Text>
 
             <View style={styles.spacer} />
-            <PillButton label="Continue" onPress={() => setStep('save')} />
-          </>
-        )}
-
-        {step === 'save' && (
-          <>
-            <View style={styles.topRow}>
-              <TouchableOpacity onPress={() => setStep('space')} accessibilityRole="button">
-                <Text style={styles.back}>‹ Back</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={styles.eyebrow}>Last thing</Text>
-            <Text style={styles.h1}>Save your garden</Text>
-            <Text style={styles.sub}>
-              {existing
-                ? 'Your plan is ready. This updates the garden already saved on your phone.'
-                : 'Your plan is ready and saves to your phone.'}
-            </Text>
-
-            <TouchableOpacity
-              style={styles.notifRow}
-              onPress={() => setNotificationsEnabled((v) => !v)}
-              accessibilityRole="switch"
-              accessibilityState={{ checked: notificationsEnabled }}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.notifTitle}>Garden reminders</Text>
-                <Text style={styles.notifSub}>A heads-up when your plants need you, so they grow healthier and give you more food. Never a daily ping.</Text>
-              </View>
-              <View style={[styles.switch, notificationsEnabled && styles.switchOn]}>
-                <View style={[styles.knob, notificationsEnabled && styles.knobOn]} />
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.trialCard} onPress={onOpenPaywall} accessibilityRole="button">
-              <View style={styles.trialHeadRow}>
-                <Text style={styles.trialEyebrow}>GardenWise Pro</Text>
-                <View style={styles.trialRule} />
-                <Text style={styles.trialPrice}>$2.99/mo</Text>
-              </View>
-              <Text style={styles.trialTitle}>Try Pro free for 14 days</Text>
-              <View style={{ gap: 6, marginBottom: 13 }}>
-                <View style={styles.trialBulletRow}>
-                  <LineIcon name="check" size={15} color={colors.mustard} strokeWidth={2.4} />
-                  <Text style={styles.trialBullet}>Grow as many crops as you like</Text>
-                </View>
-                <View style={styles.trialBulletRow}>
-                  <LineIcon name="check" size={15} color={colors.mustard} strokeWidth={2.4} />
-                  <Text style={styles.trialBullet}>Room for the whole garden: veggies, herbs, berries and trees</Text>
-                </View>
-                <View style={styles.trialBulletRow}>
-                  <LineIcon name="check" size={15} color={colors.mustard} strokeWidth={2.4} />
-                  <Text style={styles.trialBullet}>Supports an independent app</Text>
-                </View>
-              </View>
-              <View style={styles.trialCta}>
-                <Text style={styles.trialCtaText}>Start free trial</Text>
-              </View>
-            </TouchableOpacity>
-
-            <View style={styles.spacer} />
-            <PillButton
-              label="See your growing plan"
-              onPress={async () => {
-                if (notificationsEnabled) await askNotificationPermission();
-                setStep('email');
-              }}
-            />
+            <PillButton label="Continue" onPress={() => setStep('email')} />
           </>
         )}
 
         {step === 'email' && (
           <>
             <View style={styles.topRow}>
-              <TouchableOpacity onPress={() => setStep('save')} accessibilityRole="button">
+              <TouchableOpacity onPress={() => setStep('space')} accessibilityRole="button">
                 <Text style={styles.back}>‹ Back</Text>
               </TouchableOpacity>
             </View>
-            <Text style={styles.eyebrow}>One more thing</Text>
+            <Text style={styles.eyebrow}>Last step</Text>
             <Text style={styles.h1} numberOfLines={1} adjustsFontSizeToFit>
-              Get the Sunday email
+              Get your weekly plan
             </Text>
             <Text style={styles.sub}>
-              Every Sunday evening: what your garden needs that week, and a Sunday supper recipe
-              to cook that night. Plus seed starting and soil tips when it's time. Unsubscribe anytime.
+              Every Sunday evening, we'll email what your garden needs that week, plus a supper
+              recipe to cook that night. Unsubscribe anytime.
             </Text>
 
+            <View style={{ height: space.xl }} />
+            {appleAvailable && (
+              <>
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={28}
+                  style={styles.appleButton}
+                  onPress={async () => {
+                    if (saving) return;
+                    const appleEmail = await emailFromApple();
+                    if (appleEmail) {
+                      setEmail(appleEmail);
+                      finishWithReminders(sun ?? 'full', location, appleEmail, true);
+                    }
+                  }}
+                />
+                <View style={styles.orRow}>
+                  <View style={styles.orLine} />
+                  <Text style={styles.orText}>OR</Text>
+                  <View style={styles.orLine} />
+                </View>
+              </>
+            )}
+            <Text style={styles.inputLabel}>Email address</Text>
             <TextInput
               style={[styles.input, { flex: 0 }]}
               value={email}
@@ -1163,25 +1137,27 @@ export default function OnboardingScreen({
               autoCorrect={false}
               accessibilityLabel="Email address"
             />
-
-            <Text style={styles.emailNote}>
-              We'll send one email to confirm first. Your garden is saved on this phone either way.
-            </Text>
-
-            <View style={styles.spacer} />
+            <View style={{ height: space.md }} />
             <PillButton
-              label="Send me the Sunday email"
-              onPress={() => finish(sun ?? 'full', location, email, true)}
+              label="Continue"
+              onPress={() => finishWithReminders(sun ?? 'full', location, email, true)}
               disabled={!emailValid}
               busy={saving}
             />
             <TouchableOpacity
-              onPress={() => finish(sun ?? 'full', location)}
+              onPress={() => finishWithReminders(sun ?? 'full', location)}
               accessibilityRole="button"
               disabled={saving}
             >
               <Text style={styles.skipText}>{saving ? 'Saving…' : 'Not now'}</Text>
             </TouchableOpacity>
+            {/* The system notification prompt comes up next, so say so. */}
+            {notificationsEnabled ? (
+              <Text style={styles.remindersNote}>
+                Next, your iPhone will ask about garden reminders: a heads-up when your plants need you, never a daily
+                ping.
+              </Text>
+            ) : null}
             <TouchableOpacity
               onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
               accessibilityRole="link"
@@ -1390,6 +1366,19 @@ const styles = StyleSheet.create({
 
   spacer: { flex: 1, minHeight: 8 },
   skipText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.inkSoft, textAlign: 'center', paddingVertical: 16 },
+  appleButton: { width: '100%', height: 56 },
+  remindersNote: {
+    fontFamily: fonts.body,
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: colors.inkSoft,
+    textAlign: 'center',
+    marginBottom: space.md,
+  },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.lg },
+  orLine: { flex: 1, height: 1, backgroundColor: colors.line },
+  orText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1, color: colors.inkSoft },
+  inputLabel: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink, marginBottom: space.sm },
   privacyLink: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: 'underline' },
 
   payoffCard: { backgroundColor: colors.card, borderRadius: 24, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
@@ -1454,24 +1443,7 @@ const styles = StyleSheet.create({
   optionDescription: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
   recapFoot: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
 
-  notifRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 20, padding: 16 },
-  notifTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
-  notifSub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
-  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.line, padding: 3, justifyContent: 'center' },
-  switchOn: { backgroundColor: colors.pine },
-  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card },
-  knobOn: { alignSelf: 'flex-end' },
 
-  trialCard: { backgroundColor: colors.pine, borderRadius: 24, padding: 16, marginTop: 12 },
-  trialHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
-  trialEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: colors.mustard },
-  trialRule: { flex: 1, height: 1, backgroundColor: 'rgba(246,235,221,0.25)' },
-  trialPrice: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPine },
-  trialTitle: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 30, color: colors.onPine, marginBottom: 12 },
-  trialBulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  trialBullet: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.pineFoot },
-  trialCta: { backgroundColor: colors.mustard, borderRadius: radius.pill, paddingVertical: 12, alignItems: 'center' },
-  trialCtaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.ink },
 
   emailNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 12 },
 });

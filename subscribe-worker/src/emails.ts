@@ -289,6 +289,15 @@ ${jobs}${extra}`);
 
 const SEEDLINGS_PHOTO_URL = 'https://gardenwise.io/img/email/seedlings.jpg';
 const SOIL_PHOTO_URL = 'https://gardenwise.io/img/email/soil.jpg';
+// The shopping lists on the site, with the Amazon links. Amazon doesn't
+// allow its affiliate links in email, so the emails point here instead.
+const SEED_PICKS_URL = 'https://gardenwise.io/blog/when-to-start-seeds-indoors.html#what-you-need';
+const SOIL_PICKS_URL = 'https://gardenwise.io/blog/how-to-improve-garden-soil.html#what-to-pick-up';
+
+/** A quiet centered link under a shopping list. */
+function picksLink(href: string): string {
+  return `<div style="text-align:center;padding-top:16px;"><a href="${esc(href)}" style="font-family:${SANS};font-size:16px;font-weight:700;color:${C.pine};text-decoration:underline;">See the ones we'd pick</a></div>`;
+}
 const SOIL_ARTICLE_URL = 'https://gardenwise.io/blog/how-to-improve-garden-soil.html';
 
 function photoCard(src: string, alt: string, inner: string): string {
@@ -368,7 +377,7 @@ export function seedStartEmail(d: SeedStartInput): { subject: string; html: stri
             .join('')}</table>`
         )
       : '';
-  const supplies = `${sectionLabel("What you'll need")}${iconRows(SEED_SUPPLIES)}`;
+  const supplies = `${sectionLabel("What you'll need")}${iconRows(SEED_SUPPLIES)}${picksLink(SEED_PICKS_URL)}`;
   const html = shell(
     `What to get ready, and the start date for each crop.`,
     // Their own dates first, under the photo; the shopping list after.
@@ -384,6 +393,7 @@ export function seedStartEmail(d: SeedStartInput): { subject: string; html: stri
     intro,
     "What you'll need:",
     ...SEED_SUPPLIES.map((s) => `- ${s.title}: ${s.body}`),
+    `See the ones we'd pick: ${SEED_PICKS_URL}`,
     d.crops.length ? `Your seed-starting dates:\n${d.crops.map((c) => `- ${c.name}: ${c.date}`).join('\n')}` : '',
     'How it goes:',
     ...SEED_STEPS.map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
@@ -423,7 +433,7 @@ export function soilEmail(d: SoilInput): { subject: string; html: string; text: 
   const html = shell(
     'Six simple steps, and what to pick up.',
     photoCard(SOIL_PHOTO_URL, 'A handful of rich compost', `${sectionLabel('Six simple steps')}${numberedSteps(SOIL_STEPS)}`) +
-      card(`${sectionLabel('What to pick up')}${iconRows(SOIL_SUPPLIES)}`) +
+      card(`${sectionLabel('What to pick up')}${iconRows(SOIL_SUPPLIES)}${picksLink(SOIL_PICKS_URL)}`) +
       card(
         `<div style="text-align:center;"><div style="font-family:${SERIF};font-size:21px;line-height:28px;color:${C.pine};padding-bottom:20px;">Want the longer version?</div>${button('Read How to improve garden soil', SOIL_ARTICLE_URL)}</div>`,
       ) +
@@ -438,6 +448,7 @@ export function soilEmail(d: SoilInput): { subject: string; html: string; text: 
     ...SOIL_STEPS.map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
     'What to pick up:',
     ...SOIL_SUPPLIES.map((s) => `- ${s.title}: ${s.body}`),
+    `See the ones we'd pick: ${SOIL_PICKS_URL}`,
     `Want the longer version? ${SOIL_ARTICLE_URL}`,
     `Unsubscribe: ${d.unsubscribeUrl}`,
   ].join('\n\n');

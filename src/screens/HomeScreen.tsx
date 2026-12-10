@@ -61,6 +61,7 @@ import { cropPhoto } from '../cropPhotos';
 import { dailyRecipe, isReadyToPick } from '../engines/recipeEngine';
 import { recipePhoto } from '../content/recipePhotos';
 import { OwlMark } from '../components/OwlMark';
+import { TrialCard } from '../components/TrialCard';
 import { useToday } from '../hooks/useToday';
 import { isOutOfSeason, isSeasonOver, seasonNote } from '../engines/seasonFit';
 
@@ -138,6 +139,7 @@ export default function HomeScreen({
   onAddPhotoFor,
   onTakePhotoFor,
   onOpenRecipe,
+  onOpenPaywall,
   activeTab = 'home',
   onTabPress,
 }: {
@@ -157,6 +159,8 @@ export default function HomeScreen({
   onTakePhotoFor?: (crop: CropKey) => void;
   /** Opens a crop's star recipe (the "Cook from your garden" card). */
   onOpenRecipe?: (crop: CropKey) => void;
+  /** The one-time "Try Pro free" card's button. */
+  onOpenPaywall?: () => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }) {
@@ -255,7 +259,15 @@ export default function HomeScreen({
 
   const nextSeed = useMemo(() => nextSeedStep(profile, today), [profile, today]);
   // "Seed season is coming": from three weeks before the first sowing.
-  const seedSeason = useMemo(() => seedSeasonCard(profile, today), [profile, today]);
+  // "Try Pro free": once, after setup, until closed or they go Pro. Seed and
+  // soil cards wait behind it so Home never stacks two cards.
+  const showTrial = !!onOpenPaywall && !profile.isPro && !profile.trialCardDismissed;
+  function dismissTrial() {
+    const updated = { ...profile, trialCardDismissed: true };
+    onProfileChange(updated);
+    saveProfile(updated).catch(() => {});
+  }
+  const seedSeason = useMemo(() => (showTrial ? null : seedSeasonCard(profile, today)), [profile, today, showTrial]);
   function dismissSeedSeason() {
     if (!seedSeason) return;
     const updated = { ...profile, seedSeasonCardDismissed: dateKey(seedSeason.date) };
@@ -507,6 +519,7 @@ export default function HomeScreen({
 
         {error && isOnline ? <Text style={styles.errorText}>{error}</Text> : null}
 
+        {showTrial ? <TrialCard onStart={onOpenPaywall!} onClose={dismissTrial} /> : null}
         {seedSeasonCardEl}
         {soilCardEl}
 
@@ -802,16 +815,19 @@ function WateringRow({
   const trees = waterTasks.filter((t) => t.id.startsWith('treewater-'));
   const title = bed ? 'Water the garden' : soilCheckTitle(trees);
   const sub = bed ? bed.detail : null;
-  const lines = [
-    // Sentence case: "Water blueberries" minus "Water " starts lowercase.
+  const subParts = (sub ?? '').split(' · ').filter(Boolean).map((p) => (p === 'Morning' ? 'In the morning' : p));
+  // Each line is a crop (bold) and what it needs, shown as a bulleted row
+  // so long tips wrap under their own text instead of under the bullet.
+  const lines: { crop: string | null; text: string }[] = [
     // A single berry is already named in the title.
     ...(!bed && trees.length === 1 && title !== 'Check your tree'
-      ? ['Feel the soil, and water if it is dry']
-      : trees.map((t) => `${upperFirst(t.title.replace(/^Water /, ''))}: check the soil, water if dry`)),
+      ? [{ crop: null, text: 'Feel the soil, and water if it is dry' }]
+      : trees.map((t) => ({ crop: upperFirst(t.title.replace(/^Water /, '')), text: 'check the soil, water if dry' }))),
     // Tips for crops in the bed, so only on a day the bed gets watered. They
     // used to land under "Check your trees" too, as if celery were one.
-    ...(bed ? notes.map((n) => `${cropLabel(n.crop)}: ${lowerFirst(n.text)}`) : []),
+    ...(bed ? notes.map((n) => ({ crop: cropLabel(n.crop), text: lowerFirst(n.text) })) : []),
   ];
+  const cropLines = lines.filter((l): l is { crop: string; text: string } => !!l.crop);
   return (
     <TouchableOpacity
       style={[styles.taskCard, styles.waterCard, done && styles.taskCardDone]}
@@ -820,19 +836,44 @@ function WateringRow({
       accessibilityState={{ checked: done }}
       accessibilityLabel={`${title}${sub ? `, ${sub}` : ''}`}
     >
-      <View style={styles.taskMain}>
+      <View style={[styles.taskMain, styles.waterTop]}>
         <IconCircle name="can" size={58} bg={colors.pine} color={colors.onPine} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{title}</Text>
-          {sub ? <Text style={styles.taskDetail}>{sub}</Text> : null}
-          {lines.map((l) => (
-            <Text key={l} style={styles.taskDetail}>
-              {l}
+          {/* Amount and time of day on their own lines, so "Morning" never
+              wraps alone under the gallons. */}
+          {subParts.map((p) => (
+            <Text key={p} style={styles.taskDetail}>
+              {p}
             </Text>
           ))}
+          {lines
+            .filter((l) => !l.crop)
+            .map((l) => (
+              <Text key={l.text} style={styles.taskDetail}>
+                {l.text}
+              </Text>
+            ))}
         </View>
         <CheckCircle done={done} />
       </View>
+      {/* Crop tips run the full width of the card, from the icon's left
+          edge, so most fit on one line. */}
+      {cropLines.length > 0 ? (
+        <View style={styles.waterNotes}>
+          {cropLines.map((l) => (
+            <View key={l.crop} style={styles.waterNoteRow}>
+              <View style={styles.waterNoteBullet}>
+                <View style={styles.waterNoteDot} />
+              </View>
+              <Text style={styles.waterNoteText}>
+                <Text style={styles.waterNoteCrop}>{l.crop}</Text>
+                {`: ${l.text}`}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </TouchableOpacity>
   );
 }
@@ -989,6 +1030,13 @@ const styles = StyleSheet.create({
   taskTitle: { fontFamily: fonts.bodyBold, fontSize: 15.5, lineHeight: 20, color: colors.ink },
   taskTitleDone: { textDecorationLine: 'line-through', color: colors.inkSoft },
   taskDetail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 4 },
+  waterTop: { flex: 0 },
+  waterNotes: { gap: 4 },
+  waterNoteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  waterNoteBullet: { height: 18, justifyContent: 'center' },
+  waterNoteDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: colors.pine },
+  waterNoteText: { flex: 1, minWidth: 0, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft },
+  waterNoteCrop: { fontFamily: fonts.bodyBold, color: colors.ink },
   checkCircle: {
     width: 28,
     height: 28,
