@@ -66,6 +66,40 @@ const RECIPE_PHOTOS: Partial<Record<CropKey, ImageSourcePropType>> = {
   mint: require('../../assets/recipes/mint.jpg'),
 };
 
-export function recipePhoto(crop: CropKey | string): ImageSourcePropType | null {
-  return RECIPE_PHOTOS[crop as CropKey] ?? null;
+
+/** Photos for the extra recipes (moreRecipes.ts), by recipe id. */
+const MORE_PHOTOS: Record<string, ImageSourcePropType> = {
+  'carrots-2': require('../../assets/recipes/carrots-2.jpg'),
+  'carrots-3': require('../../assets/recipes/carrots-3.jpg'),
+  'tomatoes-2': require('../../assets/recipes/tomatoes-2.jpg'),
+  'tomatoes-3': require('../../assets/recipes/tomatoes-3.jpg'),
+  'tomatoes-4': require('../../assets/recipes/tomatoes-4.jpg'),
+  'zucchini-2': require('../../assets/recipes/zucchini-2.jpg'),
+  'zucchini-3': require('../../assets/recipes/zucchini-3.jpg'),
+  'lettuce-2': require('../../assets/recipes/lettuce-2.jpg'),
+  'lettuce-3': require('../../assets/recipes/lettuce-3.jpg'),
+  'cucumbers-2': require('../../assets/recipes/cucumbers-2.jpg'),
+  'cucumbers-3': require('../../assets/recipes/cucumbers-3.jpg'),
+  'kale-2': require('../../assets/recipes/kale-2.jpg'),
+  'kale-3': require('../../assets/recipes/kale-3.jpg'),
+  'strawberries-2': require('../../assets/recipes/strawberries-2.jpg'),
+  'strawberries-3': require('../../assets/recipes/strawberries-3.jpg'),
+  'beans-2': require('../../assets/recipes/beans-2.jpg'),
+  'beans-3': require('../../assets/recipes/beans-3.jpg'),
+  'beans-4': require('../../assets/recipes/beans-4.jpg'),
+  'spinach-2': require('../../assets/recipes/spinach-2.jpg'),
+  'spinach-3': require('../../assets/recipes/spinach-3.jpg'),
+  'chard-2': require('../../assets/recipes/chard-2.jpg'),
+  'broccoli-2': require('../../assets/recipes/broccoli-2.jpg'),
+  'broccoli-3': require('../../assets/recipes/broccoli-3.jpg'),
+  'cabbage-2': require('../../assets/recipes/cabbage-2.jpg'),
+  'cabbage-3': require('../../assets/recipes/cabbage-3.jpg'),
+  'lemon-2': require('../../assets/recipes/lemon-2.jpg'),
+  'cabbage-4': require('../../assets/recipes/cabbage-4.jpg'),
+  'chard-3': require('../../assets/recipes/chard-3.jpg'),
+};
+
+/** A recipe's photo, by recipe id; a crop works too (its star recipe). */
+export function recipePhoto(id: CropKey | string): ImageSourcePropType | null {
+  return MORE_PHOTOS[id] ?? RECIPE_PHOTOS[id as CropKey] ?? null;
 }

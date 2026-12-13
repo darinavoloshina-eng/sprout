@@ -21,30 +21,35 @@ const SUPPLIES: { icon: IconName; title: string; why: string; query: string; asi
     title: 'Compost',
     why: 'The best thing you can add to any soil. It feeds plants slowly, helps sandy soil hold water and helps clay drain.',
     query: 'organic compost for vegetable garden',
+    asin: 'B0F2ZKN619', // Back to the Roots organic compost
   },
   {
     icon: 'pot',
     title: 'Raised bed soil',
     why: 'Only if you are filling a new raised bed. Bagged raised bed mix, or about 60% topsoil and 40% compost.',
     query: 'raised bed soil for vegetables',
+    asin: 'B08FBM56FH', // Espoma raised bed mix
   },
   {
     icon: 'flask',
     title: 'Soil test kit',
     why: "Tells you your soil's pH and what it's missing, so you add only what it needs.",
     query: 'soil test kit ph nitrogen phosphorus potassium',
+    asin: 'B084TSNR79', // MySoil test kit
   },
   {
     icon: 'leaf',
     title: 'Organic all-purpose fertilizer',
     why: 'A balanced, slow-release feed to mix in before planting.',
     query: 'organic all purpose granular fertilizer for vegetables',
+    asin: 'B0034LPWVY', // Jobe's Organics granular all purpose
   },
   {
     icon: 'mulch',
     title: 'Mulch',
     why: 'Straw or shredded leaves on top hold in moisture, keep weeds down and feed the soil as they break down.',
     query: 'straw mulch for vegetable garden',
+    asin: 'B0CMJT15KN', // HealthiStraw GardenStraw
   },
 ];
 

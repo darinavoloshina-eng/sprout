@@ -6,6 +6,7 @@
 // photos live in recipePhotos.ts.
 
 import { CropKey } from '../engines/scheduleEngine';
+import { MORE_RECIPES } from './moreRecipes';
 
 export interface RecipeIngredient {
   text: string;
@@ -14,6 +15,9 @@ export interface RecipeIngredient {
 }
 
 export interface Recipe {
+  /** Only on a crop's extra recipes (moreRecipes.ts), e.g. "tomatoes-2".
+   * A star recipe's id is its crop; use recipeId() rather than this. */
+  id?: string;
   crop: CropKey;
   title: string;
   /** "15 min" */
@@ -1378,6 +1382,27 @@ export const RECIPES: Recipe[] = [
   },
 ];
 
+/** A crop's star recipe. */
 export function recipeFor(crop: CropKey | string): Recipe | null {
   return RECIPES.find((r) => r.crop === crop) ?? null;
+}
+
+/** A recipe's id: its crop for a star recipe, so old links and
+ * notifications that carry a crop still open the right one. */
+export function recipeId(r: Recipe): string {
+  return r.id ?? r.crop;
+}
+
+/** Every recipe for a crop, star first, then its extras. */
+export function recipesFor(crop: CropKey | string): Recipe[] {
+  const star = recipeFor(crop);
+  return star ? [star, ...MORE_RECIPES.filter((r) => r.crop === crop)] : [];
+}
+
+/** Every recipe, stars and extras. */
+export const ALL_RECIPES: Recipe[] = [...RECIPES, ...MORE_RECIPES];
+
+/** A recipe by id, or a crop's star recipe when given a crop. */
+export function recipeById(id: string): Recipe | null {
+  return ALL_RECIPES.find((r) => recipeId(r) === id) ?? null;
 }

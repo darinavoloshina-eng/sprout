@@ -39,7 +39,7 @@ export const CATEGORY_LABEL: Record<TaskCategory, string> = {
 export function categorize(text: string): TaskCategory {
   const t = text.toLowerCase();
   if (/collect seed|save seed/.test(t)) return 'seed';
-  if (/harvest|pick|ripen|\bpull\b/.test(t)) return 'harvest';
+  if (/harvest|pick|ripen|\bpull\b|\bcut your\b/.test(t)) return 'harvest';
   if (/feed|fertiliz/.test(t)) return 'feed';
   if (/prune|pinch|sucker/.test(t)) return 'prune';
   return 'tend';
@@ -65,6 +65,9 @@ export interface DailyTask {
   // The crop this task is about, when it's about one: the task row shows
   // that crop's photo (icon stays the emoji fallback for anything else).
   crop?: CropKey;
+  // Set on the combined "Pick from your garden" task (see mergePickTasks):
+  // one short line per crop, shown as bullets under the title.
+  lines?: { label: string; text: string }[];
 }
 
 /** A generic, unaffiliated Amazon search for an organic fertilizer for
@@ -406,13 +409,13 @@ const SUCCESSION_INFO: Partial<Record<CropKey, SuccessionInfo>> = {
   radishes: { everyWeeks: 2, cutoffWeeksBeforeFrost: 4, note: 'So fast (25-30 days) that a fresh round every couple weeks keeps them coming instead of one big batch all at once.' },
   arugula: { everyWeeks: 2, cutoffWeeksBeforeFrost: 4, note: 'It bolts fast once it matures. A little more every couple of weeks keeps fresh leaves coming.' },
   lettuce: { everyWeeks: 2, cutoffWeeksBeforeFrost: 5, note: 'A fresh sowing every couple weeks means new heads are always coming along as older ones finish.' },
-  spinach: { everyWeeks: 2, cutoffWeeksBeforeFrost: 3, note: 'It bolts fast in warm weather, so sow a little at a time.' },
+  spinach: { everyWeeks: 2, cutoffWeeksBeforeFrost: 3, note: 'Sow a little every couple of weeks for a steady supply.' },
   bokchoy: { everyWeeks: 2, cutoffWeeksBeforeFrost: 5, note: 'Bolts quickly once mature, so a new round every couple weeks keeps a steady supply coming.' },
   turnips: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Fast enough that another sowing every few weeks keeps young, tender roots coming all season.' },
   beets: { everyWeeks: 3, cutoffWeeksBeforeFrost: 6, note: 'Another sowing every few weeks keeps a steady supply of young, tender roots coming.' },
   carrots: { everyWeeks: 3, cutoffWeeksBeforeFrost: 8, note: 'Another sowing every few weeks keeps a continuous supply coming instead of a single big harvest.' },
-  cilantro: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Bolts fast in heat, so sowing a fresh round every few weeks instead of one big batch keeps you in fresh leaves.' },
-  dill: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Bolts in heat, so a fresh round every few weeks keeps leaves coming rather than one batch that flowers all at once.' },
+  cilantro: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Each round flowers before long, so a fresh sowing every few weeks keeps the leaves coming.' },
+  dill: { everyWeeks: 3, cutoffWeeksBeforeFrost: 5, note: 'Each round flowers before long, so a fresh sowing every few weeks keeps the leaves coming.' },
   beans: { everyWeeks: 3, cutoffWeeksBeforeFrost: 9, note: 'Bush beans slow down after their first flush, so another sowing every few weeks keeps a steady harvest through the season.' },
   kohlrabi: { everyWeeks: 3, cutoffWeeksBeforeFrost: 6, note: 'Best harvested small before it turns woody, so another round every few weeks keeps young bulbs coming.' },
   corn: { everyWeeks: 2, cutoffWeeksBeforeFrost: 12, note: 'Each planting ripens all at once, so a few smaller plantings spread out the harvest.' },
@@ -833,11 +836,9 @@ interface TreeWaterInfo {
  * exact plantedDates entry the way succession/feed reminders are — this
  * only needs to know the tree is actually planted (effectiveBucket !==
  * 'w0'), not precisely when, so it works the same whether that was set
- * with "Mark as planted today" or a backdated pill. Deliberately also not
- * bounded by frost dates the way fertilizing is: watering doesn't stop in
- * winter, it just tends to matter less, and this app doesn't model that
- * reduction (it doesn't for the bed's own watering task either — that one
- * runs year-round on a fixed weekly pattern too).
+ * with "Mark as planted today" or a backdated pill. Evergreens (citrus,
+ * avocado, olive) are checked all year; trees that drop their leaves skip
+ * their dormant months (see isDormantTree).
  *
  * Cadence is a reasonable default, not a promise about any specific pot,
  * soil mix, or climate — the honest signal is "check if the top couple
@@ -860,6 +861,40 @@ const TREE_WATER_INFO: Partial<Record<CropKey, TreeWaterInfo>> = {
   blueberries: { everyDays: 3, offset: 2, note: 'Blueberries have shallow roots, so they dry out faster than most plants. Check the top couple of inches of soil and water deeply if it\'s dry.' },
   raspberries: { everyDays: 4, offset: 3, note: 'Raspberries like steady moisture, especially while fruiting. Check the top couple of inches of soil and water deeply if it\'s dry.' },
 };
+
+/** Trees and bushes that drop their leaves for winter. A bare tree uses
+ * almost no water, so it gets no watering reminders while dormant
+ * (TestFlight note 2026-12-11: "Water peach tree... especially while fruit
+ * is growing" on a bare tree in December). Citrus, avocado and olive keep
+ * their leaves, so their reminders run all year. */
+const DECIDUOUS = new Set<CropKey>(['peach', 'apple', 'pear', 'plum', 'cherry', 'figs', 'pomegranate', 'blueberries', 'raspberries']);
+
+/** Days into the "season year", counted from midsummer, so a winter that
+ * spans New Year is one unbroken stretch. "MM-DD" in, 0 to 364 out. */
+function seasonDay(monthDay: string, northern: boolean): number {
+  const [m, d] = monthDay.split('-').map(Number);
+  const day = Math.round((Date.UTC(2001, m - 1, d) - Date.UTC(2001, 0, 1)) / 86400000);
+  const pivot = northern ? 181 : 0; // July 1 in the north, January 1 in the south
+  return (day - pivot + 365) % 365;
+}
+
+/** Whether a leaf-dropping tree is dormant on `date`: from the first fall
+ * frost (or mid-November, whichever comes first, since leaves often drop
+ * before a mild climate's first frost) until the last spring frost (but
+ * never before mid-February, when buds start to wake). Flipped six months
+ * in the southern hemisphere. */
+export function isDormantTree(profile: GardenProfile, crop: CropKey, date: Date): boolean {
+  if (!DECIDUOUS.has(crop)) return false;
+  const frost = profile.frostDates;
+  const northern = frost ? frost.isNorthernHemisphere : (profile.location?.lat ?? 1) >= 0;
+  const md = (m: number, d: number) => `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const today = seasonDay(md(date.getMonth() + 1, date.getDate()), northern);
+  const lateFall = seasonDay(northern ? '11-15' : '05-15', northern);
+  const budWake = seasonDay(northern ? '02-15' : '08-15', northern);
+  const start = frost?.firstFrostMonthDay ? Math.min(seasonDay(frost.firstFrostMonthDay, northern), lateFall) : lateFall;
+  const end = frost?.lastFrostMonthDay ? Math.max(seasonDay(frost.lastFrostMonthDay, northern), budWake) : budWake;
+  return today >= start && today <= end;
+}
 
 function isTreeWaterDay(info: TreeWaterInfo, date: Date): boolean {
   // Counted on the phone's own calendar: dividing the raw timestamp counts
@@ -884,6 +919,7 @@ export function getTreeWateringReminders(profile: GardenProfile, date: Date): Da
     const info = TREE_WATER_INFO[crop];
     if (!info) continue;
     if (effectiveBucket(profile, crop, date) === 'w0') continue;
+    if (isDormantTree(profile, crop, date)) continue;
     if (!isTreeWaterDay(info, date)) continue;
     tasks.push({
       id: `treewater-${crop}-${dateKey(date)}`,
@@ -1241,7 +1277,9 @@ export function getTasksForDate(profile: GardenProfile, date: Date, today: Date 
     const greens = pickGreensTask(profile, date, today);
     if (greens && !isTaskComplete(profile, greens.id)) tasks.push(greens);
   }
-  return tasks;
+  // Same as Home: several picking tasks show as one (and stay hidden once
+  // that one is checked off).
+  return mergePickTasks(tasks, date).filter((t) => !t.id.startsWith(PICK_TASK_PREFIX) || !isTaskComplete(profile, t.id));
 }
 
 // ---- Cold-weather care ---------------------------------------------------
@@ -1363,6 +1401,68 @@ function pickGreensTask(profile: GardenProfile, date: Date, today: Date): DailyT
     detail: 'Take the biggest outer leaves and leave the center to keep growing. Regular picking keeps new leaves coming all winter.',
     category: 'harvest',
   };
+}
+
+// ---- One card for picking ------------------------------------------------
+// A crop's "ready to pick" alert and the weekly greens task are all the
+// same job: go out and pick. Shown separately they read as overlapping
+// ("Harvest the lettuce" next to "Pick your kale, chard and collards"), so
+// when more than one is due they become one task with a line per crop.
+
+// Short versions of each crop's picking advice, for those lines.
+const PICK_LINE: Partial<Record<CropKey, string>> = {
+  broccoli: 'cut the main head while the buds are tight and green',
+  lettuce: 'pick the outer leaves, or cut the whole head',
+  strawberries: 'pick the berries once they turn fully red',
+  peas: 'pick the pods once they fill out',
+  beans: 'pick the pods before they get tough',
+  zucchini: 'pick them small, before they get big and tough',
+  cucumbers: 'look under the leaves for ones ready to pick',
+  okra: 'pick the pods while they are small',
+  kohlrabi: 'pick while the bulb is still small',
+  tomatillos: 'pick once the husks start to split',
+};
+
+function isPickTask(t: DailyTask): boolean {
+  if (t.id.startsWith('pickgreens-')) return true;
+  return t.id.startsWith('alert-') && t.category === 'harvest' && !!t.crop;
+}
+
+function pickLine(t: DailyTask): { label: string; text: string } {
+  if (t.id.startsWith('pickgreens-')) {
+    const crops = t.title.replace(/^Pick your /, '');
+    return { label: crops.charAt(0).toUpperCase() + crops.slice(1), text: 'take the biggest outer leaves' };
+  }
+  const crop = t.crop!;
+  if (/give it shade/.test(t.title)) return { label: cropLabel(crop), text: 'pick soon or give it shade, the heat can make it bolt' };
+  const first = t.detail.split(/(?<=\.)\s/)[0].replace(/\.$/, '');
+  return { label: cropLabel(crop), text: PICK_LINE[crop] ?? first.charAt(0).toLowerCase() + first.slice(1) };
+}
+
+export const PICK_TASK_PREFIX = 'pick-';
+
+/** Two or more picking tasks on one day become a single "Pick from your
+ * garden" task, in the place of the first one. One alone is left as is. */
+export function mergePickTasks(tasks: DailyTask[], date: Date): DailyTask[] {
+  // A green with a heat warning doesn't also need its everyday picking tip.
+  const shaded = new Set(tasks.filter((t) => isPickTask(t) && /give it shade/.test(t.title)).map((t) => t.crop));
+  tasks = tasks.filter((t) => !(isPickTask(t) && shaded.has(t.crop) && !/give it shade/.test(t.title)));
+  const picks = tasks.filter(isPickTask);
+  if (picks.length < 2) return tasks;
+  const lines = picks.map(pickLine);
+  const merged: DailyTask = {
+    id: `${PICK_TASK_PREFIX}${dateKey(date)}`,
+    icon: '🥬',
+    iconBg: colors.selectedBg,
+    title: 'Pick from your garden',
+    detail: lines.map((l) => `${l.label}: ${l.text}`).join(' · '),
+    category: 'harvest',
+    lines,
+  };
+  const at = tasks.indexOf(picks[0]);
+  const rest = tasks.filter((t) => !isPickTask(t));
+  rest.splice(tasks.slice(0, at).filter((t) => !isPickTask(t)).length, 0, merged);
+  return rest;
 }
 
 // ---- Seed starting -------------------------------------------------------
@@ -1710,7 +1810,7 @@ export function getTodayTasks(profile: GardenProfile, today: Date = new Date()):
     const greens = pickGreensTask(profile, today, today);
     if (greens) tasks.push(greens);
   }
-  return tasks;
+  return mergePickTasks(tasks, today);
 }
 
 export function isTaskComplete(profile: GardenProfile, taskId: string): string | null {

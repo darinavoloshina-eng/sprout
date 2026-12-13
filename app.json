@@ -2,7 +2,7 @@
   "expo": {
     "name": "GardenWise",
     "slug": "gardenwise",
-    "version": "1.1.7",
+    "version": "1.1.8",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
@@ -10,9 +10,10 @@
       "bundleIdentifier": "io.gardenwise.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "NSLocationWhenInUseUsageDescription": "GardenWise uses your location to fetch local rainfall and temperature so your watering schedule matches your garden. You can type your address instead."
       },
-      "buildNumber": "50",
+      "buildNumber": "51",
       "usesAppleSignIn": true
     },
     "plugins": [

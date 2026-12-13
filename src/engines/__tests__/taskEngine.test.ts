@@ -1214,6 +1214,37 @@ describe('bedCrops (trees excluded from the bed watering schedule)', () => {
 });
 
 describe('getTreeWateringReminders', () => {
+  const frost = (last: string, first: string | null, north = true) =>
+    ({ lastFrostMonthDay: last, firstFrostMonthDay: first, isNorthernHemisphere: north, fetchedAt: '2026-01-01' });
+  const days = (y: number, m: number, n: number) => Array.from({ length: n }, (_, i) => new Date(y, m, 1 + i));
+  const peachTasks = (profile: any, list: Date[]) => list.flatMap((d) => getTreeWateringReminders(profile, d)).filter((t) => t.crop === 'peach');
+
+  it('skips a bare peach tree in winter, but still waters citrus', () => {
+    const profile = makeProfile({ crops: ['peach', 'lemon'], plantedWeeks: { peach: 'y2', lemon: 'y2' }, frostDates: frost('02-20', '12-01') });
+    const dec = days(2026, 11, 14);
+    expect(peachTasks(profile, dec)).toEqual([]);
+    expect(dec.some((d) => getTreeWateringReminders(profile, d).some((t) => t.crop === 'lemon'))).toBe(true);
+  });
+
+  it('treats mid-November on as dormant even where the first frost comes later', () => {
+    const profile = makeProfile({ crops: ['peach'], plantedWeeks: { peach: 'y2' }, frostDates: frost('01-20', '12-28') });
+    expect(peachTasks(profile, days(2026, 11, 14))).toEqual([]);
+    expect(peachTasks(profile, days(2027, 0, 31))).toEqual([]);
+  });
+
+  it('waters the peach again from spring through fall', () => {
+    const profile = makeProfile({ crops: ['peach'], plantedWeeks: { peach: 'y2' }, frostDates: frost('03-10', '11-20') });
+    expect(peachTasks(profile, days(2026, 3, 10)).length).toBeGreaterThan(0);
+    expect(peachTasks(profile, days(2026, 6, 10)).length).toBeGreaterThan(0);
+    expect(peachTasks(profile, days(2026, 9, 10)).length).toBeGreaterThan(0);
+  });
+
+  it('flips the dormant season in the southern hemisphere', () => {
+    const profile = makeProfile({ crops: ['peach'], plantedWeeks: { peach: 'y2' }, frostDates: frost('09-01', '05-20', false) });
+    expect(peachTasks(profile, days(2026, 6, 14))).toEqual([]);
+    expect(peachTasks(profile, days(2026, 11, 14)).length).toBeGreaterThan(0);
+  });
+
   it('is empty for a crop with no tree-watering data (e.g. tomatoes)', () => {
     const profile = makeProfile({ crops: ['tomatoes'], plantedWeeks: { tomatoes: 'w8' }, isPro: true });
     expect(getTreeWateringReminders(profile, new Date(2024, 0, 3))).toEqual([]);

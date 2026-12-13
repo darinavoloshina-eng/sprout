@@ -84,3 +84,81 @@ describe('weekly greens picking', () => {
     expect(find(getTodayTasks(justPlanted, SAT), 'pickgreens-')).toHaveLength(0);
   });
 });
+
+describe('one card for picking', () => {
+  const withLettuce = () =>
+    makeProfile({
+      crops: ['collards', 'chard', 'lettuce', 'broccoli'],
+      plantedWeeks: { collards: 'w8', chard: 'w8', lettuce: 'w8', broccoli: 'w8' },
+      plantedDates: { collards: NOV_1, chard: NOV_1, lettuce: new Date(2026, 9, 1).toISOString(), broccoli: new Date(2026, 8, 1).toISOString() },
+    });
+
+  it('folds the crop harvest alerts and the greens task into one task with a line each', () => {
+    const tasks = getTodayTasks(withLettuce(), SAT) as any[];
+    const picks = find(tasks, 'pick-') as any[];
+    expect(picks).toHaveLength(1);
+    expect(picks[0].title).toBe('Pick from your garden');
+    expect(picks[0].lines.map((l: any) => l.label)).toEqual(expect.arrayContaining(['Lettuce', 'Broccoli', 'Chard and collard greens']));
+    expect(find(tasks, 'pickgreens-')).toHaveLength(0);
+    expect(tasks.some((t) => t.id.startsWith('alert-') && t.category === 'harvest')).toBe(false);
+  });
+
+  it('leaves a single picking task as it is', () => {
+    const tasks = getTodayTasks(withLettuce(), WED) as any[];
+    // Wednesday: no greens task, but lettuce and broccoli are both ready.
+    expect(find(tasks, 'pick-')).toHaveLength(1);
+    const onlyLettuce = makeProfile({ crops: ['lettuce'], plantedWeeks: { lettuce: 'w8' }, plantedDates: { lettuce: new Date(2026, 9, 1).toISOString() } });
+    const t = getTodayTasks(onlyLettuce, WED);
+    expect(find(t, 'pick-')).toHaveLength(0);
+    expect(t.find((x) => x.id.startsWith('alert-lettuce-'))?.title).toBe('Pick your lettuce');
+  });
+
+  it("never mentions warm weather in winter's lettuce tip", () => {
+    const t = getTodayTasks(makeProfile({ crops: ['lettuce'], plantedWeeks: { lettuce: 'w8' }, plantedDates: { lettuce: new Date(2026, 9, 1).toISOString() } }), WED);
+    expect(t.find((x) => x.id.startsWith('alert-lettuce-'))?.detail).not.toMatch(/warm/);
+  });
+
+  it('drops off the calendar once checked', () => {
+    const p = withLettuce();
+    const id = find(getTasksForDate(p, SAT, SAT), 'pick-')[0].id;
+    const done = { ...p, taskCompletions: { [id]: SAT.toISOString() } };
+    expect(find(getTasksForDate(done, SAT, SAT), 'pick-')).toHaveLength(0);
+  });
+});
+
+describe('no warm-weather talk in winter', () => {
+  const greens = ['lettuce', 'spinach', 'arugula', 'bokchoy', 'cilantro', 'dill'] as const;
+  const winterGreens = (w: WeatherSnapshot, bucket: 'w4' | 'w8') =>
+    makeProfile({
+      crops: [...greens],
+      plantedWeeks: Object.fromEntries(greens.map((c) => [c, bucket])) as any,
+      plantedDates: {},
+      weather: w,
+    });
+
+  it('keeps heat, warm spells and bolting out of every task on a cold day', () => {
+    for (const bucket of ['w4', 'w8'] as const) {
+      for (const day of [SAT, WED]) {
+        for (const t of getTodayTasks(winterGreens(weather(30), bucket), day) as any[]) {
+          const text = [t.title, t.detail, ...(t.lines ?? []).map((l: any) => l.text)].join(' ');
+          expect(text).not.toMatch(/warm|heat|hot\b|summer|bolt/i);
+        }
+      }
+    }
+  });
+
+  it('still warns about bolting when the forecast is hot', () => {
+    const hot = { ...weather(60), forecastMaxTempF: 88 };
+    const p = makeProfile({ crops: ['spinach'], plantedWeeks: { spinach: 'w8' }, plantedDates: {}, weather: hot });
+    const tasks = getTodayTasks(p, WED);
+    expect(tasks.some((t) => t.title === 'Pick your spinach soon or give it shade' && /88°F/.test(t.detail))).toBe(true);
+  });
+
+  it('puts the heat warning on the combined pick card', () => {
+    const hot = { ...weather(60), forecastMaxTempF: 88 };
+    const p = makeProfile({ crops: ['lettuce', 'spinach'], plantedWeeks: { lettuce: 'w8', spinach: 'w8' }, plantedDates: {}, weather: hot });
+    const [card] = find(getTodayTasks(p, WED), 'pick-') as any[];
+    expect(card.lines).toHaveLength(2);
+    expect(card.lines.every((l: any) => /give it shade/.test(l.text))).toBe(true);
+  });
+});

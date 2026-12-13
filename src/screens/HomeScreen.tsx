@@ -60,6 +60,7 @@ import { IconName, LineIcon } from '../components/icons';
 import { cropPhoto } from '../cropPhotos';
 import { dailyRecipe, isReadyToPick } from '../engines/recipeEngine';
 import { recipePhoto } from '../content/recipePhotos';
+import { recipeId } from '../content/recipes';
 import { OwlMark } from '../components/OwlMark';
 import { TrialCard } from '../components/TrialCard';
 import { useToday } from '../hooks/useToday';
@@ -158,7 +159,8 @@ export default function HomeScreen({
    * then shows the crop's page. */
   onTakePhotoFor?: (crop: CropKey) => void;
   /** Opens a crop's star recipe (the "Cook from your garden" card). */
-  onOpenRecipe?: (crop: CropKey) => void;
+  /** Takes a recipe id (a crop for its star recipe). */
+  onOpenRecipe?: (id: string) => void;
   /** The one-time "Try Pro free" card's button. */
   onOpenPaywall?: () => void;
   activeTab?: TabKey;
@@ -341,7 +343,7 @@ export default function HomeScreen({
   const coldLeft = coldShown.filter((t) => !isTaskComplete(profile, t.id)).length + (waterItems && !waterDone ? 1 : 0);
   // "Cook from your garden": today's star recipe (same all day, new each day).
   const todaysRecipe = useMemo(() => dailyRecipe(profile, today), [profile, today]);
-  const todaysRecipePhoto = todaysRecipe ? recipePhoto(todaysRecipe.crop) : null;
+  const todaysRecipePhoto = todaysRecipe ? recipePhoto(recipeId(todaysRecipe)) : null;
 
   const units: UnitSystem = profile.units ?? 'imperial';
 
@@ -659,7 +661,7 @@ export default function HomeScreen({
         {todaysRecipe && onOpenRecipe ? (
           <TouchableOpacity
             style={styles.recipeCard}
-            onPress={() => onOpenRecipe(todaysRecipe.crop)}
+            onPress={() => onOpenRecipe(recipeId(todaysRecipe))}
             accessibilityRole="button"
             accessibilityLabel={`Cook from your garden: ${todaysRecipe.title}, ${todaysRecipe.time}`}
           >
@@ -910,14 +912,18 @@ function TaskRow({
   onOpenSoilGuide?: () => void;
 }) {
   const done = !!completedAt;
+  // The combined picking task: a line per crop under the title, laid out
+  // like the watering card's crop tips.
+  const lines = !done && task.lines?.length ? task.lines : null;
   return (
     <TouchableOpacity
-      style={[styles.taskCard, done && styles.taskCardDone]}
+      style={[styles.taskCard, lines && styles.waterCard, done && styles.taskCardDone]}
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
+      accessibilityLabel={lines ? `${task.title}. ${task.detail}` : undefined}
     >
-      <View style={styles.taskMain}>
+      <View style={[styles.taskMain, lines && styles.waterTop]}>
         <TaskThumb task={task} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.taskTitle, done && styles.taskTitleDone]}>{task.title}</Text>
@@ -929,7 +935,7 @@ function TaskRow({
                 minute: '2-digit',
               })}
             </Text>
-          ) : (
+          ) : lines ? null : (
             <Text style={styles.taskDetail}>{task.detail}</Text>
           )}
           {!done && task.buyUrl ? (
@@ -958,6 +964,21 @@ function TaskRow({
         </View>
         <CheckCircle done={done} />
       </View>
+      {lines ? (
+        <View style={styles.waterNotes}>
+          {lines.map((l) => (
+            <View key={l.label} style={styles.waterNoteRow}>
+              <View style={styles.waterNoteBullet}>
+                <View style={styles.waterNoteDot} />
+              </View>
+              <Text style={styles.waterNoteText}>
+                <Text style={styles.waterNoteCrop}>{l.label}</Text>
+                {`: ${l.text}`}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </TouchableOpacity>
   );
 }

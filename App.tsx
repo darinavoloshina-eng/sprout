@@ -10,7 +10,7 @@ import SplashScreen, { SplashFadeOut } from './src/screens/SplashScreen';
 import RecipeScreen from './src/screens/RecipeScreen';
 import { formatDollars, pickValue } from './src/engines/kitchenEngine';
 import NicePickScreen from './src/screens/NicePickScreen';
-import { recipeFor } from './src/content/recipes';
+import { recipeById, recipeFor } from './src/content/recipes';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import TriageScreen from './src/screens/TriageScreen';
@@ -269,12 +269,13 @@ export default function App() {
   // PlantDetailScreen's onDiagnose), so it starts on that crop and Back
   // returns there; null means it was opened from Home.
   const [triageCrop, setTriageCrop] = useState<CropKey | null>(null);
-  // The recipe page's crop, and where it was opened from so Back returns there.
-  const [recipeCrop, setRecipeCrop] = useState<CropKey | null>(null);
+  // The recipe page's recipe id (a crop for its star recipe), and where it
+  // was opened from so Back returns there.
+  const [recipeCrop, setRecipeCrop] = useState<string | null>(null);
   const [recipeFrom, setRecipeFrom] = useState<'home' | 'plant' | 'nicePick' | 'log'>('home');
   // The pick just saved, for the "Nice pick!" screen.
   const [nicePickId, setNicePickId] = useState<string | null>(null);
-  function openRecipe(crop: CropKey, from: 'home' | 'plant' | 'nicePick' | 'log') {
+  function openRecipe(crop: string, from: 'home' | 'plant' | 'nicePick' | 'log') {
     setRecipeCrop(crop);
     setRecipeFrom(from);
     setScreen('recipe');
@@ -781,9 +782,9 @@ export default function App() {
         />
       )}
 
-      {screen === 'recipe' && recipeCrop && recipeFor(recipeCrop) && (
+      {screen === 'recipe' && recipeCrop && recipeById(recipeCrop) && (
         <RecipeScreen
-          recipe={recipeFor(recipeCrop)!}
+          recipe={recipeById(recipeCrop)!}
           backLabel={
             recipeFrom === 'plant' && selectedCrop
               ? `Back to ${cropLabel(selectedCrop)}`

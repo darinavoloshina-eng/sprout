@@ -55,6 +55,16 @@ interface StageEntry {
 // the user's frost date, not generic post-planting care). Left in place
 // only because trimming them would mean loosening this table's type from
 // a full per-bucket Record to a Partial one, for no real benefit.
+// Cool-season greens that bolt in hot weather, with their names for a sentence.
+const BOLTS_IN_HEAT: Partial<Record<CropKey, string>> = {
+  lettuce: 'lettuce',
+  spinach: 'spinach',
+  arugula: 'arugula',
+  bokchoy: 'bok choy',
+  cilantro: 'cilantro',
+  dill: 'dill',
+};
+
 const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> = {
   tomatoes: {
     w0: { headline: 'Establishing roots', detail: 'Keep soil evenly moist and hold off on heavy feeding until new growth kicks in.', severity: 'low' },
@@ -72,7 +82,7 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Seedling stage', detail: 'Keep consistently moist and thin crowded seedlings for airflow.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Growth should be picking up. Keep an eye on moisture since shallow roots dry out fast.', severity: 'low' },
     w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up.', severity: 'fyi' },
-    w8: { headline: 'Harvest the lettuce soon', detail: 'Older lettuce bolts (turns bitter, goes to seed), faster in warm weather, worth harvesting sooner rather than later.', severity: 'soon' },
+    w8: { headline: 'Pick your lettuce', detail: 'Pick the outer leaves as you need them, or cut the whole head at the base.', severity: 'soon' },
   },
   carrots: {
     w0: { headline: 'Germinating', detail: 'Carrot seeds are slow and finicky. Keep the soil surface consistently moist until you see sprouts.', severity: 'low' },
@@ -90,7 +100,7 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Germinating', detail: 'Keep soil warm and consistently moist while it germinates.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Pinch the growing tips to encourage bushier growth.', severity: 'low' },
     w4: { headline: 'Ready to harvest', detail: 'Snip from the top regularly. That keeps it productive and delays flowering.', severity: 'fyi' },
-    w8: { headline: 'Pinch off any flower spikes', detail: 'Pinch off flower spikes right away or the leaves turn bitter.', severity: 'soon' },
+    w8: { headline: 'Pinch the flowers off your basil', detail: 'Pinch off flower spikes right away or the leaves turn bitter.', severity: 'soon' },
   },
   potatoes: {
     w0: { headline: 'Sprouting', detail: 'Keep soil moist and hill soil around stems as they emerge.', severity: 'low' },
@@ -108,12 +118,12 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Establishing', detail: 'Keep crowns moist but not waterlogged.', severity: 'low' },
     w2: { headline: 'Runners & leaves', detail: 'Remove early runners so the plant focuses energy on itself.', severity: 'low' },
     w4: { headline: 'Water consistently through flowering', detail: 'Keep watering consistent. This sets fruit size.', severity: 'soon' },
-    w8: { headline: 'Check for ripe berries to pick', detail: 'Pick every couple of days once berries redden. Shallow roots dry out fast.', severity: 'soon' },
+    w8: { headline: 'Pick your ripe strawberries', detail: 'Pick every couple of days once berries redden. Shallow roots dry out fast.', severity: 'soon' },
   },
   squash: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while roots take hold.', severity: 'low' },
     w2: { headline: 'Water consistently and watch for pollinators', detail: 'Plants sprawl quickly now. Keep watering consistent to support rapid growth, and watch for pollinators once flowers open.', severity: 'soon' },
-    w4: { headline: 'Check flowers for pollinator activity', detail: 'Watch for both male and female flowers. Bees need to be around for fruit to set.', severity: 'soon' },
+    w4: { headline: 'Check your squash flowers for bees', detail: 'Watch for both male and female flowers. Bees need to be around for fruit to set.', severity: 'soon' },
     w8: { headline: 'Fruiting', detail: 'Harvest summer squash small and often to keep the plant producing.', severity: 'fyi' },
   },
   corn: {
@@ -132,19 +142,19 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Establishing', detail: 'Keep soil evenly moist while roots establish.', severity: 'low' },
     w2: { headline: 'Vegetative growth', detail: 'Consistent watering now builds the leaf growth the head will draw on.', severity: 'low' },
     w4: { headline: 'Keep the soil consistently moist', detail: 'Do not let it dry out. Water stress now causes small or loose heads.', severity: 'soon' },
-    w8: { headline: 'Harvest before the head starts to yellow', detail: 'Harvest the center head while buds are still tight, before any yellow shows.', severity: 'soon' },
+    w8: { headline: 'Cut your broccoli before it turns yellow', detail: 'Cut the main head with a knife while the buds are still tight and green, before any yellow shows. Smaller side shoots will keep coming after.', severity: 'soon' },
   },
   cauliflower: {
     w0: { headline: 'Establishing', detail: 'Keep soil evenly moist while roots establish.', severity: 'low' },
     w2: { headline: 'Vegetative growth', detail: 'Consistent watering supports steady, unchecked growth.', severity: 'low' },
     w4: { headline: 'Keep watering even', detail: 'Keep watering even. Any check in growth causes small or bitter heads.', severity: 'soon' },
-    w8: { headline: 'Tie outer leaves over the head', detail: 'Once the head is visible, tie outer leaves over it to keep it white, then harvest once it is 6-8 inches across and still tight, before it starts to loosen.', severity: 'soon' },
+    w8: { headline: 'Tie leaves over your cauliflower', detail: 'Once the head is visible, tie outer leaves over it to keep it white, then harvest once it is 6-8 inches across and still tight, before it starts to loosen.', severity: 'soon' },
   },
   cabbage: {
     w0: { headline: 'Establishing', detail: 'Keep soil evenly moist while roots establish.', severity: 'low' },
     w2: { headline: 'Vegetative growth', detail: 'Consistent watering now builds the leaf growth the head will draw on.', severity: 'low' },
     w4: { headline: 'Keep watering steady, no dry spells', detail: 'Keep watering steady. Splits happen when dry spells are followed by heavy watering.', severity: 'soon' },
-    w8: { headline: 'Check heads for firmness', detail: 'Heads are ready to harvest once firm to a gentle squeeze.', severity: 'soon' },
+    w8: { headline: 'Squeeze your cabbage to see if it is ready', detail: 'Heads are ready to harvest once firm to a gentle squeeze.', severity: 'soon' },
   },
   kale: {
     w0: { headline: 'Seedling stage', detail: 'Keep soil consistently moist while seedlings establish.', severity: 'low' },
@@ -155,8 +165,8 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
   spinach: {
     w0: { headline: 'Seedling stage', detail: 'Keep soil consistently moist until you see sprouts.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Thin crowded seedlings for airflow and room to size up.', severity: 'low' },
-    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up. A warm spell can make it bolt, so pick sooner if one comes.', severity: 'fyi' },
-    w8: { headline: 'Harvest the spinach soon', detail: 'Harvest soon. Older spinach turns bitter and bolts once heat sets in.', severity: 'soon' },
+    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up.', severity: 'fyi' },
+    w8: { headline: 'Pick your spinach', detail: 'Pick the outer leaves as you need them, or cut the whole plant at the base.', severity: 'soon' },
   },
   chard: {
     w0: { headline: 'Seedling stage', detail: 'Keep soil consistently moist while seedlings establish.', severity: 'low' },
@@ -186,24 +196,24 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Germinating', detail: 'Keep the soil surface consistently moist until you see sprouts.', severity: 'low' },
     w2: { headline: 'Vining', detail: 'Give vines something to climb. Consistent watering supports steady growth.', severity: 'low' },
     w4: { headline: 'Keep watering even through flowering', detail: 'Keep watering even as flowers appear; dry spells now reduce pod set.', severity: 'soon' },
-    w8: { headline: 'Pick pods that have filled out', detail: 'Pick every day or two once pods fill out. Regular picking keeps more coming.', severity: 'soon' },
+    w8: { headline: 'Pick your peas once the pods fill out', detail: 'Pick every day or two once pods fill out. Regular picking keeps more coming.', severity: 'soon' },
   },
   beans: {
     w0: { headline: 'Establishing', detail: 'Keep soil evenly moist. Seeds can rot in waterlogged soil.', severity: 'low' },
     w2: { headline: 'Vegetative growth', detail: 'Consistent watering now supports strong growth before flowering.', severity: 'low' },
     w4: { headline: 'Keep watering steady through flowering', detail: 'Keep watering steady as flowers appear; dry spells now reduce pod set.', severity: 'soon' },
-    w8: { headline: 'Pick pods before they toughen', detail: 'Pick regularly once pods fill out. Beans left too long turn tough and stringy.', severity: 'soon' },
+    w8: { headline: 'Pick your green beans before they get tough', detail: 'Pick regularly once pods fill out. Beans left too long turn tough and stringy.', severity: 'soon' },
   },
   zucchini: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while roots take hold.', severity: 'low' },
     w2: { headline: 'Water consistently and watch for pollinators', detail: 'Plants sprawl quickly now. Keep watering consistent, and watch for pollinators once flowers open.', severity: 'soon' },
-    w4: { headline: 'Check flowers for pollinator activity', detail: 'Watch for both male and female flowers. Bees need to be around for fruit to set.', severity: 'soon' },
+    w4: { headline: 'Check your zucchini flowers for bees', detail: 'Watch for both male and female flowers. Bees need to be around for fruit to set.', severity: 'soon' },
     w8: { headline: 'Check daily for zucchini ready to pick', detail: 'Check daily once it starts. Size doubles fast and oversized ones turn tough.', severity: 'soon' },
   },
   pumpkin: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while roots take hold.', severity: 'low' },
-    w2: { headline: 'Give the vines room to sprawl', detail: 'Plants sprawl quickly now. Give vines plenty of room.', severity: 'soon' },
-    w4: { headline: 'Check flowers for pollinator activity', detail: 'Watch for both male and female flowers. Bees need to be around for fruit to set.', severity: 'soon' },
+    w2: { headline: 'Give your pumpkin vines room to spread', detail: 'Plants sprawl quickly now. Give vines plenty of room.', severity: 'soon' },
+    w4: { headline: 'Check your pumpkin flowers for bees', detail: 'Watch for both male and female flowers. Bees need to be around for fruit to set.', severity: 'soon' },
     w8: { headline: 'Fruiting, sizing up', detail: 'Let fruit fully color and the vine start to die back before harvesting.', severity: 'fyi' },
   },
   eggplant: {
@@ -240,7 +250,7 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Establishing', detail: 'Keep soil moist until seedlings are up; okra likes it warm.', severity: 'low' },
     w2: { headline: 'Vegetative growth', detail: 'Consistent watering now supports strong growth before flowering.', severity: 'low' },
     w4: { headline: 'Keep watering steady through flowering', detail: 'Keep watering steady as flowers appear.', severity: 'soon' },
-    w8: { headline: 'Pick pods while young and tender', detail: 'Pick pods every day or two while young and tender; overgrown pods turn woody.', severity: 'soon' },
+    w8: { headline: 'Pick your okra while the pods are small', detail: 'Pick pods every day or two while young and tender; overgrown pods turn woody.', severity: 'soon' },
   },
   sweetpotatoes: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while slips establish.', severity: 'low' },
@@ -258,12 +268,12 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Germinating', detail: 'Keep soil consistently moist while seedlings establish.', severity: 'low' },
     w2: { headline: 'Bulb forming', detail: 'Consistent watering now supports the bulb starting to swell above the soil.', severity: 'low' },
     w4: { headline: 'Bulb sizing up', detail: 'Keep watering even as the bulb sizes up.', severity: 'fyi' },
-    w8: { headline: 'Harvest while the bulb is still small', detail: 'Harvest while the bulb is still small and tender; oversized ones turn woody.', severity: 'soon' },
+    w8: { headline: 'Pick your kohlrabi while it is still small', detail: 'Harvest while the bulb is still small and tender; oversized ones turn woody.', severity: 'soon' },
   },
   arugula: {
     w0: { headline: 'Seedling stage', detail: 'Keep soil consistently moist until you see sprouts.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Thin crowded seedlings for airflow and room to fill out.', severity: 'low' },
-    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up. A warm spell can make it bolt, so pick sooner if one comes.', severity: 'fyi' },
+    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up.', severity: 'fyi' },
     w8: { headline: 'Harvest the arugula soon', detail: 'Harvest soon. It turns sharp and peppery once it starts to bolt.', severity: 'soon' },
   },
   collards: {
@@ -275,13 +285,13 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
   bokchoy: {
     w0: { headline: 'Seedling stage', detail: 'Keep soil consistently moist until you see sprouts.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Thin crowded seedlings for airflow and room to fill out.', severity: 'low' },
-    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up. A warm spell can make it bolt, so pick sooner if one comes.', severity: 'fyi' },
+    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up.', severity: 'fyi' },
     w8: { headline: 'Harvest the bok choy soon', detail: 'Harvest soon. It turns bitter fast once it starts to bolt.', severity: 'soon' },
   },
   cilantro: {
     w0: { headline: 'Germinating', detail: 'Keep soil consistently moist until you see sprouts.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Thin crowded seedlings for airflow.', severity: 'low' },
-    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up. A warm spell can make it bolt, so pick sooner if one comes.', severity: 'fyi' },
+    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up.', severity: 'fyi' },
     w8: { headline: 'Harvest the cilantro soon', detail: 'Harvest soon. Once it bolts, leaves turn bitter, save the flowers for coriander seed.', severity: 'soon' },
   },
   parsley: {
@@ -317,7 +327,7 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
   dill: {
     w0: { headline: 'Germinating', detail: 'Keep soil consistently moist until you see sprouts.', severity: 'low' },
     w2: { headline: 'Leafing out', detail: 'Thin crowded seedlings for airflow.', severity: 'low' },
-    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up. A warm spell can make it bolt, so pick sooner if one comes.', severity: 'fyi' },
+    w4: { headline: 'Near harvest size', detail: 'Nearly ready: check every couple of days and pick as it sizes up.', severity: 'fyi' },
     w8: { headline: 'Harvest the dill soon', detail: 'Harvest soon. Once it flowers, leaves turn sparse, save the heads for seed.', severity: 'soon' },
   },
   chives: {
@@ -334,14 +344,14 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
   },
   watermelon: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while roots take hold.', severity: 'low' },
-    w2: { headline: 'Give the vines room to sprawl', detail: 'Plants sprawl quickly now. Give vines plenty of room.', severity: 'soon' },
-    w4: { headline: 'Watch for flowers and pollinator activity', detail: 'Watch for flowers. Bees need to be around for fruit to set.', severity: 'soon' },
+    w2: { headline: 'Give your watermelon vines room to spread', detail: 'Plants sprawl quickly now. Give vines plenty of room.', severity: 'soon' },
+    w4: { headline: 'Check your watermelon flowers for bees', detail: 'Watch for flowers. Bees need to be around for fruit to set.', severity: 'soon' },
     w8: { headline: 'Fruiting, sizing up', detail: 'Check the tendril nearest the fruit; it browning and drying is a ripeness cue.', severity: 'fyi' },
   },
   cantaloupe: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while roots take hold.', severity: 'low' },
-    w2: { headline: 'Give the vines room to sprawl', detail: 'Plants sprawl quickly now. Give vines plenty of room.', severity: 'soon' },
-    w4: { headline: 'Watch for flowers and pollinator activity', detail: 'Watch for flowers. Bees need to be around for fruit to set.', severity: 'soon' },
+    w2: { headline: 'Give your cantaloupe vines room to spread', detail: 'Plants sprawl quickly now. Give vines plenty of room.', severity: 'soon' },
+    w4: { headline: 'Check your cantaloupe flowers for bees', detail: 'Watch for flowers. Bees need to be around for fruit to set.', severity: 'soon' },
     w8: { headline: 'Fruiting, ripening', detail: 'A ripe melon slips easily from the vine with gentle pressure.', severity: 'fyi' },
   },
   blueberries: {
@@ -462,7 +472,7 @@ const STAGE_TABLE: Partial<Record<CropKey, Record<PlantedBucket, StageEntry>>> =
     w0: { headline: 'Establishing roots', detail: 'Keep soil evenly moist and hold off on heavy feeding until new growth kicks in.', severity: 'low' },
     w2: { headline: 'Vegetative growth', detail: 'Plants sprawl fast. A cage or stake now keeps fruit off the ground later.', severity: 'low' },
     w4: { headline: 'Flowering & fruit set', detail: 'Fruit forms inside papery husks. Keep watering steady while the husks fill out.', severity: 'fyi' },
-    w8: { headline: 'Pick when the husks split', detail: 'Pick once the fruit fills its husk and the husk starts to split or turn tan. Check every few days.', severity: 'soon' },
+    w8: { headline: 'Pick your tomatillos when the husks split', detail: 'Pick once the fruit fills its husk and the husk starts to split or turn tan. Check every few days.', severity: 'soon' },
   },
   marigold: {
     w0: { headline: 'Establishing', detail: 'Keep soil consistently moist while roots take hold.', severity: 'low' },
@@ -542,11 +552,15 @@ export function getAlerts(
       }
     }
 
-    if (crop === 'lettuce' && weather?.forecastMaxTempF && weather.forecastMaxTempF >= 80) {
+    // Heat makes cool-season greens bolt (turn bitter and go to seed). Said
+    // only when the forecast is actually hot, never as a standing tip, so
+    // nobody reads about warm weather in the middle of winter.
+    const boltName = BOLTS_IN_HEAT[crop];
+    if (boltName && bucket !== 'w0' && weather?.forecastMaxTempF && weather.forecastMaxTempF >= 80) {
       list.push({
         crop,
-        headline: 'Harvest soon or add shade',
-        detail: `Forecast highs near ${weather.forecastMaxTempF}°F could push lettuce to bolt within about a week. Consider harvesting soon or adding shade.`,
+        headline: `Pick your ${boltName} soon or give it shade`,
+        detail: `Highs near ${weather.forecastMaxTempF}°F could make your ${boltName} bolt (turn bitter and go to seed) within about a week. Pick soon or give it some shade.`,
         severity: 'soon',
       });
     }

@@ -12,7 +12,7 @@ import { GardenProfile } from '../types';
 import { CropKey } from './scheduleEngine';
 import { effectiveBucket, harvestWindowStart } from './taskEngine';
 import { isOutOfSeason } from './seasonFit';
-import { Recipe, RECIPES, recipeFor } from '../content/recipes';
+import { Recipe, RECIPES, recipeFor, recipesFor } from '../content/recipes';
 import { CROP_CATEGORY, CROP_META, cropLabel } from '../cropMeta';
 
 function dayNumber(d: Date): number {
@@ -91,8 +91,20 @@ function pickFor(profile: GardenProfile, day: Date, recipes: Recipe[]): Recipe |
   return pool[dayNumber(day) % pool.length];
 }
 
-/** Today's recipe for the Home card, or null if there are none at all. */
+/** Today's recipe for the Home card, or null if there are none at all.
+ * The crop is chosen as below; when the turn comes back round to a crop
+ * that has extra recipes (moreRecipes.ts), it shows the next one, so the
+ * card doesn't repeat the same dish. */
 export function dailyRecipe(profile: GardenProfile, today: Date, recipes: Recipe[] = RECIPES): Recipe | null {
+  const star = dailyStar(profile, today, recipes);
+  if (!star) return null;
+  const variants = recipes === RECIPES ? recipesFor(star.crop) : [star];
+  if (variants.length < 2) return star;
+  const turns = Math.floor(dayNumber(today) / Math.max(1, recipePool(profile, today, recipes).length));
+  return variants[turns % variants.length];
+}
+
+function dailyStar(profile: GardenProfile, today: Date, recipes: Recipe[]): Recipe | null {
   const pool = recipePool(profile, today, recipes);
   if (pool.length === 0) return null;
   const index = dayNumber(today) % pool.length;

@@ -192,7 +192,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
       method: 'Start seeds indoors, or buy seedlings',
       outdoorWeeksFromFrost: -13,
       indoorWeeksFromFrost: -19,
-      note: 'Keep young plants well watered through any late heat.',
+      note: 'Keep young plants well watered if it is still hot out.',
     },
   },
   cabbage: {
@@ -317,7 +317,7 @@ const PLANTING_METHOD: Record<CropKey, PlantingMethodInfo> = {
     fall: {
       method: 'Direct sow only',
       outdoorWeeksFromFrost: -9,
-      note: 'Keep them watered while it is still warm. The pods like cool weather.',
+      note: 'Keep them watered if it is still hot out. The pods like cool weather.',
     },
   },
   beans: {

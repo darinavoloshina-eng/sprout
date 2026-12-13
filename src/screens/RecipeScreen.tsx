@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { Recipe } from '../content/recipes';
+import { Recipe, recipeId } from '../content/recipes';
 import { ingredientCrop } from '../engines/recipeEngine';
 import { recipePhoto } from '../content/recipePhotos';
 import { cropLabel } from '../cropMeta';
@@ -27,7 +27,7 @@ export default function RecipeScreen({
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }) {
-  const photo = recipePhoto(recipe.crop);
+  const photo = recipePhoto(recipeId(recipe));
   // Sized from the screen width: a bundled photo's own pixel size would
   // otherwise win over a percentage width.
   const { width } = useWindowDimensions();

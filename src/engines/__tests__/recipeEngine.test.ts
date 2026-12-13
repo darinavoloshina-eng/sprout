@@ -1,5 +1,5 @@
 import { dailyRecipe, isReadyToPick, recipePool } from '../recipeEngine';
-import { RECIPES, recipeFor } from '../../content/recipes';
+import { ALL_RECIPES, RECIPES, recipeById, recipeFor, recipeId, recipesFor } from '../../content/recipes';
 import { GardenProfile } from '../../types';
 import { CROP_META, CROP_CATEGORY } from '../../cropMeta';
 import { CropKey } from '../scheduleEngine';
@@ -39,7 +39,7 @@ describe('recipe content', () => {
   });
 
   it('every recipe is complete', () => {
-    for (const r of RECIPES) {
+    for (const r of ALL_RECIPES) {
       expect(r.title.length).toBeGreaterThan(3);
       expect(r.time).toMatch(/min|hr/);
       expect(r.serves.length).toBeGreaterThan(3);
@@ -54,7 +54,7 @@ describe('recipe content', () => {
   });
 
   it('never uses em dashes or leftover markdown', () => {
-    for (const r of RECIPES) {
+    for (const r of ALL_RECIPES) {
       const all = [r.title, r.keep, ...r.intro, ...r.steps, ...r.ingredients.map((i) => i.text)].join(' ');
       expect(all).not.toMatch(/[—*#]/);
     }
@@ -64,6 +64,36 @@ describe('recipe content', () => {
     expect(recipeFor('tomatoes')?.title).toBe('Cherry tomatoes on goat cheese toast');
     expect(recipeFor('marigold')).toBeNull();
     expect(recipeFor('other')).toBeNull();
+  });
+});
+
+describe('extra recipes', () => {
+  it('have unique ids, a star recipe for their crop, and a photo', () => {
+    const ids = ALL_RECIPES.map(recipeId);
+    expect(new Set(ids).size).toBe(ids.length);
+    const src: string = require('fs').readFileSync(require('path').join(__dirname, '../../content/recipePhotos.ts'), 'utf8');
+    for (const r of ALL_RECIPES.filter((x) => x.id)) {
+      expect(recipeFor(r.crop)).not.toBeNull();
+      expect(src).toContain(`'${r.id}': require('../../assets/recipes/${r.id}.jpg')`);
+      expect(require('fs').existsSync(require('path').join(__dirname, `../../../assets/recipes/${r.id}.jpg`))).toBe(true);
+    }
+  });
+
+  it('recipeById finds extras, and a crop still finds its star', () => {
+    expect(recipeById('tomatoes')?.title).toBe('Cherry tomatoes on goat cheese toast');
+    expect(recipeById('kale-2')?.crop).toBe('kale');
+    expect(recipesFor('tomatoes')[0]).toBe(recipeFor('tomatoes'));
+    expect(recipesFor('tomatoes').length).toBeGreaterThan(1);
+  });
+
+  it('Home works through a crop\'s recipes instead of repeating one', () => {
+    const profile = makeProfile({ crops: ['tomatoes', 'beans'] as CropKey[] });
+    const titles = new Set<string>();
+    for (let d = 0; d < 40; d++) {
+      const r = dailyRecipe(profile, new Date(2026, 7, 1 + d));
+      if (r?.crop === 'tomatoes') titles.add(r.title);
+    }
+    expect(titles.size).toBe(recipesFor('tomatoes').length);
   });
 });
 
@@ -132,9 +162,9 @@ describe('garden ingredients', () => {
     // Photos can't load under Jest, so read which crops have one from the map's source.
     const src: string = require('fs').readFileSync(require('path').join(__dirname, '../../cropPhotos.ts'), 'utf8');
     const withPhoto = new Set(Array.from(src.matchAll(/^  (\w+): require\(/gm)).map((m) => m[1]));
-    const { RECIPES } = require('../../content/recipes');
+    const { ALL_RECIPES } = require('../../content/recipes');
     const seen: string[] = [];
-    for (const r of RECIPES) {
+    for (const r of ALL_RECIPES) {
       for (const i of r.ingredients.filter((x: { from?: string }) => x.from)) {
         const crop = ingredientCrop(i.text, r.crop);
         seen.push(`${i.text} -> ${crop}`);
