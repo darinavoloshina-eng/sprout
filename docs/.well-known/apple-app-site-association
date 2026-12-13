@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["F23XCP6TSX.io.gardenwise.app"],
+        "components": [
+          { "/": "/open", "comment": "Email links that open the app" },
+          { "/": "/open/*" }
+        ]
+      }
+    ]
+  }
+}
