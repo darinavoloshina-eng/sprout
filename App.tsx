@@ -10,7 +10,7 @@ import SplashScreen, { SplashFadeOut } from './src/screens/SplashScreen';
 import RecipeScreen from './src/screens/RecipeScreen';
 import { formatDollars, pickValue } from './src/engines/kitchenEngine';
 import NicePickScreen from './src/screens/NicePickScreen';
-import { recipeById, recipeFor } from './src/content/recipes';
+import { recipeById, recipeFor, recipesFor } from './src/content/recipes';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import TriageScreen from './src/screens/TriageScreen';
@@ -775,8 +775,8 @@ export default function App() {
             handleRemoveCrop(selectedCrop);
             setScreen('garden');
           }}
-          recipe={recipeFor(selectedCrop)}
-          onOpenRecipe={() => openRecipe(selectedCrop, 'plant')}
+          recipes={recipesFor(selectedCrop)}
+          onOpenRecipe={(id) => openRecipe(id, 'plant')}
           activeTab="garden"
           onTabPress={handleTabPress}
         />

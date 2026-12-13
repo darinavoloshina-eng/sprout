@@ -12,7 +12,7 @@ import { IconCircle, KEYBOARD_DONE_ID, KeyboardDoneBar, noteDateLabel, PillButto
 import { confirmRemoveCrop } from '../components/confirmRemoveCrop';
 import { cropPhoto } from '../cropPhotos';
 import { GlyphIcon, LineIcon } from '../components/icons';
-import { Recipe } from '../content/recipes';
+import { Recipe, recipeId } from '../content/recipes';
 import { recipePhoto } from '../content/recipePhotos';
 import { CropKey } from '../engines/scheduleEngine';
 import { COMMISSION_NOTE } from '../affiliate';
@@ -35,9 +35,9 @@ export interface PlantDetailScreenProps {
   /** The crop itself, so the header can show its photo (cropIcon is the
    * emoji fallback for crops without one). */
   crop?: CropKey;
-  /** This crop's star recipe, if it has one: a "From the kitchen" card. */
-  recipe?: Recipe | null;
-  onOpenRecipe?: () => void;
+  /** Every recipe for this crop (star first), shown under "From the kitchen". */
+  recipes?: Recipe[];
+  onOpenRecipe?: (id: string) => void;
   dayNumber?: number;
   weekNumber?: number;
   stageLabel?: string;
@@ -105,7 +105,7 @@ export default function PlantDetailScreen({
   cropName = 'Tomatoes',
   cropIcon = '🍅',
   crop,
-  recipe,
+  recipes = [],
   onOpenRecipe,
   dayNumber = 111,
   weekNumber = 11,
@@ -307,26 +307,56 @@ export default function PlantDetailScreen({
         ) : null}
         {fertilizer ? <Text style={styles.feedNote}>{COMMISSION_NOTE}</Text> : null}
 
-        {recipe && onOpenRecipe ? (
+        {recipes.length === 1 && onOpenRecipe ? (
           <TouchableOpacity
             style={styles.recipeCard}
-            onPress={onOpenRecipe}
+            onPress={() => onOpenRecipe(recipeId(recipes[0]))}
             accessibilityRole="button"
-            accessibilityLabel={`From the kitchen: ${recipe.title}, ${recipe.time}`}
+            accessibilityLabel={`From the kitchen: ${recipes[0].title}, ${recipes[0].time}`}
           >
-            {recipePhoto(recipe.crop) ? (
-              <Image source={recipePhoto(recipe.crop)!} style={styles.recipeThumb} accessibilityIgnoresInvertColors />
+            {recipePhoto(recipeId(recipes[0])) ? (
+              <Image source={recipePhoto(recipeId(recipes[0]))!} style={styles.recipeThumb} accessibilityIgnoresInvertColors />
             ) : null}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.recipeEyebrow}>From the kitchen</Text>
               <Text style={styles.recipeTitle} numberOfLines={3}>
-                {recipe.title}
+                {recipes[0].title}
               </Text>
               <Text style={styles.recipeMeta}>
-                {recipe.time} · {recipe.serves}
+                {recipes[0].time} · {recipes[0].serves}
               </Text>
             </View>
           </TouchableOpacity>
+        ) : null}
+        {/* Several recipes: one green card with a row for each, not a stack
+            of separate cards. */}
+        {recipes.length > 1 && onOpenRecipe ? (
+          <View style={styles.recipeList}>
+            <Text style={styles.recipeEyebrow}>From the kitchen</Text>
+            {recipes.map((r, i) => {
+              const photo = recipePhoto(recipeId(r));
+              return (
+                <TouchableOpacity
+                  key={recipeId(r)}
+                  style={[styles.recipeRow, i > 0 && styles.recipeRowDivider]}
+                  onPress={() => onOpenRecipe(recipeId(r))}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${r.title}, ${r.time}`}
+                >
+                  {photo ? <Image source={photo} style={styles.recipeRowThumb} accessibilityIgnoresInvertColors /> : null}
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.recipeRowTitle} numberOfLines={2}>
+                      {r.title}
+                    </Text>
+                    <Text style={styles.recipeMeta}>
+                      {r.time} · {r.serves}
+                    </Text>
+                  </View>
+                  <Text style={styles.recipeChevron}>›</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         ) : null}
 
         <View style={styles.card}>
@@ -536,6 +566,20 @@ const styles = StyleSheet.create({
   recipeEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.peaInk },
   recipeTitle: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 24, color: colors.ink, marginTop: 4 },
   recipeMeta: { fontFamily: fonts.body, fontSize: 13, color: colors.peaInk, marginTop: 4 },
+  recipeList: { backgroundColor: colors.pea, borderRadius: 24, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
+  recipeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  recipeRowDivider: { borderTopWidth: 1, borderTopColor: 'rgba(42, 24, 16, 0.12)' },
+  recipeRowThumb: {
+    width: 56,
+    height: 64,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderBottomLeftRadius: 10,
+    borderBottomRightRadius: 10,
+    backgroundColor: colors.line,
+  },
+  recipeRowTitle: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 22, color: colors.ink },
+  recipeChevron: { fontFamily: fonts.body, fontSize: 22, color: colors.peaInk },
   photosHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   timelineRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   tile: {

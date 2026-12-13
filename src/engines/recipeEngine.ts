@@ -85,34 +85,38 @@ export function recipePool(profile: GardenProfile, today: Date, recipes: Recipe[
   return pool.map((c) => byCrop.get(c)!);
 }
 
-function pickFor(profile: GardenProfile, day: Date, recipes: Recipe[]): Recipe | null {
-  const pool = recipePool(profile, day, recipes);
-  if (pool.length === 0) return null;
-  return pool[dayNumber(day) % pool.length];
+/** Every recipe for the pool's crops, taken in rounds (each crop's first
+ * recipe, then each crop's second, and so on), so the extra recipes come
+ * round as often as the stars do. */
+function rotation(profile: GardenProfile, day: Date, recipes: Recipe[]): Recipe[] {
+  const lists = recipePool(profile, day, recipes).map((star) => (recipes === RECIPES ? recipesFor(star.crop) : [star]));
+  const out: Recipe[] = [];
+  for (let round = 0; lists.some((l) => l.length > round); round++) {
+    for (const l of lists) if (l[round]) out.push(l[round]);
+  }
+  return out;
+}
+
+function rawPick(profile: GardenProfile, day: Date, recipes: Recipe[]): Recipe | null {
+  const list = rotation(profile, day, recipes);
+  return list.length ? list[dayNumber(day) % list.length] : null;
 }
 
 /** Today's recipe for the Home card, or null if there are none at all.
- * The crop is chosen as below; when the turn comes back round to a crop
- * that has extra recipes (moreRecipes.ts), it shows the next one, so the
- * card doesn't repeat the same dish. */
+ * Steps through every recipe for the chosen crops one day at a time (extra
+ * recipes from moreRecipes.ts included), never the same crop two days
+ * running when there's another to show. */
 export function dailyRecipe(profile: GardenProfile, today: Date, recipes: Recipe[] = RECIPES): Recipe | null {
-  const star = dailyStar(profile, today, recipes);
-  if (!star) return null;
-  const variants = recipes === RECIPES ? recipesFor(star.crop) : [star];
-  if (variants.length < 2) return star;
-  const turns = Math.floor(dayNumber(today) / Math.max(1, recipePool(profile, today, recipes).length));
-  return variants[turns % variants.length];
-}
-
-function dailyStar(profile: GardenProfile, today: Date, recipes: Recipe[]): Recipe | null {
-  const pool = recipePool(profile, today, recipes);
-  if (pool.length === 0) return null;
-  const index = dayNumber(today) % pool.length;
-  const pick = pool[index];
-  if (pool.length < 2) return pick;
+  const list = rotation(profile, today, recipes);
+  if (list.length === 0) return null;
+  const i = dayNumber(today) % list.length;
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  const prev = pickFor(profile, yesterday, recipes);
-  return prev && prev.crop === pick.crop ? pool[(index + 1) % pool.length] : pick;
+  const prev = rawPick(profile, yesterday, recipes);
+  for (let k = 0; k < list.length; k++) {
+    const r = list[(i + k) % list.length];
+    if (!prev || r.crop !== prev.crop) return r;
+  }
+  return list[i];
 }
 
 /** Which crop a garden ingredient is ("2 garlic cloves" is garlic), for its

@@ -12,8 +12,6 @@
 
 import type { Recipe } from '../../src/content/recipes';
 import type { SundaySupper } from '../../src/content/sundaySuppers';
-import { recipePool } from '../../src/engines/recipeEngine';
-import type { GardenProfile } from '../../src/types';
 
 const C = {
   page: '#F6EBDD',
@@ -49,23 +47,6 @@ const APP_URL = 'https://apps.apple.com/us/app/id6817450373';
 
 function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-/** Whole weeks since a fixed Sunday, so each week lands on a different
- * recipe and the same week always picks the same one (a retried send
- * doesn't change its mind). */
-function weekNumber(weekStart: Date): number {
-  const epoch = Date.UTC(2026, 0, 4);
-  return Math.floor((weekStart.getTime() - epoch) / (7 * 86400000));
-}
-
-/** This week's recipe: from what's ready or growing in their garden first,
- * then what's in season where they live (see recipePool). */
-export function weeklyRecipe(profile: GardenProfile, weekStart: Date): Recipe | null {
-  const pool = recipePool(profile, weekStart);
-  if (pool.length === 0) return null;
-  const n = weekNumber(weekStart);
-  return pool[((n % pool.length) + pool.length) % pool.length];
 }
 
 /** A full-width pine band at the top (like the website's hero), holding

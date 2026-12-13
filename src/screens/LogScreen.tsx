@@ -21,7 +21,7 @@ import { cropLabel } from '../cropMeta';
 import { formatWeightLbs, UnitSystem } from '../utils/units';
 import { CropIcon, IconCircle, KEYBOARD_DONE_ID, KeyboardDoneBar, noteDateLabel, PillButton, TabBar, TabKey } from '../components/ui';
 import { formatDollars, pickValue, seasonTotals } from '../engines/kitchenEngine';
-import { recipeFor } from '../content/recipes';
+import { recipeFor, recipeId, recipesFor } from '../content/recipes';
 import { recipePhoto } from '../content/recipePhotos';
 import HarvestShareSheet from '../components/HarvestShareSheet';
 
@@ -83,7 +83,7 @@ export interface LogScreenProps {
   onDeleteNote?: (id: string) => void;
   onEditHarvest?: (id: string) => void;
   onDeleteHarvest?: (id: string) => void;
-  onOpenRecipe?: (crop: CropKey) => void;
+  onOpenRecipe?: (id: string) => void;
   activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
 }
@@ -181,13 +181,14 @@ export default function LogScreen({
   const [shareOpen, setShareOpen] = useState(false);
   const cropCount = season.topCrops.length;
 
-  // "Cook from your garden": the star recipe of everything picked this
-  // season, then of what's growing, newest picks first, each crop once.
+  // "Cook from your garden": every recipe for everything picked this
+  // season, then for what's growing, newest picks first, each crop's
+  // recipes together (its star first).
   const recipeCrops: CropKey[] = [];
   for (const c of [...recent.filter((h) => new Date(h.dateISO).getFullYear() === year).map((h) => h.crop), ...profile.crops]) {
     if (c !== 'other' && recipeFor(c) && !recipeCrops.includes(c as CropKey)) recipeCrops.push(c as CropKey);
   }
-  const recipes = recipeCrops.slice(0, 6).map((c) => recipeFor(c)!);
+  const recipes = recipeCrops.flatMap((c) => recipesFor(c));
 
   function pickActions(h: HarvestEntry) {
     Alert.alert(h.note || cropLabel(h.crop), undefined, [
@@ -240,12 +241,12 @@ export default function LogScreen({
               style={styles.recipeScroller}
             >
               {recipes.map((r, i) => {
-                const photo = recipePhoto(r.crop);
+                const photo = recipePhoto(recipeId(r));
                 return (
                   <TouchableOpacity
-                    key={r.crop}
+                    key={recipeId(r)}
                     style={[styles.recipeCard, { backgroundColor: RECIPE_TINTS[i % RECIPE_TINTS.length] }]}
-                    onPress={() => onOpenRecipe(r.crop)}
+                    onPress={() => onOpenRecipe(recipeId(r))}
                     accessibilityRole="button"
                     accessibilityLabel={`${r.title}, ${r.time}`}
                   >

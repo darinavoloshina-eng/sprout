@@ -24,7 +24,7 @@ import { parseMonthDay } from '../../src/engines/plantingGuide';
 import { cropLabel } from '../../src/cropMeta';
 import { fetchWeather } from '../../src/api/weather';
 import type { GardenProfile } from '../../src/types';
-import { confirmEmail, digestEmail, seedStartEmail, soilEmail, weeklyRecipe, type EmailRecipe } from './emails';
+import { confirmEmail, digestEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
 import { SUNDAY_SUPPERS, supperFor } from '../../src/content/sundaySuppers';
 
 export interface Env {
@@ -323,10 +323,11 @@ async function sendDigest(
   const now = new Date(Date.UTC(local.year, local.month - 1, local.day, 12));
   const weekStart = new Date(Date.UTC(local.year, local.month - 1, local.day + 1, 12));
   const digest = weeklyDigest(profile, weekStart, now);
-  // Tonight's Sunday supper (the same for everyone), or one of the app's
-  // recipes picked for their garden when none is written for this Sunday.
+  // Tonight's Sunday supper (the same for everyone). These are written for
+  // the email only and never come from the app's recipes, so a Sunday with
+  // none written goes out without a supper (2026-12-13).
   const sunday = `${local.year}-${String(local.month).padStart(2, '0')}-${String(local.day).padStart(2, '0')}`;
-  const recipe = recipeOverride ?? supperFor(sunday) ?? weeklyRecipe(profile, weekStart);
+  const recipe = recipeOverride ?? supperFor(sunday);
   // Sent every week, quiet ones included: the recipe is worth opening for
   // on its own, and a steady Sunday email is what keeps people coming back.
   if (digest || recipe) {

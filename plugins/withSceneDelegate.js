@@ -35,6 +35,11 @@ const ROOT_VIEW_GREEN = `
 
 module.exports = function withSceneDelegate(config) {
   config = withInfoPlist(config, (c) => {
+    // The launch screen as a plain color, not the storyboard: iOS showed
+    // the storyboard as nothing at all, so the app opened on ~0.7s of black
+    // before the green splash (TestFlight build 51, 2026-12-13).
+    delete c.modResults.UILaunchStoryboardName;
+    c.modResults.UILaunchScreen = { UIColorName: 'SplashScreenBackground' };
     c.modResults.UIApplicationSceneManifest = {
       UIApplicationSupportsMultipleScenes: false,
       UISceneConfigurations: {

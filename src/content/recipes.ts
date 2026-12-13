@@ -355,7 +355,7 @@ export const RECIPES: Recipe[] = [
   },
   {
     crop: "chard",
-    title: "Garlicky chard, stems and all",
+    title: "Garlicky chard",
     time: "15 min",
     serves: "serves 2",
     intro: ["The colorful stems are delicious too; they just need a few minutes' head start on the leaves."],
@@ -730,7 +730,7 @@ export const RECIPES: Recipe[] = [
   },
   {
     crop: "parsley",
-    title: "Tabbouleh, heavy on the parsley",
+    title: "Parsley tabbouleh",
     time: "25 min",
     serves: "serves 4",
     intro: ["Real tabbouleh is a parsley salad with a little bulgur, not the other way around. Dry the leaves well before you chop so they stay fluffy."],
