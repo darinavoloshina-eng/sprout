@@ -69,7 +69,7 @@ export default function ProWelcomeScreen({ profile, isPreview, onProfileChange, 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Get your garden's week by email</Text>
           <Text style={styles.cardBody}>
-            One email on Sunday evenings with what to plant, feed, and pick that week, plus your watering plan.
+            One email on Sunday mornings with what to plant, feed, and pick that week, plus your watering plan.
           </Text>
 
           <TextInput

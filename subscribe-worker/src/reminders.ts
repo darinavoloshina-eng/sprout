@@ -58,10 +58,11 @@ interface GardenRow {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Local hour on Sunday from which the digest goes out. Anything later that
-// evening still sends (the cron is hourly and may skip a beat); the
-// last_digest_week guard keeps it to one.
-const DIGEST_HOUR = 17;
+// Local hour on Sunday from which the digest goes out: the morning, so
+// there's the whole day to shop for the supper (moved from 5 PM on
+// 2026-12-13). Anything later that day still sends (the cron is hourly and
+// may skip a beat); the last_digest_week guard keeps it to one.
+const DIGEST_HOUR = 9;
 // The seed starting and soil building emails go out on a Wednesday
 // morning, so they never land on top of the Sunday email.
 const GUIDE_WEEKDAY = 'Wed';
@@ -249,7 +250,7 @@ export async function handleEmailLink(request: Request, url: URL, env: Env): Pro
   const confirming = url.pathname === '/confirm';
   if (request.method !== 'POST') {
     return confirming
-      ? page('Start your Sunday garden email', 'Every Sunday evening: what your garden needs that week, and a Sunday supper to cook that night.', 'Yes, send it')
+      ? page('Start your Sunday garden email', 'Every Sunday morning: what your garden needs that week, and a Sunday supper to cook that night.', 'Yes, send it')
       : page('Unsubscribe?', 'You’ll stop getting GardenWise emails.', 'Unsubscribe');
   }
   const now = new Date().toISOString();
@@ -263,7 +264,7 @@ export async function handleEmailLink(request: Request, url: URL, env: Env): Pro
       .bind(now, t)
       .run();
     return res.meta.changes
-      ? page('You’re in!', 'Your first Sunday garden email arrives this Sunday evening. See you then.')
+      ? page('You’re in!', 'Your first Sunday garden email arrives this Sunday morning. See you then.')
       : page('Link expired', 'Turn the weekly email off and on again in GardenWise’s Settings to get a fresh link.');
   }
   // By address, not just this device's garden — one unsubscribe link

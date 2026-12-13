@@ -226,7 +226,7 @@ export default function SettingsScreen({
           >
             <View style={{ flex: 1 }}>
               <Text style={styles.rowLabel}>Weekly garden email</Text>
-              <Text style={styles.rowSub}>Sunday evening: the week's jobs and watering plan</Text>
+              <Text style={styles.rowSub}>Sunday morning: the week's jobs and watering plan</Text>
             </View>
             <View style={[styles.switch, profile.emailRemindersEnabled && styles.switchOn]}>
               <View style={[styles.knob, profile.emailRemindersEnabled && styles.knobOn]} />

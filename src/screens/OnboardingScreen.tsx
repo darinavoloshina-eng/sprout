@@ -1097,7 +1097,7 @@ export default function OnboardingScreen({
               Get your weekly plan
             </Text>
             <Text style={styles.sub}>
-              Every Sunday evening, we'll email what your garden needs that week, plus a supper
+              Every Sunday morning, we'll email what your garden needs that week, plus a supper
               recipe to cook that night. Unsubscribe anytime.
             </Text>
 

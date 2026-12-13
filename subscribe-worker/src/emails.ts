@@ -135,10 +135,10 @@ ${button('Yes, send my Sunday email', confirmUrl)}
     {
       eyebrow: 'Welcome to GardenWise',
       title: "Glad you're here",
-      intro: "Every Sunday evening you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.",
+      intro: "Every Sunday morning you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.",
     },
   );
-  const text = `Welcome to GardenWise. Glad you're here.\n\nEvery Sunday evening you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nConfirm here: ${confirmUrl}\n\nDidn't ask for this? Just ignore it and you won't hear from us.`;
+  const text = `Welcome to GardenWise. Glad you're here.\n\nEvery Sunday morning you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nConfirm here: ${confirmUrl}\n\nDidn't ask for this? Just ignore it and you won't hear from us.`;
   return { subject, html, text };
 }
 
@@ -199,7 +199,7 @@ export function digestEmail(d: DigestInput, opts: { hero?: boolean } = { hero: t
   const quiet = d.days.length === 0;
   const jobCount = d.days.reduce((n, x) => n + x.jobs.length, 0);
   const lead = quiet ? 'A quiet garden week' : `${jobCount} garden ${jobCount === 1 ? 'job' : 'jobs'} this week`;
-  // The same opening every week, so Sunday evening feels like a ritual;
+  // The same opening every week, so Sunday morning feels like a ritual;
   // the supper's name changes it each week (and keeps Gmail from folding
   // weeks into one conversation).
   const subject = d.recipe
