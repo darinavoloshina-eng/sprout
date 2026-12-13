@@ -377,26 +377,30 @@ export default function App() {
     }
   }, [profileLoaded, fontsLoaded, splashDone, screen, profile]);
 
-  // Deep links (io.gardenwise.app://seed-starting, used by the App Store
-  // In-App Event). Held until a garden exists and the splash is done, the
-  // same way a recipe notification waits. Unknown paths just open the app.
-  const [pendingSeedGuide, setPendingSeedGuide] = useState(false);
+  // Deep links: io.gardenwise.app://seed-starting (the App Store In-App
+  // Event) and universal links from the emails, gardenwise.io/open/?go=soil
+  // or ?go=seed-starting. Held until a garden exists and the splash is done,
+  // the same way a recipe notification waits. Anything else just opens the app.
+  const [pendingGuide, setPendingGuide] = useState<'seed' | 'soil' | null>(null);
   useEffect(() => {
     const handle = (url: string | null) => {
-      if (url && /seed-?starting/i.test(url)) setPendingSeedGuide(true);
+      if (!url) return;
+      if (/seed-?starting/i.test(url)) setPendingGuide('seed');
+      else if (/[?&]go=soil\b/i.test(url)) setPendingGuide('soil');
     };
     Linking.getInitialURL().then(handle).catch(() => {});
     const sub = Linking.addEventListener('url', (e) => handle(e.url));
     return () => sub.remove();
   }, []);
   useEffect(() => {
-    if (pendingSeedGuide && profile && screen !== 'splash' && screen !== 'onboarding') {
-      openSeedGuide('home');
-      setPendingSeedGuide(false);
+    if (pendingGuide && profile && screen !== 'splash' && screen !== 'onboarding') {
+      if (pendingGuide === 'seed') openSeedGuide('home');
+      else openSoilGuide('home');
+      setPendingGuide(null);
     }
-    // openSeedGuide is a plain function redefined each render.
+    // openSeedGuide and openSoilGuide are plain functions redefined each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingSeedGuide, profile, screen]);
+  }, [pendingGuide, profile, screen]);
 
   useEffect(() => {
     if (pendingRecipe && profile && screen !== 'splash' && screen !== 'onboarding') {

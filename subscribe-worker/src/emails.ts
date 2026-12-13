@@ -43,7 +43,12 @@ const WELCOME_PHOTO_URL = 'https://gardenwise.io/img/email/welcome-chard.jpg';
 /** The week's recipe: a Sunday supper, or one of the app's recipes when
  * there's no supper written for that Sunday. */
 export type EmailRecipe = Recipe | SundaySupper;
-const APP_URL = 'https://apps.apple.com/us/app/id6817450373';
+/** Opens the app on iPhones that have it (universal link, see
+ * docs/.well-known/apple-app-site-association on the site); everywhere else
+ * gardenwise.io/open redirects to the App Store. */
+const OPEN_URL = 'https://gardenwise.io/open/';
+const OPEN_SEED_URL = `${OPEN_URL}?go=seed-starting`;
+const OPEN_SOIL_URL = `${OPEN_URL}?go=soil`;
 
 function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -229,7 +234,7 @@ ${jobs}${extra}`);
     week +
       (d.recipe ? recipeBlock(d.recipe, d.recipeFromGarden) : '') +
       footer([
-        `<a href="${APP_URL}" style="color:${C.pine};">Open GardenWise</a> to check things off.`,
+        `<a href="${OPEN_URL}" style="color:${C.pine};">Open GardenWise</a> to check things off.`,
         "You're getting this because you turned on the Sunday email in GardenWise.",
         `<a href="${esc(d.unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe</a>`,
       ]),
@@ -313,9 +318,9 @@ function numberedSteps(steps: { title: string; body: string }[]): string {
     .join('')}</table>`;
 }
 
-function guideFooter(unsubscribeUrl: string): string {
+function guideFooter(unsubscribeUrl: string, openUrl: string): string {
   return footer([
-    `<a href="${APP_URL}" style="color:${C.pine};">Open GardenWise</a> for your dates and the full guide.`,
+    `<a href="${openUrl}" style="color:${C.pine};">Open GardenWise</a> for your dates and the full guide.`,
     "You're getting this because you turned on GardenWise emails in the app.",
     `<a href="${esc(unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe</a>`,
   ]);
@@ -367,7 +372,7 @@ export function seedStartEmail(d: SeedStartInput): { subject: string; html: stri
     photoCard(SEEDLINGS_PHOTO_URL, 'Seedlings in a tray', dates || supplies) +
       (dates ? card(supplies) : '') +
       card(`${sectionLabel('How it goes')}${numberedSteps(SEED_STEPS)}`) +
-      guideFooter(d.unsubscribeUrl),
+      guideFooter(d.unsubscribeUrl, OPEN_SEED_URL),
     false,
     { eyebrow: 'Seed starting', title: 'Your first seeds go in soon', intro },
   );
@@ -380,7 +385,7 @@ export function seedStartEmail(d: SeedStartInput): { subject: string; html: stri
     d.crops.length ? `Your seed-starting dates:\n${d.crops.map((c) => `- ${c.name}: ${c.date}`).join('\n')}` : '',
     'How it goes:',
     ...SEED_STEPS.map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
-    `Open GardenWise for your dates and the full guide: ${APP_URL}`,
+    `Open GardenWise for your dates and the full guide: ${OPEN_SEED_URL}`,
     `Unsubscribe: ${d.unsubscribeUrl}`,
   ]
     .filter(Boolean)
@@ -420,7 +425,7 @@ export function soilEmail(d: SoilInput): { subject: string; html: string; text: 
       card(
         `<div style="text-align:center;"><div style="font-family:${SERIF};font-size:21px;line-height:28px;color:${C.pine};padding-bottom:20px;">Want the longer version?</div>${button('Read How to improve garden soil', SOIL_ARTICLE_URL)}</div>`,
       ) +
-      guideFooter(d.unsubscribeUrl),
+      guideFooter(d.unsubscribeUrl, OPEN_SOIL_URL),
     false,
     { eyebrow: 'Soil building', title: 'Get your soil ready', intro },
   );
@@ -433,6 +438,7 @@ export function soilEmail(d: SoilInput): { subject: string; html: string; text: 
     ...SOIL_SUPPLIES.map((s) => `- ${s.title}: ${s.body}`),
     `See the ones we'd pick: ${SOIL_PICKS_URL}`,
     `Want the longer version? ${SOIL_ARTICLE_URL}`,
+    `Open GardenWise for your dates and the full guide: ${OPEN_SOIL_URL}`,
     `Unsubscribe: ${d.unsubscribeUrl}`,
   ].join('\n\n');
   return { subject, html, text };

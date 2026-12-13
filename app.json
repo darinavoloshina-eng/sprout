@@ -13,8 +13,11 @@
         "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "NSLocationWhenInUseUsageDescription": "GardenWise uses your location to fetch local rainfall and temperature so your watering schedule matches your garden. You can type your address instead."
       },
-      "buildNumber": "53",
-      "usesAppleSignIn": true
+      "buildNumber": "54",
+      "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:gardenwise.io"
+      ]
     },
     "plugins": [
       "./plugins/withSceneDelegate",

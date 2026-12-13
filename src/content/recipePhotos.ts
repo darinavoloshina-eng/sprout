@@ -97,6 +97,20 @@ const MORE_PHOTOS: Record<string, ImageSourcePropType> = {
   'lemon-2': require('../../assets/recipes/lemon-2.jpg'),
   'cabbage-4': require('../../assets/recipes/cabbage-4.jpg'),
   'chard-3': require('../../assets/recipes/chard-3.jpg'),
+  'leeks-2': require('../../assets/recipes/leeks-2.jpg'),
+  'peas-2': require('../../assets/recipes/peas-2.jpg'),
+  'beets-2': require('../../assets/recipes/beets-2.jpg'),
+  'beets-3': require('../../assets/recipes/beets-3.jpg'),
+  'potatoes-2': require('../../assets/recipes/potatoes-2.jpg'),
+  'potatoes-3': require('../../assets/recipes/potatoes-3.jpg'),
+  'squash-2': require('../../assets/recipes/squash-2.jpg'),
+  'squash-3': require('../../assets/recipes/squash-3.jpg'),
+  'onions-2': require('../../assets/recipes/onions-2.jpg'),
+  'zucchini-4': require('../../assets/recipes/zucchini-4.jpg'),
+  'peppers-2': require('../../assets/recipes/peppers-2.jpg'),
+  'peppers-3': require('../../assets/recipes/peppers-3.jpg'),
+  'cauliflower-2': require('../../assets/recipes/cauliflower-2.jpg'),
+  'carrots-4': require('../../assets/recipes/carrots-4.jpg'),
 };
 
 /** A recipe's photo, by recipe id; a crop works too (its star recipe). */
