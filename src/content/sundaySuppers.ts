@@ -7,6 +7,8 @@
 //
 // Batch 1, Jan 17 to Apr 4 2027, approved 2026-12-07. The two family
 // recipes (deruny, holubtsi) carry a short line about Ukraine.
+// Batch 0, Dec 20 2026 to Jan 10 2027, written 2026-12-13 so the email
+// never falls back to the app's recipes; dishes matched to Darina's photos.
 
 import type { Recipe } from './recipes';
 
@@ -16,9 +18,135 @@ export interface SundaySupper extends Omit<Recipe, 'harvestMonths'> {
   sunday: string;
   /** A line from Darina's family, shown above the intro. */
   family?: string;
+  /** false until its photo is in docs/img/suppers: the email goes out
+   * without a picture rather than a broken one. */
+  photo?: false;
 }
 
 export const SUNDAY_SUPPERS: SundaySupper[] = [
+  {
+    id: 'cauliflower-gratin',
+    sunday: '2026-12-20',
+    crop: 'cauliflower',
+    title: 'Cheesy cauliflower gratin',
+    time: '45 min',
+    serves: 'serves 4',
+    intro: [
+      'Cauliflower baked under a blanket of cheese sauce until it bubbles and browns. A good one for the busy week before the holidays: serve it with crusty bread and a green salad, or next to a roast chicken.',
+    ],
+    ingredients: [
+      { text: '1 large head of cauliflower, cut in florets', from: 'garden' },
+      { text: '3 tablespoons butter' },
+      { text: '3 tablespoons flour' },
+      { text: '2 cups milk' },
+      { text: '1 1/2 cups grated gruyère or sharp cheddar' },
+      { text: '1 teaspoon mustard' },
+      { text: 'A pinch of nutmeg' },
+      { text: 'A handful of chopped chives or parsley' },
+      { text: 'Salt and black pepper' },
+    ],
+    steps: [
+      'Heat the oven to 400°F. Boil the cauliflower in salted water for 5 minutes, until just tender. Drain well and spread it in a baking dish or cast-iron pan.',
+      'Melt the butter in a saucepan, stir in the flour and cook a minute. Whisk in the milk a little at a time and simmer until it thickens, about 5 minutes.',
+      'Off the heat, stir in two thirds of the cheese, the mustard and nutmeg. Season with salt and pepper.',
+      'Pour the sauce over the cauliflower and scatter the rest of the cheese on top.',
+      'Bake 20 to 25 minutes, until bubbling and golden. Finish with the chives.',
+    ],
+    keep: 'Cut cauliflower when the head is firm and tight. Unwashed, in a loose bag in the fridge, it keeps about a week.',
+  },
+  {
+    id: 'onion-soup',
+    sunday: '2026-12-27',
+    crop: 'onions',
+    title: 'French onion soup',
+    time: '1 hr 30 min',
+    serves: 'serves 4',
+    intro: [
+      'For the quiet days after Christmas. The only secret is patience: cook the onions low and slow until they are deep brown and sweet, and the soup almost makes itself.',
+    ],
+    ingredients: [
+      { text: '3 lb onions, thinly sliced', from: 'garden' },
+      { text: '3 tablespoons butter' },
+      { text: '2 garlic cloves, chopped' },
+      { text: 'A few sprigs of thyme' },
+      { text: '1/2 cup dry white wine (or skip it)' },
+      { text: '6 cups beef or vegetable broth' },
+      { text: '4 thick slices of baguette, toasted' },
+      { text: '2 cups grated gruyère' },
+      { text: 'Salt and black pepper' },
+    ],
+    steps: [
+      'Melt the butter in a heavy pot over medium-low heat. Add the onions and a pinch of salt and cook, stirring every few minutes, until soft and a deep golden brown, 45 minutes to an hour.',
+      'Add the garlic and thyme for a minute, then the wine, and let it bubble away.',
+      'Pour in the broth and simmer 20 minutes. Season with salt and pepper and pick out the thyme stems.',
+      'Heat the broiler. Ladle the soup into oven-safe bowls, float a toast on each, and pile on the cheese.',
+      'Broil 2 to 3 minutes, watching closely, until the cheese is bubbling and browned.',
+    ],
+    keep: 'Once the tops fall over, pull the onions and let them dry somewhere airy for a couple of weeks. Then they keep for months in a cool, dark spot.',
+  },
+  {
+    id: 'beef-stew',
+    sunday: '2027-01-03',
+    crop: 'carrots',
+    title: 'Beef and carrot stew with thyme',
+    time: '2 hr 30 min',
+    serves: 'serves 6',
+    intro: [
+      'A pot to start the new year: put it on after lunch and let it simmer slowly all afternoon. Browning the beef well at the start is what gives the stew its deep, rich flavor.',
+    ],
+    ingredients: [
+      { text: '1 lb carrots, cut in chunks', from: 'garden' },
+      { text: '2 lb beef chuck, cut in 1 1/2-inch pieces' },
+      { text: '2 tablespoons flour' },
+      { text: '2 onions, chopped' },
+      { text: '3 garlic cloves, chopped' },
+      { text: '2 tablespoons tomato paste' },
+      { text: '1 cup red wine, or more broth' },
+      { text: '3 cups beef broth' },
+      { text: 'A few sprigs of thyme and 2 bay leaves' },
+      { text: '1 lb small potatoes, halved' },
+      { text: 'Olive oil, salt, pepper, and sliced green onions to finish' },
+    ],
+    steps: [
+      'Pat the beef dry, season well with salt and pepper, and toss with the flour.',
+      'Brown the beef in a little oil in a heavy pot, a few pieces at a time so they don\'t crowd. Set aside.',
+      'Cook the onions in the same pot until soft, then add the garlic and tomato paste for a minute. Pour in the wine and scrape up the browned bits.',
+      'Return the beef with the broth, thyme and bay leaves. Cover and simmer very gently for 1 1/2 hours.',
+      'Add the carrots and potatoes and simmer 45 minutes more, until everything is tender. Season and scatter over the green onions.',
+    ],
+    keep: 'Carrots can stay in the ground through a mild winter: pull them as you need them. Picked, twist off the tops and they keep for weeks in the fridge. The stew is even better the next day.',
+  },
+  {
+    id: 'crispy-sprouts',
+    sunday: '2027-01-10',
+    crop: 'brusselssprouts',
+    title: 'Crispy brussels sprouts with garlic yogurt and pomegranate',
+    time: '40 min',
+    serves: 'serves 2 as a supper, 4 as a side',
+    intro: [
+      'Roasted hot until the outer leaves go crisp and almost nutty, then piled over a cool garlic yogurt. Serve it over warm farro or with flatbread to make it a supper.',
+    ],
+    ingredients: [
+      { text: '1 1/2 lb brussels sprouts, halved', from: 'garden' },
+      { text: '3 tablespoons olive oil' },
+      { text: '1 cup thick plain yogurt' },
+      { text: '1 small garlic clove, grated' },
+      { text: 'Juice of half a lemon' },
+      { text: '1 tablespoon honey or maple syrup' },
+      { text: 'Seeds from half a pomegranate' },
+      { text: 'A handful of chopped parsley or mint' },
+      { text: 'Cooked farro or warm flatbread, to serve' },
+      { text: 'Salt and black pepper' },
+    ],
+    steps: [
+      'Heat the oven to 450°F. Toss the sprouts with the oil and a good pinch of salt and spread them cut side down on a baking sheet.',
+      'Roast 20 to 25 minutes, without stirring, until deeply browned and crisp at the edges.',
+      'Stir the yogurt with the garlic, lemon juice and a pinch of salt.',
+      'Toss the hot sprouts with the honey. Spread the yogurt on a platter, pile the sprouts on top, and scatter over the pomegranate and herbs.',
+      'Serve with farro or flatbread.',
+    ],
+    keep: 'Pick sprouts from the bottom of the stalk up, once they are firm. A frost makes them sweeter. They keep about a week in a bag in the fridge.',
+  },
   {
     id: 'kale-stew',
     sunday: '2027-01-17',

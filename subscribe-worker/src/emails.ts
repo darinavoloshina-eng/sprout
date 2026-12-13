@@ -161,8 +161,10 @@ export function recipeBlock(r: EmailRecipe, _fromGarden: boolean, photoBase?: st
   // Always "from your garden": it's the promise of the whole email, and
   // the garden ingredient is tagged even for someone not growing it yet.
   const label = 'Sunday supper, from your garden';
+  // A supper whose photo isn't in yet goes out without one, not broken.
+  const img = 'photo' in r && r.photo === false ? '' : `<img src="${photo}" width="560" alt="${esc(r.title)}" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0;">`;
   return `<tr><td style="background:${C.card};border-radius:16px;overflow:hidden;">
-<img src="${photo}" width="560" alt="${esc(r.title)}" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0;">
+${img}
 <div style="padding:24px;">
 <div style="font-family:${SANS};font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${C.pine};">${label}</div>
 <div style="font-family:${SERIF};font-size:28px;line-height:34px;color:${C.ink};padding:8px 0;">${esc(r.title)}</div>
