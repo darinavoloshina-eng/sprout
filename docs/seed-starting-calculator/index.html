@@ -152,7 +152,7 @@
     var r = Math.PI / 180, h = Math.pow(Math.sin((b[0] - a[0]) * r / 2), 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.pow(Math.sin((b[1] - a[1]) * r / 2), 2);
     return 3958.8 * 2 * Math.asin(Math.sqrt(h));
   }
-  function show(i, mi, zip) {
+  function show(i, mi, zip, scroll) {
     var c = C[i];
     current = { c: c, zip: zip };
     $('calc-result').hidden = false;
@@ -185,9 +185,10 @@
     $('calc-links').innerHTML = links.join('<br>');
     $('calc-remind').classList.remove('done'); $('calc-remind-status').textContent = '';
     try { history.replaceState(null, '', zip ? '?zip=' + zip : location.pathname); localStorage.setItem('gw-zip', zip || ''); } catch (e) {}
-    $('calc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Only after a lookup they just asked for; a shared link opens at the top.
+    if (scroll) $('calc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function lookup(zip) {
+  function lookup(zip, scroll) {
     var status = $('calc-status');
     if (!/^\d{5}$/.test(zip)) { status.textContent = 'Enter a 5-digit ZIP code.'; return; }
     status.textContent = 'Looking up ' + zip + '\u2026';
@@ -195,10 +196,10 @@
       var hit = m[zip];
       if (!hit) { status.textContent = 'We couldn\u2019t find ' + zip + '. Check the ZIP code and try again.'; return; }
       status.textContent = '';
-      show(hit[0], hit[1], zip);
+      show(hit[0], hit[1], zip, scroll);
     }).catch(function () { status.textContent = 'Something went wrong. Please try again.'; });
   }
-  $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim()); });
+  $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
   $('calc-locate').addEventListener('click', function () {
     var status = $('calc-status');
     if (!navigator.geolocation) { status.textContent = 'Your browser can\u2019t share a location. Enter your ZIP code instead.'; return; }
@@ -207,7 +208,7 @@
       var here = [p.coords.latitude, p.coords.longitude], best = 0, bestMi = Infinity;
       C.forEach(function (c, i) { var mi = miles(here, [c[3], c[4]]); if (mi < bestMi) { best = i; bestMi = mi; } });
       status.textContent = '';
-      show(best, Math.round(bestMi), '');
+      show(best, Math.round(bestMi), '', true);
     }, function () { status.textContent = 'We couldn\u2019t get your location. Enter your ZIP code instead.'; }, { maximumAge: 600000, timeout: 10000 });
   });
   $('calc-remind').addEventListener('submit', function (e) {
@@ -230,7 +231,7 @@
     }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
   var start = ''; try { start = new URLSearchParams(location.search).get('zip') || localStorage.getItem('gw-zip') || ''; } catch (e) {}
-  if (/^\d{5}$/.test(start)) { $('calc-zip').value = start; lookup(start); }
+  if (/^\d{5}$/.test(start)) { $('calc-zip').value = start; lookup(start, false); }
 })();
 </script>
 
