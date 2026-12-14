@@ -17,7 +17,9 @@
 
 ## Planting calendars
 
-- [Planting calendars by city](https://gardenwise.io/planting-calendar/): frost dates and seed-starting, planting and fall-planting dates for 30 crops in 151 US cities.
+- [Seed-starting calculator](https://gardenwise.io/seed-starting-calculator/): enter a US ZIP code to get when to start each crop indoors and when to plant it outside, from local frost history.
+- [Planting calendars by city](https://gardenwise.io/planting-calendar/): frost dates and seed-starting, planting and fall-planting dates for 30 crops in 152 US cities.
+- Planting calendars by state, e.g. [Washington](https://gardenwise.io/planting-calendar/washington.html): frost dates by city and each crop's planting dates across the state.
 
 ## Guides
 
