@@ -74,9 +74,8 @@
       <h3>Sow these straight outside</h3>
       <p id="calc-outside"></p>
       <p class="table-note">Dates are targets, not deadlines. A week either way is fine.</p>
-      <p class="calc-print-row"><button type="button" class="calc-print-btn" id="calc-print-btn">Print my calendar</button> <span>One page, month by month, with boxes to tick off. Tape it by your seeds.</span></p>
       <form class="calc-gate" id="calc-gate" novalidate hidden>
-        <h3>Where should we send your calendar?</h3>
+        <h3>Get your free printable calendar</h3>
         <p>It's free, no strings attached! Unsubscribe anytime.</p>
         <label class="sr-only" for="calc-gate-email">Email address</label>
         <div class="calc-row">
@@ -135,15 +134,11 @@
   .calc-remind.done .calc-row { display: none; }
   .calc-links { margin: 0 0 24px; }
   @media (max-width: 520px) { .calc-row { flex-direction: column; } }
-  .calc-print-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0 0; }
-  article.post-body .calc-print-row span { font-size: 15px; color: var(--ink-soft); }
   .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 16px 0 0; }
   .calc-gate h3, article.post-body .calc-gate h3 { margin-top: 0; }
   .calc-gate .calc-status:empty { display: none; }
   .calc-gate.done > :not(.calc-status) { display: none; }
   .calc-gate.done .calc-status { margin: 0; font-size: 20px; font-weight: 700; color: var(--pine); text-align: center; }
-  .calc-unlocked { background: #DCEDE5; border-radius: 14px; padding: 12px 16px; margin: 16px 0 0; font-weight: 700; color: var(--pine); }
-  .calc-print-btn { font: inherit; font-weight: 700; font-size: 16px; padding: 12px 20px; border: 2px solid var(--pine); border-radius: 999px; background: transparent; color: var(--pine); cursor: pointer; }
   #calc-print { display: none; flex-direction: column; font-family: 'DM Sans', system-ui, sans-serif; color: #2A1810; font-size: 10pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #1D6B57; padding-bottom: 8px; margin-bottom: 12px; }
   .pc-head h1 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24pt; line-height: 1.05; margin: 0; color: #2A1810; }
@@ -267,8 +262,6 @@
   // browser, and also for this visit on its own: email apps' built-in
   // browsers often don't keep storage, and without this they'd be asked
   // for their email again.
-  var calOpen = false;
-  function unlocked() { if (calOpen) return true; try { return localStorage.getItem('gw-cal') === '1'; } catch (e) { return false; } }
   // Every date on the calendar, soonest first: [date, kind, crop].
   function calEvents(c) {
     var ev = [];
@@ -351,17 +344,11 @@
     });
     setTimeout(finish, 3000);
   }
-  function printCal() { if (renderCal()) whenImagesLoaded(function () { window.print(); }); }
   // The calendar is emailed: the button in that email confirms the address
   // and comes back here with ?cal=1, which unlocks printing on this browser.
   function openGate() {
     $('calc-gate').hidden = false;
   }
-  $('calc-print-btn').addEventListener('click', function () {
-    if (unlocked()) return printCal();
-    openGate();
-    $('calc-gate-email').focus();
-  });
   $('calc-gate').addEventListener('submit', function (e) {
     e.preventDefault();
     var status = $('calc-gate-status'), input = $('calc-gate-email'), btn = this.querySelector('button'), form = this;
@@ -388,7 +375,6 @@
   });
   var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
   var fromEmail = q.get('cal') === '1';
-  if (fromEmail) { calOpen = true; try { localStorage.setItem('gw-cal', '1'); } catch (e) {} }
   var ll = /^(-?\d+(\.\d+)?),(-?\d+(\.\d+)?)$/.exec(q.get('ll') || '');
   if (ll) {
     // From an email: the nearest city to the garden's spot.
@@ -404,16 +390,15 @@
       $('calc-zip').value = start;
       lookup(start, false, wantCal ? function () {
         if (!current || !current.c[8]) return;
-        if (!unlocked()) openGate();
-        var target = unlocked() ? $('calc-print-btn') : $('calc-gate');
-        setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!unlocked()) $('calc-gate-email').focus({ preventScroll: true }); }, 300);
+        openGate();
+        setTimeout(function () { $('calc-gate').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('calc-gate-email').focus({ preventScroll: true }); }, 300);
       } : null);
     }
   }
   if (fromEmail && q.get('print') === '1' && current && current.c[8] && renderCal()) {
     // From the calendar email: straight to the calendar, ready to print.
     var bar = document.createElement('div'); bar.id = 'pv-bar';
-    bar.innerHTML = '<button type="button">Print my calendar</button><a href="/seed-starting-calculator/?ll=' + current.c[3] + ',' + current.c[4] + '&cal=1">Back to the calculator</a>';
+    bar.innerHTML = '<button type="button">Print my calendar</button><a href="/seed-starting-calculator/?ll=' + current.c[3] + ',' + current.c[4] + '">Back to the calculator</a>';
     document.body.insertBefore(bar, document.body.firstChild);
     bar.querySelector('button').addEventListener('click', function () { window.print(); });
     document.body.classList.add('pv');
@@ -422,12 +407,6 @@
     // browser won't, the button above does it.
     var go = function () { whenImagesLoaded(function () { setTimeout(function () { try { window.print(); } catch (e) {} }, 300); }); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go); else go();
-  } else if (fromEmail && current && current.c[8]) {
-    $('calc-gate').hidden = true; // they've just signed up
-    var note = document.createElement('p'); note.className = 'calc-unlocked';
-    note.textContent = 'Your calendar is ready! Tap Print my calendar below.';
-    var row = $('calc-print-btn').parentNode; row.parentNode.insertBefore(note, row);
-    setTimeout(function () { note.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
   }
 })();
 </script>
