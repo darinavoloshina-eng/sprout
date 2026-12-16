@@ -126,6 +126,10 @@ export interface GardenProfile {
   // account system (an unauthenticated, guessable userId) was removed
   // rather than fixed.
   email?: string;
+  // Set only on gardens the website's seed-starting calculator creates for
+  // its email reminders (subscribe-worker), never by the app. The emails use
+  // it to talk to someone who doesn't have the app yet.
+  origin?: 'calculator';
   // Explicit, separate consent for marketing emails. Someone can save an
   // email locally (e.g. to find their way back here) without opting into
   // anything — this only becomes true from an actual opt-in tap in

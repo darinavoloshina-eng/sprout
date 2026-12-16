@@ -24,7 +24,7 @@ import { parseMonthDay } from '../../src/engines/plantingGuide';
 import { cropLabel } from '../../src/cropMeta';
 import { fetchWeather } from '../../src/api/weather';
 import type { GardenProfile } from '../../src/types';
-import { confirmEmail, digestEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
+import { calendarEmail, type CalendarEvent, confirmEmail, digestEmail, organizeEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
 import { SUNDAY_SUPPERS, supperFor } from '../../src/content/sundaySuppers';
 
 export interface Env {
@@ -54,6 +54,8 @@ interface GardenRow {
   last_digest_week: string | null;
   seed_email_for?: string | null;
   soil_email_for?: string | null;
+  organize_email_for?: string | null;
+  created_at?: string;
   updated_at: string;
 }
 
@@ -145,9 +147,16 @@ async function sendEmail(
   }
 }
 
+const CALENDAR_RESEND_MS = 2 * 60 * 1000;
+
 /** Returns true when the garden ends up confirmed without an email (the
  * address was already confirmed from another device). */
-async function maybeSendConfirmation(env: Env, gardenId: string, email: string, linkToken: string): Promise<boolean> {
+/** With `calendar` (the website's print gate), the email is the calendar
+ * itself: its print button confirms and opens the printable page. */
+async function maybeSendConfirmation(
+  env: Env, gardenId: string, email: string, linkToken: string, web = false,
+  calendar?: { place: string; events: CalendarEvent[]; year: number; url: string },
+): Promise<boolean> {
   if (!sendingEnabled(env)) return false;
   // Same person, second device (an iPad next to their iPhone): they've
   // already proven they own this address, so don't make them do it again.
@@ -171,9 +180,28 @@ async function maybeSendConfirmation(env: Env, gardenId: string, email: string, 
     await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ? WHERE id = ? AND confirm_sent_at IS NULL').bind(new Date().toISOString(), gardenId).run();
     return false;
   }
-  await sendEmail(env, email, confirmEmail(`${env.WORKER_URL}/confirm?t=${encodeURIComponent(linkToken)}`));
+  const confirmUrl = `${env.WORKER_URL}/confirm?t=${encodeURIComponent(linkToken)}`;
+  if (calendar) {
+    // Asking for the calendar is the opt-in (the form says so): they're on
+    // the list from here, and every email carries an unsubscribe link.
+    const unsubscribeUrl = `${env.WORKER_URL}/unsubscribe?t=${encodeURIComponent(linkToken)}`;
+    await sendEmail(env, email, calendarEmail(calendar.url, calendar.place, calendar.events, calendar.year, unsubscribeUrl), unsubscribeUrl);
+    const now = new Date().toISOString();
+    await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ?, confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?').bind(now, now, gardenId).run();
+    return true;
+  }
+  await sendEmail(env, email, confirmEmail(confirmUrl, web));
   await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ? WHERE id = ?').bind(new Date().toISOString(), gardenId).run();
   return false;
+}
+
+/** The calculator opened on this garden's spot (to about a mile), with
+ * printing unlocked: where the calendar email and the January email go. */
+function calendarUrlFor(profile: GardenProfile | null): string {
+  const base = 'https://gardenwise.io/seed-starting-calculator/';
+  const loc = profile?.location;
+  if (!loc || typeof loc.lat !== 'number' || typeof loc.lon !== 'number') return `${base}?cal=1`;
+  return `${base}?ll=${loc.lat.toFixed(2)},${loc.lon.toFixed(2)}&cal=1&print=1`;
 }
 
 /** POST /garden — create or update this phone's garden. Returns the write
@@ -232,6 +260,118 @@ export async function handleSyncGarden(request: Request, env: Env): Promise<Resp
   return json({ ok: true, token: newToken, confirmed, sending: sendingEnabled(env) });
 }
 
+const MONTH_DAY_RE = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const CROP_RE = /^[a-z]{2,20}$/;
+
+/** POST /calculator — the website's seed-starting calculator
+ * (gardenwise.io/seed-starting-calculator) asking for reminders. Makes a
+ * garden like the app's, with nothing planted yet, so the same seed
+ * starting, soil and Sunday emails follow, after the usual confirmation.
+ * Someone already on the list (from the app, or a second try) is left as
+ * is: their app garden stays the one their emails are about. */
+export async function handleCalculatorSignup(request: Request, env: Env): Promise<Response> {
+  let body: { email?: unknown; timezone?: unknown; place?: unknown; lat?: unknown; lon?: unknown; frost?: unknown; crops?: unknown; calendar?: unknown; events?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: 'Invalid JSON' }, 400);
+  }
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const timezone = typeof body.timezone === 'string' ? body.timezone : '';
+  const place = typeof body.place === 'string' ? body.place.slice(0, 80) : '';
+  const lat = typeof body.lat === 'number' && Math.abs(body.lat) <= 90 ? body.lat : null;
+  const lon = typeof body.lon === 'number' && Math.abs(body.lon) <= 180 ? body.lon : null;
+  const f = (body.frost ?? {}) as Record<string, unknown>;
+  const last = typeof f.last === 'string' && MONTH_DAY_RE.test(f.last) ? f.last : null;
+  const first = typeof f.first === 'string' && MONTH_DAY_RE.test(f.first) ? f.first : null;
+  const warm = typeof f.warm === 'string' && MONTH_DAY_RE.test(f.warm) ? f.warm : undefined;
+  const crops = Array.isArray(body.crops) ? [...new Set(body.crops.filter((c): c is string => typeof c === 'string' && CROP_RE.test(c)))].slice(0, 40) : [];
+  if (!EMAIL_RE.test(email)) return json({ ok: false, error: 'Invalid email' }, 400);
+  if (!isValidTimezone(timezone)) return json({ ok: false, error: 'Invalid timezone' }, 400);
+  if (lat == null || lon == null || !last || !crops.length) return json({ ok: false, error: 'Invalid garden' }, 400);
+
+  // The print button's gate: the calendar is emailed, and its button
+  // confirms the address.
+  const calendar = body.calendar === true;
+  // The calendar's dates, worked out on the page: [YYYY-MM-DD, kind, crop].
+  const events: CalendarEvent[] = Array.isArray(body.events)
+    ? body.events
+        .filter(
+          (e): e is CalendarEvent =>
+            Array.isArray(e) && typeof e[0] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e[0]) &&
+            (e[1] === 'indoor' || e[1] === 'plant' || e[1] === 'sow') && typeof e[2] === 'string' && /^[a-z][a-z ,'-]{1,29}$/.test(e[2]),
+        )
+        .slice(0, 80)
+    : [];
+  if (calendar && !events.length) return json({ ok: false, error: 'Invalid calendar' }, 400);
+  // The email's button: their calendar, ready to print (they're opted in
+  // already, so no confirm step in between).
+  const printUrl = `https://gardenwise.io/seed-starting-calculator/?ll=${lat.toFixed(2)},${lon.toFixed(2)}&cal=1&print=1`;
+  const calendarYear = Number(events.map((e) => e[0].slice(0, 4)).sort().pop() ?? new Date().getFullYear());
+
+  const existing = await env.DB.prepare('SELECT id, link_token FROM gardens WHERE email = ? ORDER BY updated_at DESC LIMIT 1')
+    .bind(email)
+    .first<Pick<GardenRow, 'id' | 'link_token'>>();
+  if (existing) {
+    // Already on the list: their garden stays as it is, but someone asking
+    // for the calendar gets it by email again.
+    if (calendar && sendingEnabled(env)) {
+      // They can ask again (lost or deleted the email); a short wait between
+      // sends just stops anyone flooding an inbox with it.
+      const cutoff = new Date(Date.now() - CALENDAR_RESEND_MS).toISOString();
+      const recent = await env.DB.prepare('SELECT 1 FROM gardens WHERE email = ? AND confirm_sent_at > ? LIMIT 1').bind(email, cutoff).first();
+      if (!recent) {
+        const unsubscribeUrl = `${env.WORKER_URL}/unsubscribe?t=${encodeURIComponent(existing.link_token)}`;
+        await sendEmail(env, email, calendarEmail(printUrl, place, events, calendarYear, unsubscribeUrl), unsubscribeUrl).catch((e) => console.error('calendar email failed', e));
+        await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ? WHERE id = ?').bind(new Date().toISOString(), existing.id).run();
+      }
+      // Asking for the calendar again is opting in again.
+      await env.DB.prepare('UPDATE gardens SET confirmed_at = COALESCE(confirmed_at, ?), unsubscribed_at = NULL WHERE email = ?')
+        .bind(new Date().toISOString(), email).run();
+    }
+    return json({ ok: true, already: true });
+  }
+
+  const now = new Date().toISOString();
+  const profile = {
+    schemaVersion: 1,
+    origin: 'calculator',
+    crops,
+    plantedWeeks: Object.fromEntries(crops.map((c) => [c, 'w0'])),
+    sun: 'full',
+    bedWidthFt: 4,
+    bedLengthFt: 8,
+    method: 'hand',
+    location: { lat, lon, label: place },
+    weather: null,
+    weatherFetchedAt: null,
+    scheduledReminders: [],
+    notificationsEnabled: false,
+    savedAt: now,
+    frostDates: {
+      lastFrostMonthDay: last,
+      firstFrostMonthDay: first,
+      isNorthernHemisphere: lat >= 0,
+      fetchedAt: now,
+      method: 3,
+      latitude: lat,
+      ...(warm ? { warmNightsMonthDay: warm } : {}),
+    },
+  } as unknown as GardenProfile;
+  const id = crypto.randomUUID();
+  const linkToken = randomToken();
+  await env.DB.prepare(
+    `INSERT INTO gardens (id, token_hash, link_token, email, timezone, profile_json, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    // Nobody can edit this garden later (the website keeps no token), so
+    // its write token is thrown away.
+    .bind(id, await sha256(randomToken()), linkToken, email, timezone, JSON.stringify(profile), now, now)
+    .run();
+  const confirmed = await maybeSendConfirmation(env, id, email, linkToken, true, calendar ? { place, events, year: calendarYear, url: printUrl } : undefined).catch(() => false);
+  return json({ ok: true, confirmed });
+}
+
 /** DELETE /garden — the app turned the email off, or deleted everything. */
 export async function handleDeleteGarden(request: Request, env: Env): Promise<Response> {
   const token = bearer(request);
@@ -248,7 +388,11 @@ export async function handleDeleteGarden(request: Request, env: Env): Promise<Re
 export async function handleEmailLink(request: Request, url: URL, env: Env): Promise<Response> {
   const t = url.searchParams.get('t') ?? '';
   const confirming = url.pathname === '/confirm';
+  const calendar = confirming && url.searchParams.get('cal') === '1';
   if (request.method !== 'POST') {
+    // Opens straight away in a browser (the script submits the form); mail
+    // scanners that prefetch links don't run scripts, so they never confirm.
+    if (calendar) return page('Opening your calendar\u2026', 'One moment. If nothing happens, tap below.', 'Open my calendar', true);
     return confirming
       ? page('Start your Sunday garden email', 'Every Sunday morning: what your garden needs that week, and a Sunday supper to cook that night.', 'Yes, send it')
       : page('Unsubscribe?', 'You’ll stop getting GardenWise emails.', 'Unsubscribe');
@@ -263,6 +407,12 @@ export async function handleEmailLink(request: Request, url: URL, env: Env): Pro
     )
       .bind(now, t)
       .run();
+    if (calendar && res.meta.changes) {
+      const row = await env.DB.prepare('SELECT profile_json FROM gardens WHERE link_token = ?').bind(t).first<{ profile_json: string }>();
+      let profile: GardenProfile | null = null;
+      try { profile = row ? (JSON.parse(row.profile_json) as GardenProfile) : null; } catch { profile = null; }
+      return Response.redirect(calendarUrlFor(profile), 303);
+    }
     return res.meta.changes
       ? page('You’re in!', 'Your first Sunday garden email arrives this Sunday morning. See you then.')
       : page('Link expired', 'Turn the weekly email off and on again in GardenWise’s Settings to get a fresh link.');
@@ -346,6 +496,7 @@ async function sendDigest(
       recipe,
       recipeFromGarden: !!recipe && profile.crops.includes(recipe.crop),
       unsubscribeUrl,
+      web: profile.origin === 'calculator',
     });
     await sendEmail(env, row.email, { ...mail, subject: subjectPrefix + mail.subject }, unsubscribeUrl);
   }
@@ -359,7 +510,7 @@ const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daysBetween = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / 86400000);
 
-type GuideKind = 'seed' | 'soil';
+type GuideKind = 'seed' | 'soil' | 'organize';
 
 /** The seed starting or soil building email this garden is due this week,
  * if any, with the date it's for (stored so it's sent once a season).
@@ -371,9 +522,38 @@ function guideEmailFor(
   now: Date,
   kind: GuideKind,
   force = false,
-): { key: string; mail: { subject: string; html: string; text: string }; unsubscribeUrl: string } | null {
+): { key: string; mail: { subject: string; html: string; text: string }; unsubscribeUrl: string; seedKey?: string } | null {
   const unsubscribeUrl = `${env.WORKER_URL}/unsubscribe?t=${encodeURIComponent(row.link_token)}`;
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  if (kind === 'organize') {
+    // January, once a year, for any garden with a frost date to make a
+    // calendar from.
+    if (!profile.frostDates?.lastFrostMonthDay || !profile.location) return null;
+    const key = String(today.getFullYear());
+    if (!force) {
+      // The first Wednesday of January (the second catches a missed run).
+      if (today.getMonth() !== 0 || today.getDate() > 14) return null;
+      if (row.organize_email_for === key) return null;
+      // Someone who signed up in the last two weeks just got their calendar
+      // (or their welcome email): no gift email on top of it.
+      if (row.created_at && daysBetween(new Date(row.created_at), today) < 14) return null;
+    }
+    // Their first seeds, if they go in before the seed-starting email would
+    // next go out (it's held back in January): told here instead.
+    const first = firstSeedSowing(profile, now);
+    const nextUp = first && daysBetween(today, first.date) >= 0 && daysBetween(today, first.date) <= 35
+      ? { crop: cropLabel(first.crop).toLowerCase(), date: `${DAY_LABEL[first.date.getDay()]}, ${MONTH_FULL[first.date.getMonth()]} ${first.date.getDate()}`, key: ymd(first.date) }
+      : null;
+    const mail = organizeEmail({
+      nextUp: nextUp ? { crop: nextUp.crop, date: nextUp.date } : null,
+      calendarUrl: calendarUrlFor(profile),
+      place: profile.origin === 'calculator' ? profile.location.label ?? '' : '',
+      year: today.getMonth() === 11 ? today.getFullYear() + 1 : today.getFullYear(),
+      unsubscribeUrl,
+      web: profile.origin === 'calculator',
+    });
+    return { key, mail, unsubscribeUrl, seedKey: nextUp?.key };
+  }
   if (kind === 'seed') {
     const first = firstSeedSowing(profile, now);
     if (!first && force) {
@@ -383,6 +563,7 @@ function guideEmailFor(
         firstCrop: 'onions',
         crops: [{ name: 'Onions', date: 'Jan 26' }, { name: 'Peppers', date: 'Feb 9' }, { name: 'Tomatoes', date: 'Feb 23' }],
         unsubscribeUrl,
+        web: profile.origin === 'calculator',
       });
       return { key: 'sample', mail, unsubscribeUrl };
     }
@@ -390,7 +571,13 @@ function guideEmailFor(
     const days = daysBetween(today, first.date);
     if (!force && (days < SEED_EMAIL_DAYS[0] || days > SEED_EMAIL_DAYS[1])) return null;
     const key = ymd(first.date);
-    if (!force && row.seed_email_for === key) return null;
+    // Once a season: the email lists every crop's date, so a later first
+    // sowing (peppers after the onions) doesn't send it again. A date from
+    // more than about half a year back is last season's.
+    if (!force && row.seed_email_for) {
+      const prev = new Date(`${row.seed_email_for}T12:00:00`);
+      if (!Number.isNaN(prev.getTime()) && daysBetween(prev, first.date) < 200) return null;
+    }
     const crops = profile.crops
       .map((crop) => ({ crop, plan: activeSeedStartPlan(profile, crop, now) }))
       .filter((c) => c.plan && c.plan.startIndoors.getTime() >= today.getTime() - 86400000)
@@ -401,6 +588,7 @@ function guideEmailFor(
       firstCrop: cropLabel(first.crop).toLowerCase(),
       crops,
       unsubscribeUrl,
+      web: profile.origin === 'calculator',
     });
     return { key, mail, unsubscribeUrl };
   }
@@ -412,20 +600,36 @@ function guideEmailFor(
   if (!force && (days < SOIL_EMAIL_DAYS[0] || days > SOIL_EMAIL_DAYS[1])) return null;
   const key = ymd(lastFrost);
   if (!force && row.soil_email_for === key) return null;
-  const mail = soilEmail({ lastFrost: `${MONTH_FULL[lastFrost.getMonth()]} ${lastFrost.getDate()}`, unsubscribeUrl });
+  const mail = soilEmail({ lastFrost: `${MONTH_FULL[lastFrost.getMonth()]} ${lastFrost.getDate()}`, unsubscribeUrl, web: profile.origin === 'calculator' });
   return { key, mail, unsubscribeUrl };
 }
 
-/** Wednesday morning: at most one guide email per garden per week, seed
- * starting first when both are due (soil follows the next Wednesday). */
-async function maybeSendGuide(env: Env, row: GardenRow, local: ReturnType<typeof localParts>): Promise<void> {
+/** Wednesday morning: at most one guide email per garden per week.
+ *
+ * January is kept quiet: the first Wednesday is the "get organized" gift
+ * email, and once someone has had it there's no seed starting or soil
+ * email for the rest of the month (it mentions their first seed date
+ * instead, when that's coming up). Seed starting and soil pick up again in
+ * February. Anyone who doesn't get the January email (a new signup) gets
+ * the usual ones. Otherwise seed starting goes first when more than one is
+ * due (its window is the tightest), then soil. */
+export async function maybeSendGuide(env: Env, row: GardenRow, local: ReturnType<typeof localParts>): Promise<void> {
   const profile = JSON.parse(row.profile_json) as GardenProfile;
   const now = new Date(Date.UTC(local.year, local.month - 1, local.day, 12));
+  const organize = guideEmailFor(env, row, profile, now, 'organize');
+  if (organize) {
+    await sendEmail(env, row.email, organize.mail, organize.unsubscribeUrl);
+    await env.DB.prepare('UPDATE gardens SET organize_email_for = ?, seed_email_for = COALESCE(?, seed_email_for) WHERE id = ?')
+      .bind(organize.key, organize.seedKey ?? null, row.id)
+      .run();
+    return;
+  }
+  if (local.month === 1 && row.organize_email_for === String(local.year)) return;
   for (const kind of ['seed', 'soil'] as GuideKind[]) {
     const due = guideEmailFor(env, row, profile, now, kind);
     if (!due) continue;
     await sendEmail(env, row.email, due.mail, due.unsubscribeUrl);
-    await env.DB.prepare(`UPDATE gardens SET ${kind === 'seed' ? 'seed_email_for' : 'soil_email_for'} = ? WHERE id = ?`)
+    await env.DB.prepare(`UPDATE gardens SET ${kind}_email_for = ? WHERE id = ?`)
       .bind(due.key, row.id)
       .run();
     return;
@@ -441,7 +645,7 @@ export async function handleTestEmail(request: Request, env: Env): Promise<Respo
   if (!env.TEST_TOKEN || bearer(request) !== env.TEST_TOKEN) return json({ ok: false }, 404);
   const email = (new URL(request.url).searchParams.get('to') ?? '').trim().toLowerCase();
   const row = await env.DB.prepare(
-    `SELECT id, link_token, email, timezone, profile_json, confirmed_at, confirm_sent_at, last_digest_week, seed_email_for, soil_email_for, updated_at
+    `SELECT id, link_token, email, timezone, profile_json, confirmed_at, confirm_sent_at, last_digest_week, seed_email_for, soil_email_for, organize_email_for, created_at, updated_at
      FROM gardens WHERE email = ? ORDER BY updated_at DESC LIMIT 1`
   )
     .bind(email)
@@ -450,9 +654,16 @@ export async function handleTestEmail(request: Request, env: Env): Promise<Respo
   // A different tag on every test send, so Gmail starts a new conversation
   // each time instead of folding the repeat behind a "...".
   const tag = `[Test ${new Date().toISOString().slice(11, 19)}] `;
-  // ?kind=seed or ?kind=soil sends that guide email instead, whatever the date.
+  // ?kind=seed, soil, organize or calendar sends that email instead, whatever the date.
   const kind = new URL(request.url).searchParams.get('kind');
-  if (kind === 'seed' || kind === 'soil') {
+  if (kind === 'calendar') {
+    const p = JSON.parse(row.profile_json) as GardenProfile;
+    const sample: CalendarEvent[] = [['2027-02-05', 'indoor', 'broccoli'], ['2027-02-26', 'sow', 'peas'], ['2027-02-26', 'plant', 'potatoes'], ['2027-03-02', 'indoor', 'peppers'], ['2027-03-05', 'sow', 'lettuce'], ['2027-03-23', 'indoor', 'tomatoes'], ['2027-05-11', 'plant', 'tomatoes'], ['2027-05-11', 'plant', 'peppers'], ['2027-05-11', 'sow', 'zucchini']];
+    const mail = calendarEmail(`${env.WORKER_URL}/confirm?t=test&cal=1`, p.location?.label ?? '', sample, 2027, `${env.WORKER_URL}/unsubscribe?t=test`);
+    await sendEmail(env, row.email, { ...mail, subject: tag + mail.subject });
+    return json({ ok: true, kind });
+  }
+  if (kind === 'seed' || kind === 'soil' || kind === 'organize') {
     const local = localParts(new Date(), row.timezone);
     const due = guideEmailFor(env, row, JSON.parse(row.profile_json) as GardenProfile, new Date(Date.UTC(local.year, local.month - 1, local.day, 12)), kind, true);
     if (!due) return json({ ok: false, error: `No ${kind} email for this garden` }, 404);
@@ -492,7 +703,7 @@ export async function runScheduled(env: Env): Promise<void> {
   await env.DB.prepare('DELETE FROM gardens WHERE confirmed_at IS NULL AND confirm_sent_at < ?').bind(unconfirmedCutoff).run();
 
   const { results } = await env.DB.prepare(
-    `SELECT id, link_token, email, timezone, profile_json, confirmed_at, confirm_sent_at, last_digest_week, seed_email_for, soil_email_for, updated_at
+    `SELECT id, link_token, email, timezone, profile_json, confirmed_at, confirm_sent_at, last_digest_week, seed_email_for, soil_email_for, organize_email_for, created_at, updated_at
      FROM gardens WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL`
   ).all<GardenRow>();
 
@@ -539,9 +750,9 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
-function page(title: string, message: string, button?: string): Response {
+function page(title: string, message: string, button?: string, autoSubmit = false): Response {
   // A bare form posts back to the same URL, token and all.
-  const form = button ? `<form method="post"><button type="submit">${button}</button></form>` : '';
+  const form = button ? `<form method="post" id="go"><button type="submit">${button}</button></form>${autoSubmit ? '<script>document.getElementById("go").submit();</script>' : ''}` : '';
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · GardenWise</title>
 <style>body{font-family:-apple-system,system-ui,sans-serif;background:#f6f1e7;color:#23302a;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px}main{max-width:420px;text-align:center}h1{font-size:24px;color:#2f4a3a}p{line-height:1.5}button{font:inherit;font-weight:600;background:#2f4a3a;color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}</style>
 </head><body><main><h1>${title}</h1><p>${message}</p>${form}</main></body></html>`;

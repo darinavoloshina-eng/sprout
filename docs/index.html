@@ -132,6 +132,7 @@
         <li><span class="icon-circle"><svg><use href="#i-pot"/></svg></span><div><strong>Transplant</strong><span>Into the garden once it's safe.</span></div></li>
       </ol>
       <p>Never started a seed? The built-in <strong>Seed starting 101</strong> guide covers what to buy and how to do it, in five short steps. Seed-starting dates are free.</p>
+      <p>Want your dates right now? Enter your ZIP code in the free <a href="/seed-starting-calculator/">seed-starting calculator</a>.</p>
       <p>Getting beds ready? <strong>Soil building 101</strong> shows you how to build healthy soil with compost, a little food and mulch, plus the signs your soil needs help.</p>
     </div>
     <div class="feature-art reveal">
@@ -232,6 +233,25 @@
           <li><svg style="color:var(--pine)"><use href="#i-check"/></svg>Free updates as GardenWise grows</li>
         </ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="section calendar" id="calendar">
+  <div class="wrap feature">
+    <div class="feature-copy reveal">
+      <h2>Free printable planting calendar</h2>
+      <p class="cal-sub">Made for your ZIP code.</p>
+      <p class="cal-body">Every date to start seeds, sow and plant out, all on one page. Print it, stick it on the fridge, and tick the boxes as you go (it’s oddly satisfying).</p>
+      <form class="cal-zip" action="/seed-starting-calculator/" method="get">
+        <label class="sr-only" for="cal-zip">Your ZIP code</label>
+        <input id="cal-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="Your ZIP code" required>
+        <input type="hidden" name="get" value="calendar">
+        <button type="submit">Get my free calendar</button>
+      </form>
+    </div>
+    <div class="feature-art reveal">
+      <img class="cal-art" src="/img/calendar-print.jpg" width="900" height="924" alt="A printed GardenWise planting calendar: each month's dates to start seeds indoors, sow and plant outside, with checkboxes." loading="lazy">
     </div>
   </div>
 </section>

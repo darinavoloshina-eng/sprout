@@ -106,25 +106,190 @@ function button(label: string, href: string): string {
 
 // ---------------------------------------------------------------- confirm
 
-export function confirmEmail(confirmUrl: string): { subject: string; html: string; text: string } {
-  const subject = 'Welcome! One tap to start your Sunday garden email';
+export function confirmEmail(confirmUrl: string, web = false): { subject: string; html: string; text: string } {
+  const subject = web ? 'One tap to get your seed-starting reminders' : 'Welcome! One tap to start your Sunday garden email';
+  const intro = web
+    ? "We'll email you a few days before it's time to start your first seeds, and every Sunday morning you'll get a short note with what to do in the garden that week. Tap below to start."
+    : "Every Sunday morning you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.";
+  const cta = web ? 'Yes, send my reminders' : 'Yes, send my Sunday email';
   const html = shell(
     'One tap and your first Sunday email is on its way.',
     `<tr><td style="background:${C.card};border-radius:16px;overflow:hidden;">
 <img src="${WELCOME_PHOTO_URL}" width="560" alt="Rainbow chard" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0;">
 <div style="padding:24px;text-align:center;">
 <div style="font-family:${SERIF};font-size:21px;line-height:28px;color:${C.pine};padding:0 0 24px;">Plus a Sunday supper: a cozy recipe<br>to cook that evening.</div>
-${button('Yes, send my Sunday email', confirmUrl)}
+${button(cta, confirmUrl)}
 <div style="font-family:${SANS};font-size:14px;line-height:22px;color:${C.soft};padding-top:24px;">Didn't ask for this? Just ignore it and you won't hear from us.</div></div></td></tr><tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>` +
       footer([]),
     true,
     {
       eyebrow: 'Welcome to GardenWise',
       title: "Glad you're here",
-      intro: "Every Sunday morning you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.",
+      intro,
     },
   );
-  const text = `Welcome to GardenWise. Glad you're here.\n\nEvery Sunday morning you'll get a short note with what your garden needs that week and your watering plan. Tap below to start.\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nConfirm here: ${confirmUrl}\n\nDidn't ask for this? Just ignore it and you won't hear from us.`;
+  const text = `Welcome to GardenWise. Glad you're here.\n\n${intro}\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nConfirm here: ${confirmUrl}\n\nDidn't ask for this? Just ignore it and you won't hear from us.`;
+  return { subject, html, text };
+}
+
+export type CalendarEvent = [date: string, kind: 'indoor' | 'plant' | 'sow', crop: string];
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Month blocks take the website's tile colors in turn. */
+const MONTH_COLORS = ['#F1B13B', '#F3C9B5', '#BFD67E', '#FFF8EF'];
+
+/** The calendar itself, month by month, for the email. */
+function calendarMonths(events: CalendarEvent[], year: number): string {
+  const months: { key: string; name: string; rows: CalendarEvent[] }[] = [];
+  for (const e of events) {
+    const key = e[0].slice(0, 7);
+    const y = Number(e[0].slice(0, 4));
+    const m = Number(e[0].slice(5, 7)) - 1;
+    if (!months.length || months[months.length - 1].key !== key) months.push({ key, name: MONTHS[m] + (y !== year ? ` ${y}` : ''), rows: [] });
+    months[months.length - 1].rows.push(e);
+  }
+  const verb = (k: CalendarEvent[1]) => (k === 'indoor' ? 'Start indoors' : k === 'plant' ? 'Plant outside' : 'Sow outside');
+  return months
+    .map((mo, i) => {
+      const bg = MONTH_COLORS[i % MONTH_COLORS.length];
+      const rows = mo.rows
+        .map(
+          (e, j) =>
+            `<tr><td width="64" valign="top" style="padding:7px 10px 7px 0;${j ? 'border-top:1px solid rgba(42,24,16,0.12);' : ''}font-family:${SANS};font-size:16px;line-height:22px;font-weight:700;color:${C.ink};white-space:nowrap;">${MON3[Number(e[0].slice(5, 7)) - 1]} ${Number(e[0].slice(8, 10))}</td><td valign="top" style="padding:7px 0;${j ? 'border-top:1px solid rgba(42,24,16,0.12);' : ''}font-family:${SANS};font-size:16px;line-height:22px;color:${C.ink};">${e[1] === 'indoor' ? `<b style="color:#A3411E;">${verb(e[1])}:</b>` : `${verb(e[1])}:`} ${esc(e[2])}</td></tr>`,
+        )
+        .join('');
+      return `<tr><td style="background:${bg};border-radius:18px;padding:18px 22px 14px;"><div style="font-family:${SERIF};font-size:24px;line-height:30px;color:${C.ink};padding-bottom:6px;">${esc(mo.name)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr><tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>`;
+    })
+    .join('');
+}
+
+/** The website's calendar gate: the calendar itself, in the email. Its
+ * print button confirms the address (so the reminders start, like the
+ * confirmation email) and opens the printable page. */
+export function calendarEmail(printUrl: string, place: string, events: CalendarEvent[], year: number, unsubscribeUrl: string): { subject: string; html: string; text: string } {
+  const subject = 'Your planting calendar is here \u{1F331}';
+  const where = place ? ` for the ${place} area` : '';
+  const intro = `Every date${where} to start seeds, sow and plant out, all in one place. Print it, stick it on the fridge, and tick the boxes as you go (it’s oddly satisfying).`;
+  const print = (label: string) =>
+    `<tr><td align="center" style="padding:8px 0 20px;"><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td style="background:${C.pine};border-radius:999px;"><a href="${esc(printUrl)}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-size:17px;font-weight:700;color:#FFFFFF;text-decoration:none;">${esc(label)}</a></td></tr></table></td></tr>`;
+  const html = shell(
+    'Every date to start seeds, sow and plant out, month by month.',
+    print('Print my calendar') +
+      calendarMonths(events, year) +
+      print('Print my calendar') +
+      `<tr><td style="background:${C.pine};border-radius:20px;padding:24px 28px;text-align:center;"><div style="font-family:${SERIF};font-size:24px;line-height:30px;color:#FFFFFF;padding-bottom:8px;">Want a tap on the shoulder?</div><div style="font-family:${SANS};font-size:16px;line-height:24px;color:#D3E8DE;padding-bottom:20px;">GardenWise, the free iPhone app, nudges you the morning each date comes up. It even tells you when to water, or when the rain has it covered.</div><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td style="background:${C.mustard};border-radius:999px;"><a href="${OPEN_URL}" style="display:inline-block;padding:14px 28px;font-family:${SANS};font-size:16px;font-weight:700;color:${C.ink};text-decoration:none;">Get GardenWise free</a></td></tr></table></td></tr><tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>` +
+      footer([
+        "You're on the list! Expect a friendly heads-up before your first seeds go in, and a short garden note on Sunday mornings.",
+        `Not your thing? <a href="${esc(unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe anytime</a>.`,
+      ]),
+    false,
+    { eyebrow: 'Your free calendar', title: "Here's your planting calendar", intro },
+  );
+  const verb = (k: string) => (k === 'indoor' ? 'Start indoors' : k === 'plant' ? 'Plant outside' : 'Sow outside');
+  const text = [
+    'YOUR FREE CALENDAR',
+    intro,
+    events.map((e) => `${MON3[Number(e[0].slice(5, 7)) - 1]} ${Number(e[0].slice(8, 10))}: ${verb(e[1])}: ${e[2]}`).join('\n'),
+    `Print my calendar: ${printUrl}`,
+    `Want a tap on the shoulder? Get GardenWise free: ${OPEN_URL}`,
+    "You're on the list! Expect a friendly heads-up before your first seeds go in, and a short garden note on Sunday mornings.",
+    `Not your thing? Unsubscribe anytime: ${unsubscribeUrl}`,
+  ].join('\n\n');
+  return { subject, html, text };
+}
+
+export interface OrganizeInput {
+  /** Their first seeds, when they go in before the seed-starting email
+   * would next go out: "onions", "Friday, January 22". */
+  nextUp?: { crop: string; date: string } | null;
+  /** The calculator, opened on this garden's spot with printing unlocked. */
+  calendarUrl: string;
+  /** "Seattle, WA" or '' */
+  place: string;
+  year: number;
+  unsubscribeUrl: string;
+  web?: boolean;
+}
+
+const NUDGES = [
+  { icon: 'calendar', title: 'A nudge on the day', body: 'The morning each date comes up, so nothing slips by in a busy week.' },
+  { icon: 'drop', title: 'Watering, sorted', body: 'When to water and when to skip it, from your own weather forecast.' },
+  { icon: 'basket', title: 'Harvest heads-ups', body: "When things are ready to pick, and what to cook with them." },
+];
+
+const PRODUCE_ROW_URL = 'https://gardenwise.io/img/email/produce-row.jpg';
+const CALENDAR_GIFT_URL = 'https://gardenwise.io/img/email/calendar-gift.jpg';
+const BLUSH = '#F3C9B5';
+const PEA = '#BFD67E';
+
+/** A full-width colored block, like the website's tiles. */
+function colorCard(bg: string, inner: string, pad = 28): string {
+  return `<tr><td style="background:${bg};border-radius:20px;padding:${pad}px;">${inner}</td></tr><tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>`;
+}
+
+function pill(text: string, bg: string, color: string): string {
+  return `<span style="display:inline-block;background:${bg};color:${color};font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:6px 12px;">${esc(text)}</span>`;
+}
+
+function mustardButton(label: string, href: string): string {
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td style="background:${C.mustard};border-radius:999px;"><a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-family:${SANS};font-size:16px;font-weight:700;color:${C.ink};text-decoration:none;">${esc(label)}</a></td></tr></table>`;
+}
+
+/** January, once a year: "This is the year you get organized", with the
+ * printable calendar as a gift, and a strong push for the app's
+ * notifications (getting the app, for website signups). Bright on
+ * purpose, in the website's tile colors: a gift should look like one. */
+export function organizeEmail(d: OrganizeInput): { subject: string; html: string; text: string } {
+  const subject = `Your free ${d.year} planting calendar is here \u{1F331}\u{1F389}`;
+  const where = d.place ? ` for ${d.place}` : '';
+  const intro = `New year, fresh start. We made you something: a one-page ${d.year} planting calendar${where}, with every date to start seeds, sow and plant out.`;
+  const produce = `<tr><td style="padding:0 0 16px;"><img src="${PRODUCE_ROW_URL}" width="560" alt="Tomatoes, carrots, strawberries and peppers" style="display:block;width:100%;height:auto;border:0;"></td></tr>`;
+  const gift = `<tr><td style="background:${C.mustard};border-radius:20px;overflow:hidden;">
+<img src="${CALENDAR_GIFT_URL}" width="560" alt="A printed GardenWise planting calendar" style="display:block;width:100%;height:auto;border:0;border-radius:20px 20px 0 0;">
+<div style="padding:8px 28px 32px;text-align:center;">${pill('Your free gift', C.ink, C.mustard)}
+<div style="font-family:${SERIF};font-size:30px;line-height:36px;color:${C.ink};padding:14px 0 8px;">Print it. Fridge it. Tick it off.</div>
+<div style="font-family:${SANS};font-size:17px;line-height:25px;color:${C.ink};padding-bottom:24px;">Every date for your garden on one page, with boxes to tick as you go. It's oddly satisfying.</div>
+${button('Get my free calendar', d.calendarUrl)}</div></td></tr><tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>`;
+  const nextUp = d.nextUp
+    ? colorCard(
+        BLUSH,
+        `${pill('First up', C.ink, BLUSH)}<div style="font-family:${SERIF};font-size:24px;line-height:31px;color:${C.ink};padding:12px 0 8px;">Start your ${esc(d.nextUp.crop)} indoors on <span style="white-space:nowrap;">${esc(d.nextUp.date.replace(/^\w+, /, ''))}</span>.</div><div style="font-family:${SANS};font-size:16px;line-height:24px;color:${C.ink};">That's your first box to tick. A seed tray, some seed-starting mix and a grow light is all it takes.</div><div style="padding-top:16px;"><a href="${esc(SEED_PICKS_URL)}" style="font-family:${SANS};font-size:16px;font-weight:700;color:${C.ink};text-decoration:underline;">See the ones we'd pick</a></div>`,
+      )
+    : '';
+  const nudgeRows = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${NUDGES.map(
+    (it) =>
+      `<tr><td width="40" valign="top" style="padding:8px 14px 8px 0;"><img src="${ICON_BASE}/${it.icon}.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border-radius:20px;border:0;background:${PEA};"></td><td valign="top" style="padding:8px 0;font-family:${SANS};font-size:16px;line-height:24px;color:#D3E8DE;"><b style="color:#FFFFFF;">${esc(it.title)}</b><br>${esc(it.body)}</td></tr>`,
+  ).join('')}</table>`;
+  const pushHead = (title: string, body: string) =>
+    `${pill('The secret to sticking with it', C.mustard, C.ink)}<div style="font-family:${SERIF};font-size:26px;line-height:32px;color:#FFFFFF;padding:14px 0 8px;">${title}</div><div style="font-family:${SANS};font-size:16px;line-height:24px;color:#D3E8DE;padding-bottom:12px;">${body}</div>`;
+  const push = d.web
+    ? colorCard(
+        C.pine,
+        `${pushHead('Paper lives on the fridge. Your phone lives in your pocket.', "GardenWise is the free app that taps you on the shoulder when it's time. Turn on notifications and you'll get:")}${nudgeRows}<div style="padding-top:24px;">${mustardButton('Get GardenWise free', OPEN_URL)}</div><div style="font-family:${SANS};font-size:14px;line-height:22px;color:#D3E8DE;text-align:center;padding-top:12px;">Free on iPhone. When it asks about notifications, tap <b style="color:#FFFFFF;">Allow</b>.</div>`,
+      )
+    : colorCard(
+        C.pine,
+        `${pushHead('Make sure your reminders are on.', 'The calendar is for the fridge. GardenWise notifications are what actually tap you on the shoulder:')}${nudgeRows}<div style="font-family:${SANS};font-size:16px;line-height:24px;color:#FFFFFF;background:#155544;border-radius:14px;padding:16px;margin-top:16px;"><b style="color:${C.mustard};">Quick check:</b> on your iPhone, open <b>Settings</b>, tap <b>GardenWise</b>, then <b>Notifications</b>, and make sure <b>Allow Notifications</b> is on.</div><div style="padding-top:24px;">${mustardButton('Open GardenWise', OPEN_URL)}</div>`,
+      );
+  const html = shell(
+    `Your free ${d.year} planting calendar, ready to print.`,
+    produce + gift + nextUp + push + guideFooter(d.unsubscribeUrl, OPEN_URL, d.web),
+    false,
+    { eyebrow: 'A little gift for ' + d.year, title: 'This is the year you get organized', intro },
+  );
+  const text = [
+    `A LITTLE GIFT FOR ${d.year}`,
+    'This is the year you get organized.',
+    intro,
+    `Get my free calendar: ${d.calendarUrl}`,
+    'Print it. Fridge it. Tick it off. Every date is plus or minus a week, so no stress.',
+    d.nextUp ? `First up: start your ${d.nextUp.crop} indoors on ${d.nextUp.date}. See what you'll need: ${SEED_PICKS_URL}` : '',
+    d.web
+      ? `The secret to sticking with it: paper lives on the fridge, your phone lives in your pocket. GardenWise taps you on the shoulder the morning each date comes up, tells you when to water from your forecast, and lets you know when things are ready to pick. Get it free on iPhone, and tap Allow when it asks about notifications: ${OPEN_URL}`
+      : `The secret to sticking with it: make sure your GardenWise reminders are on. On your iPhone, open Settings, tap GardenWise, then Notifications, and turn on Allow Notifications. ${OPEN_URL}`,
+    `Unsubscribe: ${d.unsubscribeUrl}`,
+  ].filter(Boolean).join('\n\n');
   return { subject, html, text };
 }
 
@@ -143,6 +308,8 @@ export interface DigestInput {
   /** True when the recipe's crop is in their own garden. */
   recipeFromGarden: boolean;
   unsubscribeUrl: string;
+  /** Signed up on the website's calculator, so no app yet. */
+  web?: boolean;
 }
 
 export function recipeBlock(r: EmailRecipe, _fromGarden: boolean, photoBase?: string): string {
@@ -234,8 +401,10 @@ ${jobs}${extra}`);
     week +
       (d.recipe ? recipeBlock(d.recipe, d.recipeFromGarden) : '') +
       footer([
-        `<a href="${OPEN_URL}" style="color:${C.pine};">Open GardenWise</a> to check things off.`,
-        "You're getting this because you turned on the Sunday email in GardenWise.",
+        d.web
+          ? `<a href="${OPEN_URL}" style="color:${C.pine};">Get GardenWise free</a> for a reminder the day each job is due.`
+          : `<a href="${OPEN_URL}" style="color:${C.pine};">Open GardenWise</a> to check things off.`,
+        d.web ? "You're getting this because you signed up on gardenwise.io." : "You're getting this because you turned on the Sunday email in GardenWise.",
         `<a href="${esc(d.unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe</a>`,
       ]),
     false,
@@ -318,10 +487,12 @@ function numberedSteps(steps: { title: string; body: string }[]): string {
     .join('')}</table>`;
 }
 
-function guideFooter(unsubscribeUrl: string, openUrl: string): string {
+function guideFooter(unsubscribeUrl: string, openUrl: string, web = false): string {
   return footer([
-    `<a href="${openUrl}" style="color:${C.pine};">Open GardenWise</a> for your dates and the full guide.`,
-    "You're getting this because you turned on GardenWise emails in the app.",
+    web
+      ? `<a href="${openUrl}" style="color:${C.pine};">Get GardenWise free</a> for dates for your exact garden and a reminder the day each one is due.`
+      : `<a href="${openUrl}" style="color:${C.pine};">Open GardenWise</a> for your dates and the full guide.`,
+    web ? "You're getting this because you signed up on gardenwise.io." : "You're getting this because you turned on GardenWise emails in the app.",
     `<a href="${esc(unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe</a>`,
   ]);
 }
@@ -334,6 +505,7 @@ export interface SeedStartInput {
   /** Every crop started indoors this season, soonest first: "Onions", "Jan 26". */
   crops: { name: string; date: string }[];
   unsubscribeUrl: string;
+  web?: boolean;
 }
 
 const SEED_SUPPLIES = [
@@ -372,7 +544,7 @@ export function seedStartEmail(d: SeedStartInput): { subject: string; html: stri
     photoCard(SEEDLINGS_PHOTO_URL, 'Seedlings in a tray', dates || supplies) +
       (dates ? card(supplies) : '') +
       card(`${sectionLabel('How it goes')}${numberedSteps(SEED_STEPS)}`) +
-      guideFooter(d.unsubscribeUrl, OPEN_SEED_URL),
+      guideFooter(d.unsubscribeUrl, OPEN_SEED_URL, d.web),
     false,
     { eyebrow: 'Seed starting', title: 'Your first seeds go in soon', intro },
   );
@@ -397,6 +569,7 @@ export interface SoilInput {
   /** "April 1" */
   lastFrost: string;
   unsubscribeUrl: string;
+  web?: boolean;
 }
 
 const SOIL_SUPPLIES = [
@@ -425,7 +598,7 @@ export function soilEmail(d: SoilInput): { subject: string; html: string; text: 
       card(
         `<div style="text-align:center;"><div style="font-family:${SERIF};font-size:21px;line-height:28px;color:${C.pine};padding-bottom:20px;">Want the longer version?</div>${button('Read How to improve garden soil', SOIL_ARTICLE_URL)}</div>`,
       ) +
-      guideFooter(d.unsubscribeUrl, OPEN_SOIL_URL),
+      guideFooter(d.unsubscribeUrl, OPEN_SOIL_URL, d.web),
     false,
     { eyebrow: 'Soil building', title: 'Get your soil ready', intro },
   );

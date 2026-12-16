@@ -10,6 +10,7 @@
 import {
   Env,
   corsHeaders,
+  handleCalculatorSignup,
   handleDeleteGarden,
   handleEmailLink,
   handleSyncGarden,
@@ -64,6 +65,9 @@ export default {
     }
     if (url.pathname === '/test-email' && request.method === 'POST') {
       return handleTestEmail(request, env);
+    }
+    if (url.pathname === '/calculator' && request.method === 'POST') {
+      return handleCalculatorSignup(request, env);
     }
     if (url.pathname === '/garden') {
       if (request.method === 'POST') return handleSyncGarden(request, env);
