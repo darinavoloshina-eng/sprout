@@ -75,6 +75,16 @@
       <p id="calc-outside"></p>
       <p class="table-note">Dates are targets, not deadlines. A week either way is fine.</p>
       <p class="calc-print-row"><button type="button" class="calc-print-btn" id="calc-print-btn">Print my calendar</button> <span>One page, month by month, with boxes to tick off. Tape it by your seeds.</span></p>
+      <form class="calc-gate" id="calc-gate" novalidate hidden>
+        <h3>Where should we send your calendar?</h3>
+        <p>It's free, no strings attached! Unsubscribe anytime.</p>
+        <label class="sr-only" for="calc-gate-email">Email address</label>
+        <div class="calc-row">
+          <input id="calc-gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button type="submit">Email me my calendar</button>
+        </div>
+        <p class="calc-status" id="calc-gate-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
 
     <form class="calc-remind" id="calc-remind" novalidate>
@@ -137,6 +147,10 @@
   @media (max-width: 520px) { .calc-row { flex-direction: column; } }
   .calc-print-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0 0; }
   article.post-body .calc-print-row span { font-size: 15px; color: var(--ink-soft); }
+  .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 16px 0 0; }
+  .calc-gate h3 { margin-top: 0; }
+  .calc-gate.done .calc-row { display: none; }
+  .calc-unlocked { background: #DCEDE5; border-radius: 14px; padding: 12px 16px; margin: 16px 0 0; font-weight: 700; color: var(--pine); }
   .calc-print-btn { font: inherit; font-weight: 700; font-size: 16px; padding: 12px 20px; border: 2px solid var(--pine); border-radius: 999px; background: transparent; color: var(--pine); cursor: pointer; }
   #calc-print { display: none; }
   @media print {
@@ -226,7 +240,7 @@
     // Only after a lookup they just asked for; a shared link opens at the top.
     if (scroll) $('calc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function lookup(zip, scroll) {
+  function lookup(zip, scroll, then) {
     var status = $('calc-status');
     if (!/^\d{5}$/.test(zip)) { status.textContent = 'Enter a 5-digit ZIP code.'; return; }
     status.textContent = 'Looking up ' + zip + '\u2026';
@@ -235,7 +249,18 @@
       if (!hit) { status.textContent = 'We couldn\u2019t find ' + zip + '. Check the ZIP code and try again.'; return; }
       status.textContent = '';
       show(hit[0], hit[1], zip, scroll);
+      if (then) then();
     }).catch(function () { status.textContent = 'Something went wrong. Please try again.'; });
+  }
+  function unlocked() { try { return localStorage.getItem('gw-cal') === '1'; } catch (e) { return false; } }
+  function signup(email, calendar) {
+    var c = current && current.c;
+    var tz = 'America/New_York'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (err) {}
+    return fetch(WORKER + '/calculator', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, timezone: tz, place: c[0] + ', ' + c[1], lat: c[3], lon: c[4], frost: { last: c[5], first: c[6], warm: c[7] },
+        crops: c[8].filter(function (r) { return r[2]; }).map(function (r) { return r[0]; }), calendar: calendar })
+    }).then(function (r) { return r.json(); }).then(function (res) { if (!res.ok) throw new Error(); return res; });
   }
   function printCal() {
     var c = current && current.c; if (!c || !c[8]) return;
@@ -289,7 +314,29 @@
       + '<p class="pc-foot">Free on iPhone · gardenwise.io</p>';
     window.print();
   }
-  $('calc-print-btn').addEventListener('click', printCal);
+  // The calendar is emailed: the button in that email confirms the address
+  // and comes back here with ?cal=1, which unlocks printing on this browser.
+  function openGate() {
+    $('calc-gate').hidden = false;
+    $('calc-remind').hidden = true; // the calendar form signs them up for the same reminders
+  }
+  $('calc-print-btn').addEventListener('click', function () {
+    if (unlocked()) return printCal();
+    openGate();
+    $('calc-gate-email').focus();
+  });
+  $('calc-gate').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var status = $('calc-gate-status'), input = $('calc-gate-email'), btn = this.querySelector('button'), form = this;
+    var email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'That email doesn\u2019t look quite right.'; input.focus(); return; }
+    if (!current || !current.c[8]) return;
+    btn.disabled = true; status.textContent = 'Sending\u2026';
+    signup(email, true).then(function () {
+      btn.disabled = false; form.classList.add('done');
+      status.innerHTML = '<strong>It\u2019s on its way!</strong> Check your inbox for \u201cYour planting calendar is here\u201d and tap <strong>Get my calendar</strong>. (Peek in Promotions or spam if it\u2019s hiding.)';
+    }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
+  });
   $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
   $('calc-locate').addEventListener('click', function () {
     var status = $('calc-status');
@@ -307,22 +354,45 @@
     var status = $('calc-remind-status'), input = $('calc-email'), btn = this.querySelector('button'), form = this;
     var email = input.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'That email doesn\u2019t look quite right.'; input.focus(); return; }
-    var c = current && current.c; if (!c) return;
-    var tz = 'America/New_York'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (err) {}
+    if (!current || !current.c) return;
     btn.disabled = true; status.textContent = 'Signing you up\u2026';
-    fetch(WORKER + '/calculator', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, timezone: tz, place: c[0] + ', ' + c[1], lat: c[3], lon: c[4], frost: { last: c[5], first: c[6], warm: c[7] },
-        crops: c[8].filter(function (r) { return r[2]; }).map(function (r) { return r[0]; }) })
-    }).then(function (r) { return r.json(); }).then(function (res) {
+    signup(email, false).then(function (res) {
       btn.disabled = false;
-      if (!res.ok) throw new Error();
       form.classList.add('done');
       status.textContent = res.already ? 'You\u2019re already on our list, so your reminders are on their way.' : 'Almost done! Check your inbox and tap the button in our email to start your reminders.';
     }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
-  var start = ''; try { start = new URLSearchParams(location.search).get('zip') || localStorage.getItem('gw-zip') || ''; } catch (e) {}
-  if (/^\d{5}$/.test(start)) { $('calc-zip').value = start; lookup(start, false); }
+  var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
+  var fromEmail = q.get('cal') === '1';
+  if (fromEmail) { try { localStorage.setItem('gw-cal', '1'); } catch (e) {} }
+  var ll = /^(-?\d+(\.\d+)?),(-?\d+(\.\d+)?)$/.exec(q.get('ll') || '');
+  if (ll) {
+    // From an email: the nearest city to the garden's spot.
+    var here = [Number(ll[1]), Number(ll[3])], best = 0, bestMi = Infinity;
+    C.forEach(function (c, i) { var mi = miles(here, [c[3], c[4]]); if (mi < bestMi) { best = i; bestMi = mi; } });
+    show(best, Math.round(bestMi), '', false);
+  } else {
+    var start = q.get('zip') || ''; try { start = start || localStorage.getItem('gw-zip') || ''; } catch (e) {}
+    // ?get=calendar: from the homepage's "Get my free calendar". Straight
+    // to the email box (or the print button, if it's already unlocked).
+    var wantCal = q.get('get') === 'calendar';
+    if (/^\d{5}$/.test(start)) {
+      $('calc-zip').value = start;
+      lookup(start, false, wantCal ? function () {
+        if (!current || !current.c[8]) return;
+        if (!unlocked()) openGate();
+        var target = unlocked() ? $('calc-print-btn') : $('calc-gate');
+        setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!unlocked()) $('calc-gate-email').focus({ preventScroll: true }); }, 300);
+      } : null);
+    }
+  }
+  if (fromEmail && current && current.c[8]) {
+    $('calc-remind').hidden = true; // they've just signed up
+    var note = document.createElement('p'); note.className = 'calc-unlocked';
+    note.textContent = 'Your calendar is ready! Tap Print my calendar below.';
+    var row = $('calc-print-btn').parentNode; row.parentNode.insertBefore(note, row);
+    setTimeout(function () { note.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
+  }
 })();
 </script>
 

@@ -244,3 +244,15 @@ p { margin: 0; }
   .cta-arches figure { width: calc((100% - 20px) / 3); padding: 7px 7px 9px; border-radius: 16px; }
   .cta-arches figcaption { font-size: 15px; margin-top: 7px; padding-left: 2px; }
 }
+
+/* Free printable planting calendar */
+.calendar { background: var(--cream); padding-block: clamp(56px, 7vw, 88px) clamp(24px, 3vw, 40px); }
+.cal-zip { margin-top: 26px; display: flex; gap: 10px; max-width: 480px; }
+.cal-zip input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 15px 20px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); }
+.cal-zip input:focus { outline: 2px solid var(--pine); outline-offset: 1px; }
+.cal-zip button { font: inherit; font-weight: 700; font-size: 17px; padding: 15px 24px; border: 0; border-radius: 999px; background: var(--pine); color: #fff; cursor: pointer; white-space: nowrap; }
+.calendar h2 { font-size: clamp(40px, 5vw, 62px); }
+.feature-copy p.cal-sub { margin-top: 16px; font-family: var(--serif); font-size: clamp(26px, 3vw, 36px); line-height: 1.15; color: var(--pine); text-wrap: balance; max-width: 520px; }
+.feature-copy p.cal-body { margin-top: 12px; font-size: 17px; color: var(--ink-soft); max-width: 460px; }
+.cal-art { width: 100%; max-width: 520px; height: auto; }
+@media (max-width: 520px) { .cal-zip { flex-direction: column; } }
