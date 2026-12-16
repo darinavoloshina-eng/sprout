@@ -152,39 +152,58 @@
   .calc-gate.done .calc-row { display: none; }
   .calc-unlocked { background: #DCEDE5; border-radius: 14px; padding: 12px 16px; margin: 16px 0 0; font-weight: 700; color: var(--pine); }
   .calc-print-btn { font: inherit; font-weight: 700; font-size: 16px; padding: 12px 20px; border: 2px solid var(--pine); border-radius: 999px; background: transparent; color: var(--pine); cursor: pointer; }
-  #calc-print { display: none; }
+  #calc-print { display: none; flex-direction: column; font-family: 'DM Sans', system-ui, sans-serif; color: #2A1810; font-size: 10pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #1D6B57; padding-bottom: 8px; margin-bottom: 12px; }
+  .pc-head h1 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24pt; line-height: 1.05; margin: 0; color: #2A1810; }
+  .pc-head h1 em { font-style: normal; color: #1D6B57; }
+  .pc-head p { margin: 4px 0 0; color: #6B5446; font-size: 10pt; }
+  .pc-brand { display: flex; align-items: center; gap: 7px; font-family: 'DM Serif Display', Georgia, serif; font-size: 15pt; color: #1D6B57; white-space: nowrap; }
+  .pc-brand img { width: 30pt; height: 30pt; border-radius: 7pt; }
+  .pc-grid { display: flex; gap: 0.35in; align-items: flex-start; } .pc-col { flex: 1; min-width: 0; }
+  .pc-month { break-inside: avoid; margin: 0 0 calc(4px + var(--pad, 2px) * 2); }
+  .pc-month h2 { display: inline-block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 13pt; line-height: 1.2; color: #fff; background: #1D6B57; border-radius: 999px; margin: 0 0 4px; padding: 1px 10px 2px; border: 0; }
+  .pc-month ul { list-style: none; margin: 0; padding: 0; }
+  .pc-month li { display: flex; gap: 6px; padding: var(--pad, 2px) 0; border-bottom: 0.5px solid #E6D6C4; }
+  .pc-box { flex: none; width: 9pt; height: 9pt; border: 1px solid #1D6B57; border-radius: 2px; margin-top: 2pt; }
+  .pc-day { flex: none; width: 4.2em; font-weight: 700; white-space: nowrap; }
+  .pc-in { color: #C2512A; font-weight: 700; }
+  .pc-month h2 small { font-family: 'DM Sans', system-ui, sans-serif; font-size: 8.5pt; opacity: 0.85; }
+  .pc-key { margin: 0 0 12px; font-size: 9.5pt; color: #6B5446; }
+  .pc-app { break-inside: avoid; margin-top: auto; display: flex; align-items: center; gap: 16px; background: #1D6B57; color: #F6EBDD; border-radius: 14px; padding: 14px 16px; }
+  .pc-app > img { flex: none; width: 34pt; height: 34pt; border-radius: 8pt; }
+  .pc-app .pc-msg { flex: 1; }
+  .pc-app strong { display: block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 15pt; line-height: 1.15; color: #fff; }
+  .pc-app strong span { color: #F1B13B; }
+  .pc-app p { margin: 3px 0 0; font-size: 9.5pt; color: #D3E8DE; }
+  .pc-qr { flex: none; text-align: center; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.06em; color: #F1B13B; }
+  .pc-qr img { display: block; width: 0.8in; height: 0.8in; background: #FFF8EF; padding: 5px; border-radius: 6px; margin-bottom: 3px; }
+  #calc-print.pc-tight { font-size: 9.5pt; line-height: 1.2; }
+  .pc-foot { margin-top: 6px; font-size: 8.5pt; color: #6B5446; text-align: center; }
+  /* ?print=1 (the button in the calendar email): the calendar alone, as a
+     sheet of paper, with a Print button above it. */
+  body.pv { background: #EDE1D2; }
+  body.pv > * { display: none !important; }
+  body.pv > #pv-bar, body.pv > #calc-print { display: flex !important; }
+  #pv-bar { display: none; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 20px 16px; font-family: 'DM Sans', system-ui, sans-serif; }
+  #pv-bar button { font: inherit; font-weight: 700; font-size: 18px; padding: 14px 32px; border: 0; border-radius: 999px; background: var(--pine); color: #fff; cursor: pointer; }
+  #pv-bar a { color: var(--pine); font-weight: 700; }
+  body.pv #calc-print { box-sizing: border-box; width: 100%; max-width: 8.5in; min-height: 11in; margin: 0 auto 32px; padding: 0.5in; background: #fff; border-radius: 6px; box-shadow: 0 6px 24px rgba(42,24,16,0.15); }
+  @media (max-width: 640px) {
+    body.pv #calc-print { min-height: 0; padding: 20px 16px; border-radius: 0; }
+    body.pv .pc-grid { flex-direction: column; gap: 0;align-items: stretch; }
+    /* One column on a phone: a month cut by the page's column break reads as one again. */
+    body.pv .pc-cont h2 { display: none; }
+    body.pv .pc-col:first-child .pc-month:last-child { margin-bottom: 0; }
+    body.pv .pc-head { flex-direction: column-reverse; align-items: flex-start; }
+    body.pv .pc-qr { display: none; }
+  }
   @media print {
     @page { size: letter; margin: 0.5in; }
     body > * { display: none !important; }
     body > #calc-print { display: flex !important; }
-    body { background: #fff !important; }
-    #calc-print { flex-direction: column; height: 9.9in; font-family: 'DM Sans', system-ui, sans-serif; color: #2A1810; font-size: 10pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #1D6B57; padding-bottom: 8px; margin-bottom: 12px; }
-    .pc-head h1 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24pt; line-height: 1.05; margin: 0; color: #2A1810; }
-    .pc-head h1 em { font-style: normal; color: #1D6B57; }
-    .pc-head p { margin: 4px 0 0; color: #6B5446; font-size: 10pt; }
-    .pc-brand { display: flex; align-items: center; gap: 7px; font-family: 'DM Serif Display', Georgia, serif; font-size: 15pt; color: #1D6B57; white-space: nowrap; }
-    .pc-brand img { width: 30pt; height: 30pt; border-radius: 7pt; }
-    .pc-grid { display: flex; gap: 0.35in; align-items: flex-start; } .pc-col { flex: 1; min-width: 0; }
-    .pc-month { break-inside: avoid; margin: 0 0 calc(4px + var(--pad, 2px) * 2); }
-    .pc-month h2 { display: inline-block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 13pt; line-height: 1.2; color: #fff; background: #1D6B57; border-radius: 999px; margin: 0 0 4px; padding: 1px 10px 2px; border: 0; }
-    .pc-month ul { list-style: none; margin: 0; padding: 0; }
-    .pc-month li { display: flex; gap: 6px; padding: var(--pad, 2px) 0; border-bottom: 0.5px solid #E6D6C4; }
-    .pc-box { flex: none; width: 9pt; height: 9pt; border: 1px solid #1D6B57; border-radius: 2px; margin-top: 2pt; }
-    .pc-day { flex: none; width: 4.2em; font-weight: 700; white-space: nowrap; }
-    .pc-in { color: #C2512A; font-weight: 700; }
-    .pc-month h2 small { font-family: 'DM Sans', system-ui, sans-serif; font-size: 8.5pt; opacity: 0.85; }
-    .pc-key { margin: 0 0 12px; font-size: 9.5pt; color: #6B5446; }
-    .pc-app { break-inside: avoid; margin-top: auto; display: flex; align-items: center; gap: 16px; background: #1D6B57; color: #F6EBDD; border-radius: 14px; padding: 14px 16px; }
-    .pc-app > img { flex: none; width: 34pt; height: 34pt; border-radius: 8pt; }
-    .pc-app .pc-msg { flex: 1; }
-    .pc-app strong { display: block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 15pt; line-height: 1.15; color: #fff; }
-    .pc-app strong span { color: #F1B13B; }
-    .pc-app p { margin: 3px 0 0; font-size: 9.5pt; color: #D3E8DE; }
-    .pc-qr { flex: none; text-align: center; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.06em; color: #F1B13B; }
-    .pc-qr img { display: block; width: 0.8in; height: 0.8in; background: #FFF8EF; padding: 5px; border-radius: 6px; margin-bottom: 3px; }
-    #calc-print.pc-tight { font-size: 9.5pt; line-height: 1.2; }
-    .pc-foot { margin-top: 6px; font-size: 8.5pt; color: #6B5446; text-align: center; }
+    body.pv > #pv-bar { display: none !important; }
+    body, body.pv { background: #fff !important; }
+    #calc-print, body.pv #calc-print { height: 9.9in; min-height: 0; max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
   }
 </style>
 <script>
@@ -252,24 +271,37 @@
       if (then) then();
     }).catch(function () { status.textContent = 'Something went wrong. Please try again.'; });
   }
-  function unlocked() { try { return localStorage.getItem('gw-cal') === '1'; } catch (e) { return false; } }
+  // Unlocked by the calendar email's button (?cal=1). Remembered in this
+  // browser, and also for this visit on its own: email apps' built-in
+  // browsers often don't keep storage, and without this they'd be asked
+  // for their email again.
+  var calOpen = false;
+  function unlocked() { if (calOpen) return true; try { return localStorage.getItem('gw-cal') === '1'; } catch (e) { return false; } }
+  // Every date on the calendar, soonest first: [date, kind, crop].
+  function calEvents(c) {
+    var ev = [];
+    c[8].forEach(function (r) {
+      var crop = r[1].toLowerCase();
+      if (r[2]) { ev.push([r[2], 'indoor', crop]); ev.push([r[3], 'plant', crop]); }
+      else ev.push([r[3], /^(potatoes|sweetpotatoes|strawberries|garlic|asparagus|rhubarb)$/.test(r[0]) ? 'plant' : 'sow', crop]);
+    });
+    return ev.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  }
   function signup(email, calendar) {
     var c = current && current.c;
     var tz = 'America/New_York'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (err) {}
     return fetch(WORKER + '/calculator', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email, timezone: tz, place: c[0] + ', ' + c[1], lat: c[3], lon: c[4], frost: { last: c[5], first: c[6], warm: c[7] },
-        crops: c[8].filter(function (r) { return r[2]; }).map(function (r) { return r[0]; }), calendar: calendar })
+        crops: c[8].filter(function (r) { return r[2]; }).map(function (r) { return r[0]; }), calendar: calendar,
+        events: calendar ? calEvents(c) : undefined })
     }).then(function (r) { return r.json(); }).then(function (res) { if (!res.ok) throw new Error(); return res; });
   }
-  function printCal() {
-    var c = current && current.c; if (!c || !c[8]) return;
-    var ev = [];
-    c[8].forEach(function (r) {
-      if (r[2]) { ev.push([r[2], '<span class="pc-in">Start indoors:</span> ' + esc(r[1].toLowerCase())]); ev.push([r[3], 'Plant outside: ' + esc(r[1].toLowerCase())]); }
-      else ev.push([r[3], (/^(potatoes|sweetpotatoes|strawberries|garlic|asparagus|rhubarb)$/.test(r[0]) ? 'Plant outside: ' : 'Sow outside: ') + esc(r[1].toLowerCase())]);
+  function renderCal() {
+    var c = current && current.c; if (!c || !c[8]) return false;
+    var ev = calEvents(c).map(function (e) {
+      return [e[0], (e[1] === 'indoor' ? '<span class="pc-in">Start indoors:</span> ' : e[1] === 'plant' ? 'Plant outside: ' : 'Sow outside: ') + esc(e[2])];
     });
-    ev.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
     var months = [], cur = null;
     ev.forEach(function (e) {
       var d = date(e[0]), key = e[0].slice(0, 7);
@@ -294,7 +326,7 @@
             var fit = half - used - 2;
             if (fit >= 2 && m.items.length - fit >= 2) {
               cols[0].push({ name: m.name, items: m.items.slice(0, fit) });
-              cols[1].push({ name: m.name + ' <small>(continued)</small>', items: m.items.slice(fit) });
+              cols[1].push({ name: m.name + ' <small>(continued)</small>', items: m.items.slice(fit), cont: true });
               k = 1; return;
             }
             if (used > 0 && used + 2 + m.items.length - half > half - used) k = 1;
@@ -303,7 +335,7 @@
           if (k === 0) used += 2 + take.length;
         });
         var h = cols.map(function (col) { return col.reduce(function (n, m) { return n + m.items.length + 2; }, 0); });
-        var html = cols.map(function (col) { return col.map(function (m) { return '<div class="pc-month"><h2>' + m.name + '</h2><ul>' + m.items.join('') + '</ul></div>'; }).join(''); });
+        var html = cols.map(function (col) { return col.map(function (m) { return '<div class="pc-month' + (m.cont ? ' pc-cont' : '') + '"><h2>' + m.name + '</h2><ul>' + m.items.join('') + '</ul></div>'; }).join(''); });
         var rows = Math.max(h[0], h[1]);
         el.className = rows > 34 ? 'pc-tight' : '';
         // About 700px of the page is free for the lists; a plain row is ~18px.
@@ -312,8 +344,9 @@
       })()
       + '<div class="pc-app"><img src="' + icon + '" alt=""><div class="pc-msg"><strong>Never miss a date. <span>Get GardenWise free.</span></strong><p>We’ll give you a friendly nudge before every date, tell you when to water based on your weather, and cheer you all the way to harvest.</p></div><div class="pc-qr"><img src="/img/app-qr.svg" alt="">SCAN ME</div></div>'
       + '<p class="pc-foot">Free on iPhone · gardenwise.io</p>';
-    window.print();
+    return true;
   }
+  function printCal() { if (renderCal()) window.print(); }
   // The calendar is emailed: the button in that email confirms the address
   // and comes back here with ?cal=1, which unlocks printing on this browser.
   function openGate() {
@@ -334,7 +367,7 @@
     btn.disabled = true; status.textContent = 'Sending\u2026';
     signup(email, true).then(function () {
       btn.disabled = false; form.classList.add('done');
-      status.innerHTML = '<strong>It\u2019s on its way!</strong> Check your inbox for \u201cYour planting calendar is here\u201d and tap <strong>Get my calendar</strong>. (Peek in Promotions or spam if it\u2019s hiding.)';
+      status.innerHTML = '<strong>It\u2019s on its way!</strong> Check your inbox for \u201cYour planting calendar is here\u201d and tap <strong>Print my calendar</strong>. (Peek in Promotions or spam if it\u2019s hiding.)';
     }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
   $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
@@ -364,7 +397,7 @@
   });
   var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
   var fromEmail = q.get('cal') === '1';
-  if (fromEmail) { try { localStorage.setItem('gw-cal', '1'); } catch (e) {} }
+  if (fromEmail) { calOpen = true; try { localStorage.setItem('gw-cal', '1'); } catch (e) {} }
   var ll = /^(-?\d+(\.\d+)?),(-?\d+(\.\d+)?)$/.exec(q.get('ll') || '');
   if (ll) {
     // From an email: the nearest city to the garden's spot.
@@ -386,7 +419,19 @@
       } : null);
     }
   }
-  if (fromEmail && current && current.c[8]) {
+  if (fromEmail && q.get('print') === '1' && current && current.c[8] && renderCal()) {
+    // From the calendar email: straight to the calendar, ready to print.
+    var bar = document.createElement('div'); bar.id = 'pv-bar';
+    bar.innerHTML = '<button type="button">Print my calendar</button><a href="/seed-starting-calculator/?ll=' + current.c[3] + ',' + current.c[4] + '&cal=1">Back to the calculator</a>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    bar.querySelector('button').addEventListener('click', function () { window.print(); });
+    document.body.classList.add('pv');
+    window.scrollTo(0, 0);
+    // Open the print window by itself once the fonts are in; if the
+    // browser won't, the button above does it.
+    var go = function () { setTimeout(function () { try { window.print(); } catch (e) {} }, 400); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go); else go();
+  } else if (fromEmail && current && current.c[8]) {
     $('calc-remind').hidden = true; // they've just signed up
     var note = document.createElement('p'); note.className = 'calc-unlocked';
     note.textContent = 'Your calendar is ready! Tap Print my calendar below.';
