@@ -4,7 +4,7 @@
 
 ## Key facts
 
-- Platform: iPhone (iOS), on the App Store: https://apps.apple.com/us/app/id6817450373
+- Platform: iPhone (iOS), on the App Store: https://apps.apple.com/app/apple-store/id6817450373?pt=129534282&mt=8&ct=ai
 - Price: free for up to 4 crops, with every feature included. GardenWise Pro removes the crop limit for $2.99/month or $24.99/year (each with a 14-day free trial), or $59.99 once for lifetime access.
 - Crops: 69 food crops (vegetables, herbs, berries and fruit trees, for example tomatoes, peppers, lettuce, kale, garlic, basil, strawberries, blueberries, lemons, figs, apples), plus a few flowers such as sunflowers and marigolds.
 - How planting dates work: GardenWise estimates the last spring frost and first fall frost from the last ten years of daily temperature records at the user's location, then counts forward or back for each crop. It handles cold, mild and mild-winter climates, including fall planting windows.
