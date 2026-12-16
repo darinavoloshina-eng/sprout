@@ -24,7 +24,7 @@ import { parseMonthDay } from '../../src/engines/plantingGuide';
 import { cropLabel } from '../../src/cropMeta';
 import { fetchWeather } from '../../src/api/weather';
 import type { GardenProfile } from '../../src/types';
-import { calendarEmail, type CalendarEvent, confirmEmail, digestEmail, organizeEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
+import { calendarEmail, type CalendarEvent, confirmEmail, digestEmail, welcomeEmail, organizeEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
 import { SUNDAY_SUPPERS, supperFor } from '../../src/content/sundaySuppers';
 
 export interface Env {
@@ -75,12 +75,9 @@ const GUIDE_HOUR = 9;
 const SEED_EMAIL_DAYS = [6, 21];
 // Soil building: this many days before the last spring frost.
 const SOIL_EMAIL_DAYS = [14, 42];
-// The confirmation email is the one thing that goes to an unverified
-// address, so it's the abuse surface — at most one per address per day.
+// At most one welcome email per address per day (someone toggling the
+// email on and off, or a second device).
 const CONFIRM_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-// Gardens whose owner never clicked confirm are dropped this long after
-// the confirmation email went out.
-const UNCONFIRMED_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
 function randomToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -117,7 +114,7 @@ function stripProfile(raw: unknown): GardenProfile | null {
   return rest as GardenProfile;
 }
 
-async function sendEmail(
+export async function sendEmail(
   env: Env,
   to: string,
   mail: { subject: string; html: string; text: string },
@@ -175,10 +172,10 @@ async function maybeSendConfirmation(
     .first();
   if (recent) {
     // A welcome email is already in their inbox (sent for another of their
-    // gardens). Mark this one too, so the hourly backlog doesn't send them
-    // a second welcome tomorrow; tapping that email's button confirms it.
-    await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ? WHERE id = ? AND confirm_sent_at IS NULL').bind(new Date().toISOString(), gardenId).run();
-    return false;
+    // gardens): they're in, just don't welcome them twice.
+    const now = new Date().toISOString();
+    await env.DB.prepare('UPDATE gardens SET confirm_sent_at = COALESCE(confirm_sent_at, ?), confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?').bind(now, now, gardenId).run();
+    return true;
   }
   const confirmUrl = `${env.WORKER_URL}/confirm?t=${encodeURIComponent(linkToken)}`;
   if (calendar) {
@@ -190,9 +187,14 @@ async function maybeSendConfirmation(
     await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ?, confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?').bind(now, now, gardenId).run();
     return true;
   }
-  await sendEmail(env, email, confirmEmail(confirmUrl, web));
-  await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ? WHERE id = ?').bind(new Date().toISOString(), gardenId).run();
-  return false;
+  // Giving an address is the opt-in (decided 2026-12-16): no confirm step,
+  // just a welcome, and every email carries an unsubscribe link.
+  void confirmUrl; void web;
+  const unsubscribeUrl = `${env.WORKER_URL}/unsubscribe?t=${encodeURIComponent(linkToken)}`;
+  await sendEmail(env, email, welcomeEmail(unsubscribeUrl), unsubscribeUrl);
+  const now = new Date().toISOString();
+  await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ?, confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?').bind(now, now, gardenId).run();
+  return true;
 }
 
 /** The calculator opened on this garden's spot (to about a mile), with
@@ -691,7 +693,7 @@ export async function runScheduled(env: Env): Promise<void> {
   // limit; the rest go out over the next few hours.
   const { results: pending } = await env.DB.prepare(
     `SELECT id, email, link_token FROM gardens
-     WHERE confirmed_at IS NULL AND confirm_sent_at IS NULL AND unsubscribed_at IS NULL LIMIT 40`
+     WHERE confirmed_at IS NULL AND unsubscribed_at IS NULL LIMIT 40`
   ).all<Pick<GardenRow, 'id' | 'email' | 'link_token'>>();
   for (const row of pending) {
     await maybeSendConfirmation(env, row.id, row.email, row.link_token).catch((e) =>
@@ -699,8 +701,6 @@ export async function runScheduled(env: Env): Promise<void> {
     );
   }
 
-  const unconfirmedCutoff = new Date(Date.now() - UNCONFIRMED_TTL_MS).toISOString();
-  await env.DB.prepare('DELETE FROM gardens WHERE confirmed_at IS NULL AND confirm_sent_at < ?').bind(unconfirmedCutoff).run();
 
   const { results } = await env.DB.prepare(
     `SELECT id, link_token, email, timezone, profile_json, confirmed_at, confirm_sent_at, last_digest_week, seed_email_for, soil_email_for, organize_email_for, created_at, updated_at

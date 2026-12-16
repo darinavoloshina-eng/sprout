@@ -8,8 +8,11 @@
     "migrate": "wrangler d1 migrations apply gardenwise --remote"
   },
   "devDependencies": {
-    "wrangler": "^3.90.0",
     "@cloudflare/workers-types": "^4.20241106.0",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "wrangler": "^3.90.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
   }
 }

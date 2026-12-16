@@ -14,6 +14,11 @@ const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'docs', 'planting-calendar');
 const SITE = 'https://gardenwise.io';
 const APP_URL = 'https://apps.apple.com/us/app/id6817450373';
+// App Store campaign links: downloads show up by source in App Store
+// Connect (Analytics > Acquisition > Campaigns). pt is GardenWise's
+// provider token; ct names the source.
+const campaign = (ct: string) => `https://apps.apple.com/app/apple-store/id6817450373?pt=129534282&ct=${ct}&mt=8`;
+const tagged = (html: string, ct: string) => html.split(APP_URL).join(campaign(ct));
 const YEAR = 2027;
 
 const CROPS: CropKey[] = ['tomatoes', 'peppers', 'eggplant', 'cucumbers', 'zucchini', 'squash', 'pumpkin', 'watermelon',
@@ -257,7 +262,7 @@ ${c.st === 'DC' ? '' : `    <a href="/planting-calendar/${stateSlug(c.st)}.html"
       { '@type': 'ListItem', position: 3, name: where, item: url }] },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
-  fs.writeFileSync(path.join(OUT, `${c.slug}.html`), page({ title, desc, url, jsonld, body }));
+  fs.writeFileSync(path.join(OUT, `${c.slug}.html`), tagged(page({ title, desc, url, jsonld, body }), 'city-pages'));
 }
 
 // Index, grouped by state.
@@ -278,13 +283,13 @@ ${byState.map((st) => `  <h2 id="${st.toLowerCase()}">${st === 'DC' ? STATES[st]
 ${ctaBox('each city')}
 </article>
 `;
-fs.writeFileSync(path.join(OUT, 'index.html'), page({
+fs.writeFileSync(path.join(OUT, 'index.html'), tagged(page({
   title: 'Planting Calendars by City: When to Plant Vegetables',
   desc: `When to start seeds and plant vegetables in ${cities.length} US cities, from each city's real frost history.`,
   url: `${SITE}/planting-calendar/`,
   jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Planting calendars by city' }],
   body: indexBody,
-}));
+}), 'city-pages'));
 
 // Sitemap: keep existing entries, replace the planting-calendar ones.
 const statePages = buildStatePages();
@@ -423,7 +428,7 @@ ${cs.map((c) => `    <a href="/planting-calendar/${c.slug}.html">When to plant v
         { '@type': 'ListItem', position: 3, name: state, item: url }] },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) },
     ];
-    fs.writeFileSync(path.join(OUT, `${slug}.html`), page({ title, desc, url, jsonld, body }));
+    fs.writeFileSync(path.join(OUT, `${slug}.html`), tagged(page({ title, desc, url, jsonld, body }), 'state-pages'));
     slugs.push(slug);
   }
   return slugs;
@@ -849,5 +854,5 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'GardenWise Seed-Starting Calculator', url, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
-  fs.writeFileSync(path.join(CALC_DIR, 'index.html'), page({ title, desc, url, jsonld, body }));
+  fs.writeFileSync(path.join(CALC_DIR, 'index.html'), tagged(page({ title, desc, url, jsonld, body }), 'calculator'));
 }

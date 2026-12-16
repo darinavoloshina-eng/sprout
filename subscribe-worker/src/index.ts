@@ -17,7 +17,9 @@ import {
   handleTestEmail,
   json,
   runScheduled,
+  sendEmail,
 } from './reminders';
+import { ReportEnv, buildAndSendReport, maybeSendWeeklyReport } from './report';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -66,6 +68,16 @@ export default {
     if (url.pathname === '/test-email' && request.method === 'POST') {
       return handleTestEmail(request, env);
     }
+    if (url.pathname === '/report-now' && request.method === 'POST') {
+      // Sends the Monday report right now, for testing; not recorded, so
+      // the real one still goes out on Monday.
+      const renv = env as ReportEnv;
+      if (!renv.REPORT_TOKEN || request.headers.get('Authorization') !== `Bearer ${renv.REPORT_TOKEN}`) {
+        return json({ ok: false, error: 'Not found' }, 404);
+      }
+      const result = await buildAndSendReport(renv, (to, mail) => sendEmail(env, to, { ...mail, subject: `[Test] ${mail.subject}` }), false);
+      return json({ ok: true, ...result });
+    }
     if (url.pathname === '/calculator' && request.method === 'POST') {
       return handleCalculatorSignup(request, env);
     }
@@ -82,5 +94,8 @@ export default {
 
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(runScheduled(env));
+    ctx.waitUntil(
+      maybeSendWeeklyReport(env as ReportEnv, (to, mail) => sendEmail(env, to, mail)).catch((err) => console.error('weekly report failed', err)),
+    );
   },
 };

@@ -132,6 +132,29 @@ ${button(cta, confirmUrl)}
   return { subject, html, text };
 }
 
+// ---------------------------------------------------------------- welcome
+
+/** Sent once when someone turns the email on. No confirm step: giving
+ * an address is the opt-in, and every email can unsubscribe. */
+export function welcomeEmail(unsubscribeUrl: string): { subject: string; html: string; text: string } {
+  const subject = "You're in! Your Sunday garden email starts this week";
+  const intro = "Every Sunday morning you'll get a short note with what your garden needs that week and your watering plan. Seed starting and soil tips arrive right when it's time, too.";
+  const html = shell(
+    'Your first Sunday garden email arrives this Sunday morning.',
+    `<tr><td style="background:${C.card};border-radius:16px;overflow:hidden;">
+<img src="${WELCOME_PHOTO_URL}" width="560" alt="Rainbow chard" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0;">
+<div style="padding:24px;text-align:center;">
+<div style="font-family:${SERIF};font-size:21px;line-height:28px;color:${C.pine};padding:0 0 24px;">Plus a Sunday supper: a cozy recipe<br>to cook that evening.</div>
+${button('Open my garden', 'https://gardenwise.io/open/')}
+</div></td></tr><tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>` +
+      footer([`Not your thing? <a href="${esc(unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe</a> anytime.`]),
+    true,
+    { eyebrow: 'Welcome to GardenWise', title: "Glad you're here", intro },
+  );
+  const text = `Welcome to GardenWise. Glad you're here.\n\n${intro}\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nNot your thing? Unsubscribe anytime: ${unsubscribeUrl}`;
+  return { subject, html, text };
+}
+
 export type CalendarEvent = [date: string, kind: 'indoor' | 'plant' | 'sow', crop: string];
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

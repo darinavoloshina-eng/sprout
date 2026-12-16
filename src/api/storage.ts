@@ -24,7 +24,7 @@ export async function loadProfile(): Promise<GardenProfile | null> {
     }
     // Gardens saved before every planted crop got a date: fill the
     // best guess once and keep it, so it ages from here.
-    const filled = withFrostLatitude(withAssumedPlantedDates(parsed));
+    const filled = withEmailsOn(withFrostLatitude(withAssumedPlantedDates(parsed)));
     if (filled !== parsed) await saveProfile(filled).catch(() => {});
     return filled;
   } catch (e) {
@@ -36,6 +36,15 @@ export async function loadProfile(): Promise<GardenProfile | null> {
 export async function saveProfile(profile: GardenProfile): Promise<void> {
   const toWrite: GardenProfile = { ...withFrostLatitude(withAssumedPlantedDates(profile)), savedAt: new Date().toISOString() };
   await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(toWrite));
+}
+
+/** Anyone who gave an email (and opted in) on a build from before the
+ * Sunday email existed gets it switched on: giving an address means all
+ * the emails until they unsubscribe (decided 2026-12-16). Someone who
+ * turned it off in Settings has `false`, not undefined, and is left off. */
+export function withEmailsOn(profile: GardenProfile): GardenProfile {
+  if (!profile.email || !profile.emailOptIn || profile.emailRemindersEnabled !== undefined) return profile;
+  return { ...profile, emailRemindersEnabled: true };
 }
 
 /** Frost estimates saved before they carried a latitude get it from the

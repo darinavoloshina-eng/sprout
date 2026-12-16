@@ -24,10 +24,10 @@
 
 import { GardenProfile } from '../types';
 import { IconName, iconForGlyph } from '../iconGlyphs';
-import { DailyTask, dateKey, effectiveBucket, firstSeedSowing, harvestWindowStart, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
+import { DailyTask, dateKey, effectiveBucket, firstSeedSowing, harvestWindowStart, harvestWindowsFor, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
 import { formatWaterVolume } from '../utils/units';
 import { computeSchedule, wateringDaysOfWeek } from './scheduleEngine';
-import { bedCrops } from '../cropMeta';
+import { bedCrops, cropLabel } from '../cropMeta';
 import { CropKey } from './scheduleEngine';
 import { RECIPE_REMINDERS } from '../content/recipeReminders';
 
@@ -270,6 +270,41 @@ export function planNudges(profile: GardenProfile, now: Date = new Date()): Plan
  * ideas" in Settings. */
 export function planKitchenNudges(profile: GardenProfile, now: Date, takenDays: Set<string> = new Set()): PlannedNudge[] {
   if (profile.kitchenRemindersEnabled === false) return [];
+  const almost = planAlmostReady(profile, now, takenDays);
+  // A week with no "almost ready" crop still gets one harvest nudge when
+  // something is already in its picking window (2026-12-16: a garden full
+  // of ready greens got no harvest notifications at all, because "almost
+  // ready" only fires before a window opens). Saturday morning, the
+  // weekend pick, same weekly limit and taken-day rule.
+  const weekOf = (d: Date) => dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+  const usedWeeks = new Set(almost.map((n) => weekOf(n.fireAt)));
+  const out = [...almost];
+  const featured = new Set(almost.map((n) => n.recipeCrop));
+  for (let offset = 1; offset <= HORIZON_DAYS; offset++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, KITCHEN_HOUR, 0, 0, 0);
+    if (day.getDay() !== 6 || takenDays.has(dateKey(day)) || usedWeeks.has(weekOf(day))) continue;
+    // Crops not featured yet this plan go first, so each week leads with something new.
+    const all = harvestWindowsFor(profile, day).map((w) => w.crop as CropKey);
+    if (all.length === 0) continue;
+    const ready = [...all.filter((c) => !featured.has(c)), ...all.filter((c) => featured.has(c))];
+    const names = ready.map((c) => lowerFirst(cropLabel(c)));
+    const list = names.length <= 3 ? joinNames(names) : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
+    const recipeCrop = ready.find((c) => !!RECIPE_REMINDERS[c]);
+    out.push({
+      id: `nudge-kitchen-${dateKey(day)}`,
+      fireAt: day,
+      title: `🧺 Ready to pick: ${list}`,
+      body: recipeCrop ? `A good weekend for a harvest. Tap for a ${lowerFirst(cropLabel(recipeCrop))} recipe.` : 'A good weekend for a harvest.',
+      ...(recipeCrop ? { recipeCrop } : {}),
+    });
+    usedWeeks.add(weekOf(day));
+    ready.slice(0, 2).forEach((c) => featured.add(c));
+  }
+  return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
+}
+
+/** The "almost ready" reminders (see planKitchenNudges). */
+export function planAlmostReady(profile: GardenProfile, now: Date, takenDays: Set<string> = new Set()): PlannedNudge[] {
   const upcoming = profile.crops
     .filter((c): c is CropKey => c !== 'other' && !!RECIPE_REMINDERS[c as CropKey] && effectiveBucket(profile, c as CropKey, now) !== 'w0')
     .map((crop) => ({ crop, start: harvestWindowStart(profile, crop, now) }))
