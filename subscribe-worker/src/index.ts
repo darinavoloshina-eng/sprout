@@ -7,6 +7,8 @@
 //  2. The weekly reminder email — /garden, /confirm, /unsubscribe, and
 //     the hourly cron. See reminders.ts.
 
+import { OutreachEnv, handleOutreachMark, handleOutreachReview, maybeRunOutreach, runOutreach } from './outreach';
+import { gmailSendAs } from './gmail';
 import {
   Env,
   corsHeaders,
@@ -78,6 +80,27 @@ export default {
       const result = await buildAndSendReport(renv, (to, mail) => sendEmail(env, to, { ...mail, subject: `[Test] ${mail.subject}` }), false);
       return json({ ok: true, ...result });
     }
+    if (url.pathname === '/outreach-now' && request.method === 'POST') {
+      // This week's outreach drafts right now, for testing; not recorded.
+      const oenv = env as OutreachEnv;
+      if (!oenv.REPORT_TOKEN || request.headers.get('Authorization') !== `Bearer ${oenv.REPORT_TOKEN}`) {
+        return json({ ok: false, error: 'Not found' }, 404);
+      }
+      const result = await runOutreach(oenv, (to, mail) => sendEmail(env, to, { ...mail, subject: `[Test] ${mail.subject}` }), false);
+      return json({ ok: true, ...result });
+    }
+    if (url.pathname === '/outreach/review') {
+      return handleOutreachReview(request, url, env as OutreachEnv);
+    }
+    if (url.pathname === '/outreach/gmail-check' && request.method === 'POST') {
+      const oenv = env as OutreachEnv;
+      if (!oenv.REPORT_TOKEN || request.headers.get('Authorization') !== `Bearer ${oenv.REPORT_TOKEN}`) return json({ ok: false, error: 'Not found' }, 404);
+      try { return json({ ok: true, from: oenv.GMAIL_FROM, sendAs: (await gmailSendAs(oenv)).map((a) => ({ email: a.sendAsEmail, status: a.verificationStatus, isDefault: a.isDefault })) }); }
+      catch (e) { return json({ ok: false, error: (e as Error).message }); }
+    }
+    if (url.pathname === '/outreach/mark') {
+      return handleOutreachMark(request, url, env as OutreachEnv);
+    }
     if (url.pathname === '/calculator' && request.method === 'POST') {
       return handleCalculatorSignup(request, env);
     }
@@ -96,6 +119,9 @@ export default {
     ctx.waitUntil(runScheduled(env));
     ctx.waitUntil(
       maybeSendWeeklyReport(env as ReportEnv, (to, mail) => sendEmail(env, to, mail)).catch((err) => console.error('weekly report failed', err)),
+    );
+    ctx.waitUntil(
+      maybeRunOutreach(env as OutreachEnv, (to, mail) => sendEmail(env, to, mail)).catch((err) => console.error('outreach failed', err)),
     );
   },
 };

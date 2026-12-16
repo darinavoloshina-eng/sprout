@@ -29,3 +29,5 @@ WORKER_URL = "https://gardenwise-subscribe.darinavoloshina.workers.dev"
 # touch the Porkbun mailbox on the main domain). Replies go to hello@.
 EMAIL_FROM = "GardenWise <garden@send.gardenwise.io>"
 EMAIL_REPLY_TO = "hello@gardenwise.io"
+# Outreach pitches are sent through the founder's Gmail from this "Send mail as" address.
+GMAIL_FROM = "Darina <hello@gardenwise.io>"
