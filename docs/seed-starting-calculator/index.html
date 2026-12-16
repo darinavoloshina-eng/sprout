@@ -87,16 +87,6 @@
       </form>
     </div>
 
-    <form class="calc-remind" id="calc-remind" novalidate>
-      <h3>Want a reminder?</h3>
-      <p>We'll email you a few days before your first seeds go in, then a short garden note every Sunday. Free, and you can stop any time.</p>
-      <label class="sr-only" for="calc-email">Email address</label>
-      <div class="calc-row">
-        <input id="calc-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <button type="submit">Remind me</button>
-      </div>
-      <p class="calc-status" id="calc-remind-status" role="status" aria-live="polite"></p>
-    </form>
 
     <p class="calc-links" id="calc-links"></p>
   <div class="cta-box">
@@ -148,8 +138,10 @@
   .calc-print-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0 0; }
   article.post-body .calc-print-row span { font-size: 15px; color: var(--ink-soft); }
   .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 16px 0 0; }
-  .calc-gate h3 { margin-top: 0; }
-  .calc-gate.done .calc-row { display: none; }
+  .calc-gate h3, article.post-body .calc-gate h3 { margin-top: 0; }
+  .calc-gate .calc-status:empty { display: none; }
+  .calc-gate.done > :not(.calc-status) { display: none; }
+  .calc-gate.done .calc-status { margin: 0; font-size: 20px; font-weight: 700; color: var(--pine); text-align: center; }
   .calc-unlocked { background: #DCEDE5; border-radius: 14px; padding: 12px 16px; margin: 16px 0 0; font-weight: 700; color: var(--pine); }
   .calc-print-btn { font: inherit; font-weight: 700; font-size: 16px; padding: 12px 20px; border: 2px solid var(--pine); border-radius: 999px; background: transparent; color: var(--pine); cursor: pointer; }
   #calc-print { display: none; flex-direction: column; font-family: 'DM Sans', system-ui, sans-serif; color: #2A1810; font-size: 10pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -198,12 +190,13 @@
     body.pv .pc-qr { display: none; }
   }
   @media print {
-    @page { size: letter; margin: 0.5in; }
+    @page { size: letter; margin: 0; }
     body > * { display: none !important; }
     body > #calc-print { display: flex !important; }
     body.pv > #pv-bar { display: none !important; }
     body, body.pv { background: #fff !important; }
-    #calc-print, body.pv #calc-print { height: 9.9in; min-height: 0; max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+    /* No page margin (so no date and web address printed in the corners); the padding is the margin. */
+    #calc-print, body.pv #calc-print { box-sizing: border-box; width: auto; height: 10.9in; min-height: 0; max-width: none; margin: 0; padding: 0.5in; box-shadow: none; border-radius: 0; }
   }
 </style>
 <script>
@@ -233,11 +226,11 @@
     if (!c[8]) {
       $('calc-where').textContent = '';
       $('calc-next').innerHTML = '<span>Frost is rare here</span><strong>No frost date to count from</strong><p>Frost hardly ever comes ' + esc(near) + ', so planting there follows the seasons instead of a frost date: cool crops like lettuce and broccoli in fall and winter, tomatoes and peppers from late winter into spring. GardenWise plans this for your exact spot.</p>';
-      $('calc-dates').hidden = true; $('calc-remind').hidden = true;
+      $('calc-dates').hidden = true; $('calc-gate').hidden = true;
       $('calc-links').innerHTML = '';
       return;
     }
-    $('calc-dates').hidden = false; $('calc-remind').hidden = false;
+    $('calc-dates').hidden = false; $('calc-gate').hidden = false;
     $('calc-where').innerHTML = 'Dates for ' + esc(where) + '. Last spring frost around <strong>' + FULL[md(c[5]).getMonth()] + ' ' + md(c[5]).getDate() + '</strong>.';
     var indoor = c[8].filter(function (r) { return r[2]; }).sort(function (a, b) { return a[2] < b[2] ? -1 : 1; });
     var outside = c[8].filter(function (r) { return !r[2]; }).sort(function (a, b) { return a[3] < b[3] ? -1 : 1; });
@@ -252,9 +245,8 @@
     }).join('');
     $('calc-outside').textContent = outside.map(function (r) { return r[1] + ' (' + short(r[3]) + ')'; }).join(', ') + '.';
     var links = [];
-    if (c[2]) links.push('<a href="/planting-calendar/' + c[2] + '.html">See the full ' + esc(c[0]) + ' planting calendar, fall planting included</a>');
     $('calc-links').innerHTML = links.join('<br>');
-    $('calc-remind').classList.remove('done'); $('calc-remind-status').textContent = '';
+    $('calc-gate').classList.remove('done'); $('calc-gate-status').textContent = '';
     try { history.replaceState(null, '', zip ? '?zip=' + zip : location.pathname); localStorage.setItem('gw-zip', zip || ''); } catch (e) {}
     // Only after a lookup they just asked for; a shared link opens at the top.
     if (scroll) $('calc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -346,12 +338,24 @@
       + '<p class="pc-foot">Free on iPhone · gardenwise.io</p>';
     return true;
   }
-  function printCal() { if (renderCal()) window.print(); }
+  // The icon and QR code are new images: wait for them (up to 3s), or the
+  // print preview shows empty boxes.
+  function whenImagesLoaded(then) {
+    var imgs = [].slice.call($('calc-print').querySelectorAll('img')), left = imgs.length, done = false;
+    var finish = function () { if (!done) { done = true; then(); } };
+    if (!left) return finish();
+    imgs.forEach(function (im) {
+      if (im.complete && im.naturalWidth) { if (!--left) finish(); return; }
+      im.addEventListener('load', function () { if (!--left) finish(); });
+      im.addEventListener('error', function () { if (!--left) finish(); });
+    });
+    setTimeout(finish, 3000);
+  }
+  function printCal() { if (renderCal()) whenImagesLoaded(function () { window.print(); }); }
   // The calendar is emailed: the button in that email confirms the address
   // and comes back here with ?cal=1, which unlocks printing on this browser.
   function openGate() {
     $('calc-gate').hidden = false;
-    $('calc-remind').hidden = true; // the calendar form signs them up for the same reminders
   }
   $('calc-print-btn').addEventListener('click', function () {
     if (unlocked()) return printCal();
@@ -367,7 +371,7 @@
     btn.disabled = true; status.textContent = 'Sending\u2026';
     signup(email, true).then(function () {
       btn.disabled = false; form.classList.add('done');
-      status.innerHTML = '<strong>It\u2019s on its way!</strong> Check your inbox for \u201cYour planting calendar is here\u201d and tap <strong>Print my calendar</strong>. (Peek in Promotions or spam if it\u2019s hiding.)';
+      status.textContent = 'Sent! Check your inbox \ud83c\udf31';
     }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
   $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
@@ -381,19 +385,6 @@
       status.textContent = '';
       show(best, Math.round(bestMi), '', true);
     }, function () { status.textContent = 'We couldn\u2019t get your location. Enter your ZIP code instead.'; }, { maximumAge: 600000, timeout: 10000 });
-  });
-  $('calc-remind').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var status = $('calc-remind-status'), input = $('calc-email'), btn = this.querySelector('button'), form = this;
-    var email = input.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'That email doesn\u2019t look quite right.'; input.focus(); return; }
-    if (!current || !current.c) return;
-    btn.disabled = true; status.textContent = 'Signing you up\u2026';
-    signup(email, false).then(function (res) {
-      btn.disabled = false;
-      form.classList.add('done');
-      status.textContent = res.already ? 'You\u2019re already on our list, so your reminders are on their way.' : 'Almost done! Check your inbox and tap the button in our email to start your reminders.';
-    }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
   var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
   var fromEmail = q.get('cal') === '1';
@@ -429,10 +420,10 @@
     window.scrollTo(0, 0);
     // Open the print window by itself once the fonts are in; if the
     // browser won't, the button above does it.
-    var go = function () { setTimeout(function () { try { window.print(); } catch (e) {} }, 400); };
+    var go = function () { whenImagesLoaded(function () { setTimeout(function () { try { window.print(); } catch (e) {} }, 300); }); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go); else go();
   } else if (fromEmail && current && current.c[8]) {
-    $('calc-remind').hidden = true; // they've just signed up
+    $('calc-gate').hidden = true; // they've just signed up
     var note = document.createElement('p'); note.className = 'calc-unlocked';
     note.textContent = 'Your calendar is ready! Tap Print my calendar below.';
     var row = $('calc-print-btn').parentNode; row.parentNode.insertBefore(note, row);
