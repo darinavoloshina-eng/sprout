@@ -74,6 +74,7 @@
       <h3>Sow these straight outside</h3>
       <p id="calc-outside"></p>
       <p class="table-note">Dates are targets, not deadlines. A week either way is fine.</p>
+      <p class="calc-print-row"><button type="button" class="calc-print-btn" id="calc-print-btn">Print my calendar</button> <span>One page, month by month, with boxes to tick off. Tape it by your seeds.</span></p>
     </div>
 
     <form class="calc-remind" id="calc-remind" novalidate>
@@ -134,6 +135,43 @@
   .calc-remind.done .calc-row { display: none; }
   .calc-links { margin: 0 0 24px; }
   @media (max-width: 520px) { .calc-row { flex-direction: column; } }
+  .calc-print-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0 0; }
+  article.post-body .calc-print-row span { font-size: 15px; color: var(--ink-soft); }
+  .calc-print-btn { font: inherit; font-weight: 700; font-size: 16px; padding: 12px 20px; border: 2px solid var(--pine); border-radius: 999px; background: transparent; color: var(--pine); cursor: pointer; }
+  #calc-print { display: none; }
+  @media print {
+    @page { size: letter; margin: 0.5in; }
+    body > * { display: none !important; }
+    body > #calc-print { display: flex !important; }
+    body { background: #fff !important; }
+    #calc-print { flex-direction: column; height: 9.9in; font-family: 'DM Sans', system-ui, sans-serif; color: #2A1810; font-size: 10pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #1D6B57; padding-bottom: 8px; margin-bottom: 12px; }
+    .pc-head h1 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 24pt; line-height: 1.05; margin: 0; color: #2A1810; }
+    .pc-head h1 em { font-style: normal; color: #1D6B57; }
+    .pc-head p { margin: 4px 0 0; color: #6B5446; font-size: 10pt; }
+    .pc-brand { display: flex; align-items: center; gap: 7px; font-family: 'DM Serif Display', Georgia, serif; font-size: 15pt; color: #1D6B57; white-space: nowrap; }
+    .pc-brand img { width: 30pt; height: 30pt; border-radius: 7pt; }
+    .pc-grid { display: flex; gap: 0.35in; align-items: flex-start; } .pc-col { flex: 1; min-width: 0; }
+    .pc-month { break-inside: avoid; margin: 0 0 calc(4px + var(--pad, 2px) * 2); }
+    .pc-month h2 { display: inline-block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 13pt; line-height: 1.2; color: #fff; background: #1D6B57; border-radius: 999px; margin: 0 0 4px; padding: 1px 10px 2px; border: 0; }
+    .pc-month ul { list-style: none; margin: 0; padding: 0; }
+    .pc-month li { display: flex; gap: 6px; padding: var(--pad, 2px) 0; border-bottom: 0.5px solid #E6D6C4; }
+    .pc-box { flex: none; width: 9pt; height: 9pt; border: 1px solid #1D6B57; border-radius: 2px; margin-top: 2pt; }
+    .pc-day { flex: none; width: 4.2em; font-weight: 700; white-space: nowrap; }
+    .pc-in { color: #C2512A; font-weight: 700; }
+    .pc-month h2 small { font-family: 'DM Sans', system-ui, sans-serif; font-size: 8.5pt; opacity: 0.85; }
+    .pc-key { margin: 0 0 12px; font-size: 9.5pt; color: #6B5446; }
+    .pc-app { break-inside: avoid; margin-top: auto; display: flex; align-items: center; gap: 16px; background: #1D6B57; color: #F6EBDD; border-radius: 14px; padding: 14px 16px; }
+    .pc-app > img { flex: none; width: 34pt; height: 34pt; border-radius: 8pt; }
+    .pc-app .pc-msg { flex: 1; }
+    .pc-app strong { display: block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 15pt; line-height: 1.15; color: #fff; }
+    .pc-app strong span { color: #F1B13B; }
+    .pc-app p { margin: 3px 0 0; font-size: 9.5pt; color: #D3E8DE; }
+    .pc-qr { flex: none; text-align: center; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.06em; color: #F1B13B; }
+    .pc-qr img { display: block; width: 0.8in; height: 0.8in; background: #FFF8EF; padding: 5px; border-radius: 6px; margin-bottom: 3px; }
+    #calc-print.pc-tight { font-size: 9.5pt; line-height: 1.2; }
+    .pc-foot { margin-top: 6px; font-size: 8.5pt; color: #6B5446; text-align: center; }
+  }
 </style>
 <script>
 (function () {
@@ -199,6 +237,59 @@
       show(hit[0], hit[1], zip, scroll);
     }).catch(function () { status.textContent = 'Something went wrong. Please try again.'; });
   }
+  function printCal() {
+    var c = current && current.c; if (!c || !c[8]) return;
+    var ev = [];
+    c[8].forEach(function (r) {
+      if (r[2]) { ev.push([r[2], '<span class="pc-in">Start indoors:</span> ' + esc(r[1].toLowerCase())]); ev.push([r[3], 'Plant outside: ' + esc(r[1].toLowerCase())]); }
+      else ev.push([r[3], (/^(potatoes|sweetpotatoes|strawberries|garlic|asparagus|rhubarb)$/.test(r[0]) ? 'Plant outside: ' : 'Sow outside: ') + esc(r[1].toLowerCase())]);
+    });
+    ev.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+    var months = [], cur = null;
+    ev.forEach(function (e) {
+      var d = date(e[0]), key = e[0].slice(0, 7);
+      if (!cur || cur.key !== key) { cur = { key: key, name: FULL[d.getMonth()] + (d.getFullYear() !== YEAR ? ' ' + d.getFullYear() : ''), items: [] }; months.push(cur); }
+      cur.items.push('<li><span class="pc-box"></span><span class="pc-day">' + MON[d.getMonth()] + ' ' + d.getDate() + '</span><span>' + e[1] + '</span></li>');
+    });
+    var el = $('calc-print');
+    if (!el) { el = document.createElement('div'); el.id = 'calc-print'; document.body.appendChild(el); }
+    var last = md(c[5]);
+    var icon = (document.querySelector('link[rel="icon"]') || {}).href || '';
+    el.innerHTML = '<div class="pc-head"><div><h1>My ' + YEAR + ' <em>planting calendar</em></h1><p>' + esc(c[0] + ', ' + c[1]) + ' area · last spring frost around ' + FULL[last.getMonth()] + ' ' + last.getDate() + '</p></div><div class="pc-brand"><img src="' + icon + '" alt="">GardenWise</div></div>'
+      + '<p class="pc-key">Tick the boxes as you go (it’s oddly satisfying). <span class="pc-in">Start indoors</span> means seed trays on a sunny windowsill. Every date is plus or minus a week, so no stress.</p>'
+      + (function () {
+        // Two even columns. A month heading counts as two lines; a month cut
+        // by the column break carries on under "(continued)". Row spacing
+        // then stretches so the lists fill the page.
+        var total = months.reduce(function (n, m) { return n + m.items.length + 2; }, 0);
+        var half = Math.ceil(total / 2), cols = [[], []], k = 0, used = 0;
+        months.forEach(function (m) {
+          var take = m.items;
+          if (k === 0 && used + 2 + m.items.length > half) {
+            var fit = half - used - 2;
+            if (fit >= 2 && m.items.length - fit >= 2) {
+              cols[0].push({ name: m.name, items: m.items.slice(0, fit) });
+              cols[1].push({ name: m.name + ' <small>(continued)</small>', items: m.items.slice(fit) });
+              k = 1; return;
+            }
+            if (used > 0 && used + 2 + m.items.length - half > half - used) k = 1;
+          }
+          cols[k].push({ name: m.name, items: take });
+          if (k === 0) used += 2 + take.length;
+        });
+        var h = cols.map(function (col) { return col.reduce(function (n, m) { return n + m.items.length + 2; }, 0); });
+        var html = cols.map(function (col) { return col.map(function (m) { return '<div class="pc-month"><h2>' + m.name + '</h2><ul>' + m.items.join('') + '</ul></div>'; }).join(''); });
+        var rows = Math.max(h[0], h[1]);
+        el.className = rows > 34 ? 'pc-tight' : '';
+        // About 700px of the page is free for the lists; a plain row is ~18px.
+        el.style.setProperty('--pad', Math.max(1, Math.min(7, (700 / rows - (rows > 34 ? 17 : 18)) / 2)).toFixed(1) + 'px');
+        return '<div class="pc-grid"><div class="pc-col">' + html[0] + '</div><div class="pc-col">' + html[1] + '</div></div>';
+      })()
+      + '<div class="pc-app"><img src="' + icon + '" alt=""><div class="pc-msg"><strong>Never miss a date. <span>Get GardenWise free.</span></strong><p>We’ll give you a friendly nudge before every date, tell you when to water based on your weather, and cheer you all the way to harvest.</p></div><div class="pc-qr"><img src="/img/app-qr.svg" alt="">SCAN ME</div></div>'
+      + '<p class="pc-foot">Free on iPhone · gardenwise.io</p>';
+    window.print();
+  }
+  $('calc-print-btn').addEventListener('click', printCal);
   $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
   $('calc-locate').addEventListener('click', function () {
     var status = $('calc-status');
