@@ -342,7 +342,7 @@ async function writePlan(env: ReportEnv, metrics: unknown, history: unknown[], l
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     output_config: { effort: 'high', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
-    system: `You write a short weekly to-do list for a solo app founder whose only goal right now is getting new users. Be concrete, calm and brief: the founder finds long or busy reports overwhelming. Every number covers the last 4 weeks compared with the 4 weeks before, so small weekly noise is smoothed out. Only call something a finding if it clearly moved (for example a page reaching Google page 1, a QR code or campaign tag getting its first downloads, a source doubling from a meaningful base); one or two extra downloads is not a finding. When the numbers are flat or too small, say plainly that it is too early to tell, give 2 or 3 tasks from the strategy, and keep going. Tie each task to a number in the data or to the strategy. When the numbers are too small to mean anything, say so plainly and lean on the strategy instead of inventing trends. Do not repeat a task from last week unless the numbers say it is still the best use of time; if a source clearly works, say to do more of it, and if one clearly does not after a fair try, say to drop it. Keep the founder's time small: the whole list should fit in about two hours. Plain words, short sentences, no jargon, no em dashes, no exclamation marks.\n\n${CONTEXT}`,
+    system: `You write a short weekly to-do list for a solo app founder whose only goal right now is getting new users. Be concrete, calm and brief: the founder finds long or busy reports overwhelming. Every number covers the last 4 weeks compared with the 4 weeks before, so small weekly noise is smoothed out. Only call something a finding if it clearly moved (for example a page reaching Google page 1, a QR code or campaign tag getting its first downloads, a source doubling from a meaningful base); one or two extra downloads is not a finding. When the numbers are flat or too small, say plainly that it is too early to tell, give 2 or 3 tasks from the strategy, and keep going. Tie each task to a number in the data or to the strategy. When the numbers are too small to mean anything, say so plainly and lean on the strategy instead of inventing trends. Do not repeat a task from last week unless the numbers say it is still the best use of time; if a source clearly works, say to do more of it, and if one clearly does not after a fair try, say to drop it. Keep the founder's time small: the whole list should fit in about two hours. If the data has a "ready" list, those items are already written and shown in the email under "Ready to post": make one task that points to them by name (for example "Message the r/TexasGardening mods, then post once they say yes") instead of writing new copy, and count it toward the two hours. Plain words, short sentences, no jargon, no em dashes, no exclamation marks.\n\n${CONTEXT}`,
     messages: [{
       role: 'user',
       content: `The last 4 weeks and the 4 weeks before (JSON):\n${JSON.stringify(metrics)}\n\nEarlier weeks (newest first):\n${JSON.stringify(history)}\n\nLast week's to-do list:\n${JSON.stringify(lastTodos ?? 'none yet, this is the first report')}`,
@@ -379,6 +379,8 @@ interface Metrics {
   appStore?: { thisWeek: AscWeek; lastWeek: AscWeek };
   google?: { thisWeek: GscWeek; lastWeek: GscWeek; allTime?: { clicks: number; impressions: number; since: string } };
   missing: string[];
+  /** Items written ahead of time for this week (Reddit posts, mod messages). */
+  ready?: { title: string; hint: string | null; body: string }[];
 }
 
 export function reportEmail(m: Metrics, plan: Plan | null, planError: string | null): { subject: string; html: string; text: string } {
@@ -388,6 +390,10 @@ export function reportEmail(m: Metrics, plan: Plan | null, planError: string | n
   const todos = plan
     ? plan.todos.map((t) => `<b>${esc(t.task)}</b> <span style="color:${C.soft};white-space:nowrap;">· ${t.minutes} min</span><br><span style="color:${C.soft};">${esc(t.why)}</span>`)
     : [`The to-do list couldn't be written this week${soft(`(${esc(planError ?? 'unknown error')})`)}. The numbers below are still right.`];
+  const ready = m.ready?.length
+    ? `<div style="font-family:${SERIF};font-size:20px;color:${C.pine};padding:22px 0 6px;">Ready to post</div>` +
+      m.ready.map((x) => `<div style="font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};padding:8px 0 4px;"><b>${esc(x.title)}</b>${x.hint ? `<br><span style="color:${C.soft};font-size:14px;">${esc(x.hint)}</span>` : ''}</div><div style="background:#F3E7D8;border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-family:${SANS};font-size:14px;line-height:21px;color:${C.ink};">${esc(x.body)}</div>`).join('')
+    : '';
   const findings = (plan?.findings ?? []).map((f) => `<b>${esc(f.lead)}.</b> ${esc(f.detail)}`);
 
   const n = (v: number) => `<b>${Math.round(v).toLocaleString('en-US')}</b>`;
@@ -397,7 +403,7 @@ export function reportEmail(m: Metrics, plan: Plan | null, planError: string | n
     Math.round(now) === Math.round(before) ? 'same as the 4 weeks before' : `${now > before ? 'up' : 'down'} from ${fmt(before)}`;
 
   const standing = [
-    e ? `${n(e.thisWeek.listSize)} people on your email list<br>${soft(`${e.thisWeek.sundayList} of them get the Sunday garden email`).trim()}` : '',
+    e ? `${n(e.thisWeek.listSize)} people on your email list<br>${soft(`${e.thisWeek.sundayList ?? 0} of them get the Sunday garden email`).trim()}` : '',
     a?.thisWeek.total ? `${n(a.thisWeek.total.downloads)} app downloads${paren(`since Apple's reports started, ${niceDate(a.thisWeek.total.since)}`)}` : '',
     g?.allTime ? `${n(g.allTime.clicks)} visits from Google${paren(`shown ${fmt(g.allTime.impressions)} times since ${niceDate(g.allTime.since)}`)}` : '',
   ].filter(Boolean);
@@ -430,6 +436,7 @@ export function reportEmail(m: Metrics, plan: Plan | null, planError: string | n
 <div style="font-family:${SANS};font-size:13px;color:${C.soft};">Monday, ${niceDate(m.weekOf)} · last 4 weeks</div>
 <div style="font-family:${SANS};font-size:17px;line-height:25px;color:${C.ink};padding-top:10px;">${esc(plan?.headline ?? "Here are your numbers from the last 4 weeks.")}</div>
 ${section('This week', todos)}
+${ready}
 ${section('What changed', findings)}
 ${section('Where things stand', standing)}
 ${section('Last 4 weeks', recent)}
@@ -444,6 +451,7 @@ ${m.missing.length ? `<div style="font-family:${SANS};font-size:12px;color:${C.s
     '',
     'THIS WEEK',
     ...(plan ? plan.todos.map((t) => `- ${t.task}. ${t.why} About ${t.minutes} min.`) : [`- The to-do list couldn't be written this week.`]),
+    ...(m.ready?.length ? ['', 'READY TO POST', ...m.ready.flatMap((x) => [`* ${x.title}${x.hint ? ` (${x.hint})` : ''}`, x.body, ''])] : []),
     ...(plan?.findings.length ? ['', 'WHAT CHANGED', ...plan.findings.map((f) => `- ${f.lead}. ${f.detail}`)] : []),
     '',
     'WHERE THINGS STAND',
@@ -498,6 +506,11 @@ export async function buildAndSendReport(env: ReportEnv, send: (to: string, mail
       else metrics.appStore = { thisWeek, lastWeek };
     } catch (err) { metrics.missing.push(`App Store (${(err as Error).message})`); }
   } else metrics.missing.push('App Store (not connected)');
+
+  try {
+    const notes = await env.DB.prepare('SELECT title, hint, body FROM report_notes WHERE week = ? ORDER BY sort').bind(today).all<{ title: string; hint: string | null; body: string }>();
+    if (notes.results?.length) metrics.ready = notes.results;
+  } catch (err) { console.error('report notes', err); }
 
   const past = await env.DB.prepare('SELECT week, metrics_json, todo_json FROM weekly_reports ORDER BY week DESC LIMIT 4')
     .all<{ week: string; metrics_json: string; todo_json: string }>();
