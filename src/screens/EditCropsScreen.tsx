@@ -302,7 +302,7 @@ export default function EditCropsScreen({
         <Text style={styles.proBannerTitle} numberOfLines={1} adjustsFontSizeToFit>
           {atFreeLimit ? `${selectedCount} crops picked. Want more?` : 'Planning a bigger garden?'}
         </Text>
-        <Text style={styles.proBannerSub} numberOfLines={1} adjustsFontSizeToFit>Free for 14 days, then $2.99/mo</Text>
+        <Text style={styles.proBannerSub} numberOfLines={1} adjustsFontSizeToFit>Try it free for 14 days</Text>
       </View>
       <View style={styles.proBannerCta}>
         <Text style={styles.proBannerCtaText}>Try free</Text>

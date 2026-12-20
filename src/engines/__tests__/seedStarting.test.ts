@@ -151,7 +151,7 @@ describe('seed season heads-up', () => {
 
   it('plans one push two weeks before the first sowing', () => {
     const plan = planNudges(makeProfile(), new Date(2026, 1, 10, 12));
-    const seed = plan.find((n) => n.title.startsWith('🌱 Seed season'));
+    const seed = plan.find((n) => n.title === '🌱 Two weeks until seed season');
     expect(seed).toBeDefined();
     expect(dateKey(seed!.fireAt)).toBe('2026-02-20');
   });

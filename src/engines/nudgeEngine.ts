@@ -25,8 +25,8 @@
 import { GardenProfile } from '../types';
 import { IconName, iconForGlyph } from '../iconGlyphs';
 import { DailyTask, dateKey, effectiveBucket, firstSeedSowing, harvestWindowStart, harvestWindowsFor, SEED_SEASON_NUDGE_DAYS, getTasksForDate, getTreeWateringReminders, isSeedStartTask, isTaskComplete, plantedBedCrops } from './taskEngine';
-import { formatWaterVolume } from '../utils/units';
-import { computeSchedule, wateringDaysOfWeek } from './scheduleEngine';
+import { formatRain, formatWaterVolume } from '../utils/units';
+import { computeSchedule, wateringDaysOfWeek, WeatherSnapshot } from './scheduleEngine';
 import { bedCrops, cropLabel } from '../cropMeta';
 import { CropKey } from './scheduleEngine';
 import { RECIPE_REMINDERS } from '../content/recipeReminders';
@@ -100,7 +100,7 @@ const TITLE_STYLES: { match: RegExp; title: (crop: string) => string }[] = [
   { match: /^Sow (.+) indoors$/, title: (c) => `🌱 Seed-starting day for your ${c}` },
   { match: /^Start hardening off (.+)$/, title: (c) => `☀️ Your ${c} are ready for some fresh air` },
   { match: /^Transplant (.+) into the garden$/, title: (c) => `🪴 Moving day for your ${c}` },
-  { match: /^Fertilize (.+)$/, title: (c) => `🌿 Feeding day for your ${c}` },
+  { match: /^Fertilize (.+)$/, title: (c) => `🌿 Snack time for your ${c}` },
   { match: /^Sow more (.+)$/, title: (c) => `🌱 Time for another round of ${c}` },
   { match: /^Net your (.+) against birds$/, title: (c) => `🐦 The birds have noticed your ${c}` },
   { match: /^Collect seeds from (.+)$/, title: (c) => `🌻 Save some seeds from your ${c}` },
@@ -111,7 +111,8 @@ export function nudgeCopy(task: DailyTask): { title: string; body: string } {
   const detail = firstSentence(task.detail);
   for (const style of TITLE_STYLES) {
     const m = task.title.match(style.match);
-    if (m) return { title: style.title(m[1]), body: `${task.title}. ${detail}`.trim() };
+    // The title already names the job, so the body goes straight to the how.
+    if (m) return { title: style.title(m[1]), body: detail || `${task.title}.` };
   }
   if (task.id.startsWith('plant-')) return { title: `🌱 ${task.title}`, body: detail };
   return { title: `🔔 ${task.title}`, body: detail };
@@ -125,16 +126,42 @@ function actionNudge(tasks: DailyTask[], fireAt: Date): PlannedNudge {
   return {
     id,
     fireAt,
-    title: `☀️ ${tasks.length} garden jobs this morning`,
-    body: `${joinNames(tasks.map((t, i) => (i === 0 ? t.title : lowerFirst(t.title))))}. Open GardenWise for the details.`,
+    title: `☀️ ${tasks.length} little garden jobs today`,
+    body: `${joinNames(tasks.map((t, i) => (i === 0 ? t.title : lowerFirst(t.title))))}.`,
   };
 }
 
 /** One line covering the coming week's watering, or null if there's
  * nothing to water (e.g. an empty garden). Short day names fit a
  * notification; the weekly email spells them out (fullDays). */
+/** Rain forecast for the 7 days from weekStart (index 0 = weekStart), or
+ * null when the snapshot has no forecast or it doesn't line up with the
+ * week (a stale snapshot). Shorter than 7 when the forecast ends sooner. */
+export function forecastRainForWeek(weather: WeatherSnapshot | null | undefined, weekStart: Date): number[] | null {
+  if (!weather?.rainAheadByDayIn || !weather.rainAheadFrom) return null;
+  const from = new Date(`${weather.rainAheadFrom}T12:00:00`);
+  const start = new Date(weekStart);
+  start.setHours(12, 0, 0, 0);
+  const offset = Math.round((start.getTime() - from.getTime()) / 86400000);
+  if (offset < 0 || offset > 2) return null;
+  return weather.rainAheadByDayIn.slice(offset);
+}
+
+/** A day with this much rain forecast (or the day before it) needs no watering. */
+const RAINY_DAY_IN = 0.25;
+/** Forecast rain this big counts as the week's water on its own. */
+const SOAKING_WEEK_IN = 0.5;
+
 export function weeklyWateringLine(profile: GardenProfile, weekStart: Date, fullDays = false): string | null {
   const parts: string[] = [];
+  // Rain on the way counts toward the week's water, plus what's still in
+  // the soil from the last few days. Without a forecast, the plan uses the
+  // past week's rain as before.
+  const ahead = forecastRainForWeek(profile.weather, weekStart);
+  const aheadIn = ahead ? ahead.reduce((a, b) => a + b, 0) : 0;
+  const weather: WeatherSnapshot | undefined = ahead && profile.weather
+    ? { ...profile.weather, rainWeekIn: aheadIn + (profile.weather.rainLast3DaysIn ?? 0) }
+    : profile.weather ?? undefined;
   const result = computeSchedule({
     crops: plantedBedCrops(profile, weekStart),
     sun: profile.sun,
@@ -144,9 +171,21 @@ export function weeklyWateringLine(profile: GardenProfile, weekStart: Date, full
     lineSpacingIn: profile.lineSpacingIn,
     emitterSpacingIn: profile.emitterSpacingIn,
     emitterGph: profile.emitterGph,
-    weather: profile.weather,
+    weather,
   });
-  const days = wateringDaysOfWeek(result.sessionsPerWeek);
+  let days = wateringDaysOfWeek(result.sessionsPerWeek);
+  if (ahead && days.length > 0) {
+    // Drop a watering day that gets real rain, or follows a rainy day.
+    const offset = (d: number) => (d - weekStart.getDay() + 7) % 7;
+    days = days.filter((d) => (ahead[offset(d)] ?? 0) < RAINY_DAY_IN && (offset(d) === 0 || (ahead[offset(d) - 1] ?? 0) < RAINY_DAY_IN));
+    const units = profile.units ?? 'imperial';
+    // Covered: every watering day is rained on, or the forecast alone is a
+    // soaking and it meets the week's need (the schedule bottoms out).
+    const covered = days.length === 0 || (aheadIn >= SOAKING_WEEK_IN && result.targetInchesPerWeek <= 0.11);
+    if (covered) {
+      return `Rain should do the watering for you this week, about ${formatRain(aheadIn, units)} on the way. If it turns dry and warm, check the soil.`;
+    }
+  }
   if (days.length > 0) {
     parts.push(
       `Water ${joinNames(days.map((d) => (fullDays ? FULL_DAY_NAMES : DAY_NAMES)[d]))}, about ${profile.method === 'hand' ? formatWaterVolume(result.gallonsPerSession, profile.units ?? 'imperial') : `${result.minutesPerSession} min`} each.`
@@ -223,13 +262,13 @@ export function planNudges(profile: GardenProfile, now: Date = new Date()): Plan
     const tasks = nudgeWorthyTasks(profile, day, now);
     if (firstSowing && dateKey(day) === seedSeasonDay) {
       const when = firstSowing.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-      const seedLine = `Your first seeds go in on ${when}. Tap to see what to get ready.`;
+      const seedLine = `Your first seeds go in on ${when}. A good week to gather trays, soil and seeds.`;
       if (tasks.length > 0) {
         const nudge = actionNudge(tasks, day);
         nudge.body = `${nudge.body} Also: seed season starts in 2 weeks.`;
         nudges.push(nudge);
       } else {
-        nudges.push({ id: `nudge-${dateKey(day)}`, fireAt: day, title: '🌱 Seed season starts in 2 weeks', body: seedLine });
+        nudges.push({ id: `nudge-${dateKey(day)}`, fireAt: day, title: '🌱 Two weeks until seed season', body: seedLine });
       }
       continue;
     }

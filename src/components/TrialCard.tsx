@@ -24,7 +24,6 @@ export function TrialCard({ onStart, onClose }: { onStart: () => void; onClose?:
       <View style={[styles.headRow, onClose ? { marginRight: 32 } : null]}>
         <Text style={styles.eyebrow}>GardenWise Pro</Text>
         <View style={styles.rule} />
-        <Text style={styles.price}>$2.99/mo</Text>
       </View>
       <Text style={styles.title}>Try Pro free for 14 days</Text>
       <View style={{ gap: 6, marginBottom: 12 }}>

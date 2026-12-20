@@ -129,14 +129,34 @@ export default function PaywallScreen({ profile, onProfileChange, onClose, onPur
     setPro(false);
   }
 
-  const monthlyPrice = plans.monthly?.product.priceString ?? '$2.99';
-  const yearlyPrice = plans.yearly?.product.priceString ?? '$24.99';
-  const lifetimePrice = plans.lifetime?.product.priceString ?? '$59.99';
+  const monthlyPrice = plans.monthly?.product.priceString ?? '$5.99';
+  const yearlyPrice = plans.yearly?.product.priceString ?? '$39.99';
+  const lifetimePrice = plans.lifetime?.product.priceString ?? '$99.99';
+  // Yearly's real saving and monthly equivalent, worked out from the live
+  // prices so they stay right in every country and after a price change.
+  const monthlyNum = plans.monthly?.product.price ?? 5.99;
+  const yearlyNum = plans.yearly?.product.price ?? 39.99;
+  const currency = plans.yearly?.product.currencyCode ?? 'USD';
+  const savePct = monthlyNum > 0 ? Math.floor((1 - yearlyNum / (monthlyNum * 12)) * 100) : 0;
+  let perMonth = '';
+  try {
+    perMonth = new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Math.floor((yearlyNum / 12) * 100) / 100);
+  } catch {
+    perMonth = '';
+  }
 
+  // Yearly first and pre-selected: gardening is seasonal, and a year carries
+  // people through winter to the next spring (pricing change 2026-12-17).
   const planRows: { key: 'monthly' | 'yearly' | 'lifetime'; label: string; unit: string; price: string; tag?: string }[] = [
+    {
+      key: 'yearly',
+      label: 'Yearly',
+      unit: perMonth ? `Just ${perMonth} a month, billed yearly` : 'billed once a year',
+      price: yearlyPrice,
+      tag: savePct >= 5 ? `Best value · Save ${savePct}%` : 'Best value',
+    },
     { key: 'monthly', label: 'Monthly', unit: 'per month', price: monthlyPrice },
-    { key: 'yearly', label: 'Yearly', unit: 'billed once a year', price: yearlyPrice, tag: 'Save 30%' },
-    { key: 'lifetime', label: 'Lifetime', unit: 'pay once', price: lifetimePrice },
+    { key: 'lifetime', label: 'Lifetime', unit: 'pay once, yours for good', price: lifetimePrice },
   ];
 
   return (

@@ -104,6 +104,11 @@ export interface WeatherSnapshot {
   // a shady or cool garden count a soaking from further back (see
   // soakHoldsDays). Optional: older snapshots don't have it.
   rainByDayIn?: number[];
+  // Rain forecast for the 7 days after the snapshot's day, tomorrow first,
+  // and that first day's date (YYYY-MM-DD). Optional: older snapshots
+  // don't have them, and then the weekly plan ignores the forecast.
+  rainAheadByDayIn?: number[];
+  rainAheadFrom?: string;
 }
 
 export interface GardenSetup {

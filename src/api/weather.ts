@@ -22,7 +22,8 @@ async function getJson(url: string, init?: RequestInit): Promise<any> {
 }
 
 /**
- * A week of history plus three days of forecast. The week's rain is what
+ * A week of history plus a week of forecast (only the first three days
+ * feed the daily checks; the full week feeds the weekly plan). The week's rain is what
  * decides watering (see rainSkipFor in scheduleEngine.ts): a soaking in the
  * last few days, or one on the way, means skip; lighter rain counts toward
  * the week's water. Two days back still feed recentRainIn for the alerts.
@@ -31,7 +32,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,precipitation,weather_code&daily=precipitation_sum,temperature_2m_max,temperature_2m_min` +
-    `&past_days=7&forecast_days=3&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=auto`;
+    `&past_days=7&forecast_days=8&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=auto`;
 
   const data = await getJson(url);
 
@@ -45,7 +46,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
 
   const recentRainIn = sum(TODAY_INDEX - 2, TODAY_INDEX);
   const upcomingRainIn = sum(TODAY_INDEX, TODAY_INDEX + 3);
-  const upcomingTemps = tempMaxArr.slice(TODAY_INDEX).filter((v): v is number => v !== null && v !== undefined);
+  const upcomingTemps = tempMaxArr.slice(TODAY_INDEX, TODAY_INDEX + 3).filter((v): v is number => v !== null && v !== undefined);
   const todayHigh = tempMaxArr[TODAY_INDEX];
   const todayLow = tempMinArr[TODAY_INDEX];
   const tonightLow = tempMinArr[TODAY_INDEX + 1];
@@ -57,6 +58,11 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
     rainWeekIn: round(sum(TODAY_INDEX - 6, TODAY_INDEX + 1)),
     rainNext2DaysIn: round(sum(TODAY_INDEX + 1, TODAY_INDEX + 3)),
     rainByDayIn: Array.from({ length: 7 }, (_, i) => round(precipArr[TODAY_INDEX - i] ?? 0)),
+    // The 7 days after today, tomorrow first, so the weekly plan (Sunday
+    // email, weekly notification) can count rain that's on the way.
+    ...(precipArr.length >= TODAY_INDEX + 8 && data?.daily?.time?.[TODAY_INDEX + 1]
+      ? { rainAheadByDayIn: Array.from({ length: 7 }, (_, i) => round(precipArr[TODAY_INDEX + 1 + i] ?? 0)), rainAheadFrom: String(data.daily.time[TODAY_INDEX + 1]) }
+      : {}),
     tempF: data?.current ? Math.round(data.current.temperature_2m) : null,
     forecastMaxTempF: upcomingTemps.length ? Math.round(Math.max(...upcomingTemps)) : null,
     todayHighF: todayHigh != null ? Math.round(todayHigh) : null,

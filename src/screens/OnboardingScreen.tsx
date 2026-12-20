@@ -662,7 +662,7 @@ export default function OnboardingScreen({
                 <IconCircle name="sprout" size={38} bg={colors.mustard} color={colors.ink} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.proBannerTitle} numberOfLines={1} adjustsFontSizeToFit>Planning a bigger garden?</Text>
-                  <Text style={styles.proBannerSub} numberOfLines={1} adjustsFontSizeToFit>Free for 14 days, then $2.99/mo</Text>
+                  <Text style={styles.proBannerSub} numberOfLines={1} adjustsFontSizeToFit>Try it free for 14 days</Text>
                 </View>
                 <View style={styles.proBannerCta}>
                   <Text style={styles.proBannerCtaText}>Try free</Text>
