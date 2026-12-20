@@ -13,6 +13,9 @@ import {
   Env,
   corsHeaders,
   handleCalculatorSignup,
+  handleTrack,
+  handleOpen,
+  handleClick,
   handleDeleteGarden,
   handleEmailLink,
   handleSyncGarden,
@@ -22,6 +25,7 @@ import {
   sendEmail,
 } from './reminders';
 import { ReportEnv, buildAndSendReport, maybeSendWeeklyReport } from './report';
+import { buildAndSendFbPosts, maybeSendFbPosts } from './fbposts';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -80,6 +84,15 @@ export default {
       const result = await buildAndSendReport(renv, (to, mail) => sendEmail(env, to, { ...mail, subject: `[Test] ${mail.subject}` }), false);
       return json({ ok: true, ...result });
     }
+    if (url.pathname === '/fb-posts-now' && request.method === 'POST') {
+      // This week's Facebook-group posts right now, for testing; not recorded.
+      const renv = env as ReportEnv;
+      if (!renv.REPORT_TOKEN || request.headers.get('Authorization') !== `Bearer ${renv.REPORT_TOKEN}`) {
+        return json({ ok: false, error: 'Not found' }, 404);
+      }
+      const result = await buildAndSendFbPosts(renv, (to, mail) => sendEmail(env, to, { ...mail, subject: `[Test] ${mail.subject}` }), false);
+      return json({ ok: true, ...result });
+    }
     if (url.pathname === '/outreach-now' && request.method === 'POST') {
       // This week's outreach drafts right now, for testing; not recorded.
       const oenv = env as OutreachEnv;
@@ -101,6 +114,9 @@ export default {
     if (url.pathname === '/outreach/mark') {
       return handleOutreachMark(request, url, env as OutreachEnv);
     }
+    if (url.pathname === '/t' && request.method === 'POST') return handleTrack(request, env);
+    if (url.pathname === '/o') return handleOpen(url, env);
+    if (url.pathname === '/c') return handleClick(url, env);
     if (url.pathname === '/calculator' && request.method === 'POST') {
       return handleCalculatorSignup(request, env);
     }
@@ -119,6 +135,9 @@ export default {
     ctx.waitUntil(runScheduled(env));
     ctx.waitUntil(
       maybeSendWeeklyReport(env as ReportEnv, (to, mail) => sendEmail(env, to, mail)).catch((err) => console.error('weekly report failed', err)),
+    );
+    ctx.waitUntil(
+      maybeSendFbPosts(env as ReportEnv, (to, mail) => sendEmail(env, to, mail)).catch((err) => console.error('fb posts failed', err)),
     );
     ctx.waitUntil(
       maybeRunOutreach(env as OutreachEnv, (to, mail) => sendEmail(env, to, mail)).catch((err) => console.error('outreach failed', err)),

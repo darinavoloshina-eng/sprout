@@ -24,7 +24,7 @@ import { parseMonthDay } from '../../src/engines/plantingGuide';
 import { cropLabel } from '../../src/cropMeta';
 import { fetchWeather } from '../../src/api/weather';
 import type { GardenProfile } from '../../src/types';
-import { calendarEmail, type CalendarEvent, confirmEmail, digestEmail, welcomeEmail, organizeEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
+import { calendarEmail, calendarPageEmail, type CalendarEvent, confirmEmail, digestEmail, welcomeEmail, organizeEmail, seedStartEmail, soilEmail, type EmailRecipe } from './emails';
 import { SUNDAY_SUPPERS, supperFor } from '../../src/content/sundaySuppers';
 
 export interface Env {
@@ -117,7 +117,7 @@ function stripProfile(raw: unknown): GardenProfile | null {
 export async function sendEmail(
   env: Env,
   to: string,
-  mail: { subject: string; html: string; text: string },
+  mail: { subject: string; html: string; text: string; attachments?: { filename: string; path: string }[] },
   unsubscribeUrl?: string,
 ) {
   const res = await fetch('https://api.resend.com/emails', {
@@ -130,6 +130,8 @@ export async function sendEmail(
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
+      // Resend fetches each file from its URL and attaches it.
+      attachments: mail.attachments,
       // Gmail and Yahoo show their own "Unsubscribe" button from these,
       // and expect them from anyone sending regularly. The POST form on
       // /unsubscribe handles the one-click request.
@@ -152,7 +154,7 @@ const CALENDAR_RESEND_MS = 2 * 60 * 1000;
  * itself: its print button confirms and opens the printable page. */
 async function maybeSendConfirmation(
   env: Env, gardenId: string, email: string, linkToken: string, web = false,
-  calendar?: { place: string; events: CalendarEvent[]; year: number; url: string },
+  calendar?: { place: string; events: CalendarEvent[]; year: number; url: string; mail?: CalendarMail },
 ): Promise<boolean> {
   if (!sendingEnabled(env)) return false;
   // Same person, second device (an iPad next to their iPhone): they've
@@ -182,7 +184,7 @@ async function maybeSendConfirmation(
     // Asking for the calendar is the opt-in (the form says so): they're on
     // the list from here, and every email carries an unsubscribe link.
     const unsubscribeUrl = `${env.WORKER_URL}/unsubscribe?t=${encodeURIComponent(linkToken)}`;
-    await sendEmail(env, email, calendarEmail(calendar.url, calendar.place, calendar.events, calendar.year, unsubscribeUrl), unsubscribeUrl);
+    await sendEmail(env, email, calendar.mail ? calendar.mail(unsubscribeUrl, gardenId) : calendarEmail(calendar.url, calendar.place, calendar.events, calendar.year, unsubscribeUrl), unsubscribeUrl);
     const now = new Date().toISOString();
     await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ?, confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?').bind(now, now, gardenId).run();
     return true;
@@ -272,7 +274,7 @@ const CROP_RE = /^[a-z]{2,20}$/;
  * Someone already on the list (from the app, or a second try) is left as
  * is: their app garden stays the one their emails are about. */
 export async function handleCalculatorSignup(request: Request, env: Env): Promise<Response> {
-  let body: { email?: unknown; timezone?: unknown; place?: unknown; lat?: unknown; lon?: unknown; frost?: unknown; crops?: unknown; calendar?: unknown; events?: unknown };
+  let body: { email?: unknown; timezone?: unknown; place?: unknown; lat?: unknown; lon?: unknown; frost?: unknown; crops?: unknown; calendar?: unknown; events?: unknown; source?: unknown; slug?: unknown; utm?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -310,6 +312,25 @@ export async function handleCalculatorSignup(request: Request, env: Env): Promis
   // already, so no confirm step in between).
   const printUrl = `https://gardenwise.io/seed-starting-calculator/?ll=${lat.toFixed(2)},${lon.toFixed(2)}&cal=1&print=1`;
   const calendarYear = Number(events.map((e) => e[0].slice(0, 4)).sort().pop() ?? new Date().getFullYear());
+  // gardenwise.io/calendar (the ad landing page) sends its own short email,
+  // with the city's PDF attached, and counts opens and clicks by ad.
+  const slug = body.source === 'calendar-page' && typeof body.slug === 'string' && /^[a-z0-9-]{3,60}$/.test(body.slug) ? body.slug : '';
+  const utm = trackingTags(body.utm);
+  const pageMail: CalendarMail | undefined = slug && calendar
+    ? (unsubscribeUrl, gardenId) => {
+        const click = (e: string, to: string) => `${env.WORKER_URL}/c?e=${e}&${utm.query}&u=${encodeURIComponent(to)}`;
+        const mail = calendarPageEmail({
+          place,
+          year: calendarYear,
+          printUrl: click('print', printUrl),
+          appUrl: click('app', 'https://apps.apple.com/app/apple-store/id6817450373?pt=129534282&mt=8&ct=calendar-email'),
+          openPixel: `${env.WORKER_URL}/o?g=${encodeURIComponent(gardenId)}&${utm.query}`,
+          unsubscribeUrl,
+        });
+        return { ...mail, attachments: [{ filename: `GardenWise planting calendar ${calendarYear}.pdf`, path: `https://gardenwise.io/calendar/pdf/${slug}.pdf` }] };
+      }
+    : undefined;
+  if (pageMail) await logEvent(env, 'email', utm);
 
   const existing = await env.DB.prepare('SELECT id, link_token FROM gardens WHERE email = ? ORDER BY updated_at DESC LIMIT 1')
     .bind(email)
@@ -324,7 +345,7 @@ export async function handleCalculatorSignup(request: Request, env: Env): Promis
       const recent = await env.DB.prepare('SELECT 1 FROM gardens WHERE email = ? AND confirm_sent_at > ? LIMIT 1').bind(email, cutoff).first();
       if (!recent) {
         const unsubscribeUrl = `${env.WORKER_URL}/unsubscribe?t=${encodeURIComponent(existing.link_token)}`;
-        await sendEmail(env, email, calendarEmail(printUrl, place, events, calendarYear, unsubscribeUrl), unsubscribeUrl).catch((e) => console.error('calendar email failed', e));
+        await sendEmail(env, email, pageMail ? pageMail(unsubscribeUrl, existing.id) : calendarEmail(printUrl, place, events, calendarYear, unsubscribeUrl), unsubscribeUrl).catch((e) => console.error('calendar email failed', e));
         await env.DB.prepare('UPDATE gardens SET confirm_sent_at = ? WHERE id = ?').bind(new Date().toISOString(), existing.id).run();
       }
       // Asking for the calendar again is opting in again.
@@ -370,7 +391,7 @@ export async function handleCalculatorSignup(request: Request, env: Env): Promis
     // its write token is thrown away.
     .bind(id, await sha256(randomToken()), linkToken, email, timezone, JSON.stringify(profile), now, now)
     .run();
-  const confirmed = await maybeSendConfirmation(env, id, email, linkToken, true, calendar ? { place, events, year: calendarYear, url: printUrl } : undefined).catch(() => false);
+  const confirmed = await maybeSendConfirmation(env, id, email, linkToken, true, calendar ? { place, events, year: calendarYear, url: printUrl, mail: pageMail } : undefined).catch(() => false);
   return json({ ok: true, confirmed });
 }
 
@@ -757,4 +778,62 @@ function page(title: string, message: string, button?: string, autoSubmit = fals
 <style>body{font-family:-apple-system,system-ui,sans-serif;background:#f6f1e7;color:#23302a;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px}main{max-width:420px;text-align:center}h1{font-size:24px;color:#2f4a3a}p{line-height:1.5}button{font:inherit;font-weight:600;background:#2f4a3a;color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}</style>
 </head><body><main><h1>${title}</h1><p>${message}</p>${form}</main></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+// ---------------------------------------------------------------------------
+// gardenwise.io/calendar tracking: page events, email opens and email clicks,
+// each tagged with the ad it came from (utm_source / utm_campaign /
+// utm_content), for the Monday report.
+
+type CalendarMail = (unsubscribeUrl: string, gardenId: string) => { subject: string; html: string; text: string; attachments?: { filename: string; path: string }[] };
+export interface Tags { src: string; camp: string; ad: string; query: string }
+
+const TAG_RE = /^[A-Za-z0-9._-]{1,60}$/;
+export function trackingTags(v: unknown): Tags {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const pick = (k: string) => (typeof o[k] === 'string' && TAG_RE.test(o[k] as string) ? (o[k] as string) : '');
+  const t = { src: pick('src'), camp: pick('camp'), ad: pick('ad') };
+  return { ...t, query: `src=${encodeURIComponent(t.src)}&camp=${encodeURIComponent(t.camp)}&ad=${encodeURIComponent(t.ad)}` };
+}
+
+const PAGE_EVENTS = new Set(['view', 'zip', 'pdf', 'print', 'app']);
+
+export async function logEvent(env: Env, event: string, t: Pick<Tags, 'src' | 'camp' | 'ad'>, ref: string | null = null): Promise<void> {
+  await env.DB.prepare('INSERT INTO calendar_events (at, event, src, campaign, ad, ref) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(new Date().toISOString(), event, t.src, t.camp, t.ad, ref).run()
+    .catch((e) => console.error('logEvent failed', e));
+}
+
+/** POST /t {e, src, camp, ad}: a step on the landing page. */
+export async function handleTrack(request: Request, env: Env): Promise<Response> {
+  let body: Record<string, unknown> = {};
+  try { body = JSON.parse(await request.text()); } catch { /* sendBeacon bodies are plain text */ }
+  const e = typeof body.e === 'string' ? body.e : '';
+  if (PAGE_EVENTS.has(e)) await logEvent(env, e, trackingTags(body));
+  return json({ ok: true });
+}
+
+const PIXEL = Uint8Array.from(atob('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'), (c) => c.charCodeAt(0));
+
+/** GET /o?g=&src=&camp=&ad=: the calendar email was opened (once per garden). */
+export async function handleOpen(url: URL, env: Env): Promise<Response> {
+  const g = url.searchParams.get('g') ?? '';
+  if (/^[0-9a-f-]{36}$/.test(g)) {
+    const seen = await env.DB.prepare("SELECT 1 FROM calendar_events WHERE event = 'open' AND ref = ? LIMIT 1").bind(g).first();
+    if (!seen) await logEvent(env, 'open', trackingTags(Object.fromEntries(url.searchParams)), g);
+  }
+  return new Response(PIXEL, { headers: { 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' } });
+}
+
+const CLICK_HOSTS = new Set(['gardenwise.io', 'apps.apple.com']);
+const EMAIL_CLICKS = new Set(['print', 'app']);
+
+/** GET /c?e=&src=&camp=&ad=&u=: a link in the calendar email, counted, then on its way. */
+export async function handleClick(url: URL, env: Env): Promise<Response> {
+  let to: URL;
+  try { to = new URL(url.searchParams.get('u') ?? ''); } catch { return Response.redirect('https://gardenwise.io/', 302); }
+  if (to.protocol !== 'https:' || !CLICK_HOSTS.has(to.hostname)) return Response.redirect('https://gardenwise.io/', 302);
+  const e = url.searchParams.get('e') ?? '';
+  if (EMAIL_CLICKS.has(e)) await logEvent(env, `email-${e}`, trackingTags(Object.fromEntries(url.searchParams)));
+  return Response.redirect(to.toString(), 302);
 }

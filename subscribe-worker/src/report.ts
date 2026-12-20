@@ -295,7 +295,7 @@ const CONTEXT = `GardenWise is a free iPhone gardening app (Pro subscription for
 
 Current strategy (decided Dec 2026): focus only on getting new users. Priorities, in order: (1) Apple Search Ads (small test, about $150 for January) plus App Store keywords and monthly In-App Events; (2) getting listed in "best gardening apps" articles, which also lifts Google and AI answers; (3) Reddit replies the founder posts by hand; (4) local print: flyers, postcards and business cards at nurseries, a gym and seed swaps, each with its own tracked QR code. Website SEO is left to grow on its own until it shows traction. Seed-starting season (January to March) is the big moment.
 
-Tracking: App Store links carry campaign tags: home, city-pages, state-pages, calculator, blog, email, ai, calendar (printed calendar QR), card, reddit, flyer-panic, flyer-seeds, postcard-gym (OrangeTheory), postcard-nursery. Apple hides very small counts for privacy, so a source with a few downloads may not show. The founder used to search for the app in the App Store almost daily, which inflates App Store search numbers.`;
+Tracking: App Store links carry campaign tags: home, city-pages, state-pages, calculator, blog, email, ai, calendar (printed calendar QR), card, reddit, flyer-panic, flyer-seeds, postcard-gym (OrangeTheory), postcard-nursery, facebook (posts in Facebook gardening groups, from the Wednesday email). Apple hides very small counts for privacy, so a source with a few downloads may not show. The founder used to search for the app in the App Store almost daily, which inflates App Store search numbers.`;
 
 const PLAN_SCHEMA = {
   type: 'object',
@@ -381,6 +381,16 @@ interface Metrics {
   missing: string[];
   /** Items written ahead of time for this week (Reddit posts, mod messages). */
   ready?: { title: string; hint: string | null; body: string }[];
+  /** gardenwise.io/calendar, last 4 weeks, one row per ad (utm_content). */
+  calendarPage?: CalendarAdRow[];
+}
+
+interface CalendarAdRow { ad: string; view: number; zip: number; email: number; open: number; pdf: number; print: number; app: number; emailClicks: number }
+
+function calendarLine(r: CalendarAdRow): string {
+  const pct = (n: number, d: number) => (d ? ` (${Math.round((n / d) * 100)}%)` : '');
+  const saves = [r.print && `${r.print} printed`, r.pdf && `${r.pdf} saved the PDF`, r.app && `${r.app} tapped App Store`].filter(Boolean).join(', ');
+  return `<b>${esc(r.ad || 'no ad tag')}</b>: ${r.view} visits, ${r.zip} entered a ZIP, ${r.email} signed up${pct(r.email, r.view)}. ${r.open} opened the email${pct(r.open, r.email)}${r.emailClicks ? `, ${r.emailClicks} clicked in it` : ''}.${saves ? `<br><span style="color:${C.soft};">${saves}</span>` : ''}`;
 }
 
 export function reportEmail(m: Metrics, plan: Plan | null, planError: string | null): { subject: string; html: string; text: string } {
@@ -440,6 +450,7 @@ ${ready}
 ${section('What changed', findings)}
 ${section('Where things stand', standing)}
 ${section('Last 4 weeks', recent)}
+${m.calendarPage?.length ? section('Calendar page, by ad', m.calendarPage.map(calendarLine)) : ''}
 ${details.length ? `<div style="font-family:${SANS};font-size:13px;line-height:20px;padding-top:10px;">${details.join('<br>')}</div>` : ''}
 ${plan?.watch ? `<div style="font-family:${SANS};font-size:14px;line-height:21px;color:${C.ink};padding-top:20px;border-top:1px solid ${C.line};margin-top:20px;"><b>Watch next:</b> ${esc(plan.watch)}</div>` : ''}
 ${m.missing.length ? `<div style="font-family:${SANS};font-size:12px;color:${C.soft};padding-top:14px;">Not included: ${esc(m.missing.join('; '))}.</div>` : ''}
@@ -457,6 +468,7 @@ ${m.missing.length ? `<div style="font-family:${SANS};font-size:12px;color:${C.s
     'WHERE THINGS STAND',
     ...standing.map((t) => '- ' + t.replace(/<br>/g, '. ').replace(/<[^>]+>/g, '')),
     '',
+    ...(m.calendarPage?.length ? ['CALENDAR PAGE, BY AD', ...m.calendarPage.map((r) => '- ' + calendarLine(r).replace(/<br>/g, '. ').replace(/<[^>]+>/g, '')), ''] : []),
     'LAST 4 WEEKS',
     ...recent.map((t) => '- ' + t.replace(/<br>/g, '. ').replace(/<[^>]+>/g, '')),
     plan?.watch ? `\nWatch next: ${plan.watch}` : '',
@@ -506,6 +518,19 @@ export async function buildAndSendReport(env: ReportEnv, send: (to: string, mail
       else metrics.appStore = { thisWeek, lastWeek };
     } catch (err) { metrics.missing.push(`App Store (${(err as Error).message})`); }
   } else metrics.missing.push('App Store (not connected)');
+
+  try {
+    const rows = (await env.DB.prepare('SELECT ad, event, COUNT(*) AS n FROM calendar_events WHERE at >= ? AND at < ? GROUP BY ad, event')
+      .bind(thisStart.toISOString(), end.toISOString()).all<{ ad: string; event: string; n: number }>()).results ?? [];
+    const by: Record<string, CalendarAdRow> = {};
+    for (const x of rows) {
+      const row = (by[x.ad] ??= { ad: x.ad, view: 0, zip: 0, email: 0, open: 0, pdf: 0, print: 0, app: 0, emailClicks: 0 });
+      if (x.event.startsWith('email-')) row.emailClicks += x.n;
+      else if (x.event in row && x.event !== 'ad') (row as unknown as Record<string, number>)[x.event] += x.n;
+    }
+    const list = Object.values(by).sort((a, b) => b.view - a.view);
+    if (list.length) metrics.calendarPage = list;
+  } catch (err) { console.error('calendar page numbers', err); }
 
   try {
     const notes = await env.DB.prepare('SELECT title, hint, body FROM report_notes WHERE week = ? ORDER BY sort').bind(today).all<{ title: string; hint: string | null; body: string }>();

@@ -95,9 +95,33 @@ function card(inner: string, pad = 24): string {
   return `<tr><td style="background:${C.card};border-radius:16px;padding:${pad}px;">${inner}</td></tr><tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>`;
 }
 
+/** The same three accounts the website links to, as pine circles (PNG,
+ * since email can't draw the site's SVG icons). */
+const SOCIAL = [
+  { name: 'Instagram', href: 'https://www.instagram.com/gardenwise.io/', icon: 'https://gardenwise.io/img/email/social-ig.png' },
+  { name: 'Facebook', href: 'https://www.facebook.com/gardenwise.io', icon: 'https://gardenwise.io/img/email/social-fb.png' },
+  { name: 'TikTok', href: 'https://www.tiktok.com/@gardenwise.io', icon: 'https://gardenwise.io/img/email/social-tt.png' },
+];
+
+/** The same, for the plain-text version of each email. */
+const SOCIAL_TEXT = 'Follow along @gardenwise.io on Instagram, Facebook and TikTok.';
+
+/** Social buttons at the foot of every email. */
+function socialRow(): string {
+  const icons = SOCIAL.map(
+    (s) =>
+      `<td style="padding:0 8px;"><a href="${s.href}" style="text-decoration:none;"><img src="${s.icon}" width="32" height="32" alt="${s.name}" style="display:block;border:0;width:32px;height:32px;font-family:${SANS};font-size:12px;color:${C.pine};"></a></td>`,
+  ).join('');
+  return `<tr><td align="center" style="padding:8px 8px 12px;">
+<div style="font-family:${SANS};font-size:13px;line-height:20px;color:${C.soft};padding-bottom:12px;">Follow along @gardenwise.io</div>
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>${icons}</tr></table></td></tr>`;
+}
+
 function footer(lines: string[]): string {
-  if (lines.length === 0) return '';
-  return `<tr><td style="padding:8px 8px 24px;font-family:${SANS};font-size:13px;line-height:20px;color:${C.soft};text-align:center;">${lines.join('<br>')}</td></tr>`;
+  const fine = lines.length
+    ? `<tr><td style="padding:8px 8px 24px;font-family:${SANS};font-size:13px;line-height:20px;color:${C.soft};text-align:center;">${lines.join('<br>')}</td></tr>`
+    : `<tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>`;
+  return socialRow() + fine;
 }
 
 function button(label: string, href: string): string {
@@ -128,7 +152,7 @@ ${button(cta, confirmUrl)}
       intro,
     },
   );
-  const text = `Welcome to GardenWise. Glad you're here.\n\n${intro}\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nConfirm here: ${confirmUrl}\n\nDidn't ask for this? Just ignore it and you won't hear from us.`;
+  const text = `Welcome to GardenWise. Glad you're here.\n\n${intro}\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nConfirm here: ${confirmUrl}\n\nDidn't ask for this? Just ignore it and you won't hear from us.\n\n${SOCIAL_TEXT}`;
   return { subject, html, text };
 }
 
@@ -151,7 +175,7 @@ ${button('Open my garden', 'https://gardenwise.io/open/')}
     true,
     { eyebrow: 'Welcome to GardenWise', title: "Glad you're here", intro },
   );
-  const text = `Welcome to GardenWise. Glad you're here.\n\n${intro}\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\nNot your thing? Unsubscribe anytime: ${unsubscribeUrl}`;
+  const text = `Welcome to GardenWise. Glad you're here.\n\n${intro}\n\nPlus a Sunday supper: a cozy recipe to cook that evening.\n\n${SOCIAL_TEXT}\n\nNot your thing? Unsubscribe anytime: ${unsubscribeUrl}`;
   return { subject, html, text };
 }
 
@@ -217,7 +241,52 @@ export function calendarEmail(printUrl: string, place: string, events: CalendarE
     `Print my calendar: ${printUrl}`,
     `Want a tap on the shoulder? Get GardenWise free: ${OPEN_URL}`,
     "You're on the list! Expect a friendly heads-up before your first seeds go in, and a short garden note on Sunday mornings.",
+    SOCIAL_TEXT,
     `Not your thing? Unsubscribe anytime: ${unsubscribeUrl}`,
+  ].join('\n\n');
+  return { subject, html, text };
+}
+
+export interface CalendarPageInput {
+  place: string;
+  /** The calendar ready to print and the App Store, each
+   * through the worker's click counter. */
+  printUrl: string;
+  appUrl: string;
+  /** 1x1 open-counting image, or '' */
+  openPixel: string;
+  unsubscribeUrl: string;
+  year: number;
+}
+
+/** gardenwise.io/calendar (the ad landing page): short and warm, signed by
+ * Darina, with the PDF attached (added by the sender) and a link for anyone
+ * who won't open attachments. */
+export function calendarPageEmail(i: CalendarPageInput): { subject: string; html: string; text: string } {
+  const subject = `Your ${i.year} planting calendar \u{1F331}`;
+  const where = i.place ? ` for the ${i.place} area` : '';
+  const p = (t: string, extra = '') => `<tr><td style="padding:0 4px 16px;font-family:${SANS};font-size:17px;line-height:26px;color:${C.ink};${extra}">${t}</td></tr>`;
+  const link = (label: string, href: string) => `<a href="${esc(href)}" style="color:${C.pine};font-weight:700;">${esc(label)}</a>`;
+  const html = shell(
+    `Every date${where} to start seeds, sow and plant out. The PDF is attached.`,
+    p(`Hi! Here's your ${i.year} planting calendar${esc(where)}. It's attached as a PDF, ready to print and stick on the fridge.`) +
+      `<tr><td style="padding:4px 0 20px;">${button('Print my calendar', i.printUrl)}</td></tr>` +
+      p(`Want a nudge on your phone the morning each date comes up, plus watering reminders? ${link('Get GardenWise free on the App Store', i.appUrl)}.`) +
+      p('Happy planting,<br>Darina', `font-family:${SERIF};font-size:20px;line-height:28px;`) +
+      footer([
+        "You're on the GardenWise list: a short garden note on Sunday mornings, and a heads-up before your first seeds go in.",
+        `Not your thing? <a href="${esc(i.unsubscribeUrl)}" style="color:${C.soft};">Unsubscribe anytime</a>.`,
+      ]) +
+      (i.openPixel ? `<tr><td><img src="${esc(i.openPixel)}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px;"></td></tr>` : ''),
+  );
+  const text = [
+    `Hi! Here's your ${i.year} planting calendar${where}. It's attached as a PDF, ready to print and stick on the fridge.`,
+    `Print my calendar: ${i.printUrl}`,
+    `Want a nudge on your phone the morning each date comes up, plus watering reminders? Get GardenWise free: ${i.appUrl}`,
+    'Happy planting,\nDarina',
+    "You're on the GardenWise list: a short garden note on Sunday mornings, and a heads-up before your first seeds go in.",
+    SOCIAL_TEXT,
+    `Not your thing? Unsubscribe anytime: ${i.unsubscribeUrl}`,
   ].join('\n\n');
   return { subject, html, text };
 }
@@ -311,6 +380,7 @@ ${button('Get my free calendar', d.calendarUrl)}</div></td></tr><tr><td style="h
     d.web
       ? `The secret to sticking with it: paper lives on the fridge, your phone lives in your pocket. GardenWise taps you on the shoulder the morning each date comes up, tells you when to water from your forecast, and lets you know when things are ready to pick. Get it free on iPhone, and tap Allow when it asks about notifications: ${OPEN_URL}`
       : `The secret to sticking with it: make sure your GardenWise reminders are on. On your iPhone, open Settings, tap GardenWise, then Notifications, and turn on Allow Notifications. ${OPEN_URL}`,
+    SOCIAL_TEXT,
     `Unsubscribe: ${d.unsubscribeUrl}`,
   ].filter(Boolean).join('\n\n');
   return { subject, html, text };
@@ -457,7 +527,7 @@ ${jobs}${extra}`);
       `Keeping it fresh: ${r.keep}`,
     );
   }
-  textParts.push('', `Unsubscribe: ${d.unsubscribeUrl}`);
+  textParts.push('', SOCIAL_TEXT, '', `Unsubscribe: ${d.unsubscribeUrl}`);
   return { subject, html, text: textParts.filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n') };
 }
 
@@ -581,6 +651,7 @@ export function seedStartEmail(d: SeedStartInput): { subject: string; html: stri
     'How it goes:',
     ...SEED_STEPS.map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
     `Open GardenWise for your dates and the full guide: ${OPEN_SEED_URL}`,
+    SOCIAL_TEXT,
     `Unsubscribe: ${d.unsubscribeUrl}`,
   ]
     .filter(Boolean)
@@ -635,6 +706,7 @@ export function soilEmail(d: SoilInput): { subject: string; html: string; text: 
     `See the ones we'd pick: ${SOIL_PICKS_URL}`,
     `Want the longer version? ${SOIL_ARTICLE_URL}`,
     `Open GardenWise for your dates and the full guide: ${OPEN_SOIL_URL}`,
+    SOCIAL_TEXT,
     `Unsubscribe: ${d.unsubscribeUrl}`,
   ].join('\n\n');
   return { subject, html, text };

@@ -1,7 +1,7 @@
 // outreach.ts
-// The weekly press and blogger outreach agent. Monday 9 AM (California),
-// an hour after the Monday report, from Jan 4 2027 (the holidays are a bad
-// time to pitch):
+// The press and blogger outreach agent. Monday and Thursday 9 AM
+// (California), from Jan 4 2027 (the holidays are a bad time to pitch).
+// Monday runs an hour after the Monday report. Each run:
 //
 //  1. Takes the next few targets from the outreach list (seeded from the
 //     founder's pitch list, highest priority first).
@@ -28,7 +28,10 @@ export interface OutreachEnv extends Env, GmailEnv {
 
 const MODEL = 'claude-opus-5-5';
 const START_DATE = '2027-01-04';
-const PER_WEEK = 5;
+// Pitches drafted per run, and new targets looked for per run, kept equal so
+// the list doesn't run dry (raised from 5 a week to 10 twice a week, 2026-12-17).
+const PER_RUN = 10;
+const RUN_DAYS = ['Mon', 'Thu'];
 const FOLLOW_UP_DAYS = 7;
 const APP_STORE = 'https://apps.apple.com/app/apple-store/id6817450373?pt=129534282&ct=press&mt=8';
 
@@ -42,7 +45,7 @@ interface Target {
 
 // ------------------------------------------------------------------ the pitch
 
-const ABOUT = `GardenWise is a free iPhone app (founder: Darina, Sonoma County, California) that helps beginners grow their own food. Instead of a zone map, it uses ten years of daily temperature records at your exact address to find your frost dates, then tells you when to start seeds, plant, water and feed each crop. Watering skips itself after rain. Built-in seed starting and soil guides, a Sunday garden email with a supper recipe, and recipes for what's ready to pick. Plain words, one clear next step, made for people who have never grown anything. Free for up to 4 crops with every feature; Pro is $2.99/month for a bigger garden. Free Pro access is offered to writers. 150+ city planting calendars at gardenwise.io/planting-calendar. A data hook: Asheville, NC and Greenville, SC are 52 miles apart, but their last spring frost is almost four weeks apart (April 22 vs March 27). Founder story: her grandparents in Ukraine grew nearly everything they ate, and she wanted growing food to feel that natural for people starting from scratch.
+const ABOUT = `GardenWise is a free iPhone app (founder: Darina, Sonoma County, California) that helps beginners grow their own food. Instead of a zone map, it uses ten years of daily temperature records at your exact address to find your frost dates, then tells you when to start seeds, plant, water and feed each crop. Watering skips itself after rain. Built-in seed starting and soil guides, a Sunday garden email with a supper recipe, and recipes for what's ready to pick. Plain words, one clear next step, made for people who have never grown anything. Free for up to 4 crops with every feature; Pro is $39.99 a year (or $5.99 a month) for a bigger garden. Free Pro access is offered to writers. 150+ city planting calendars at gardenwise.io/planting-calendar. A data hook: Asheville, NC and Greenville, SC are 52 miles apart, but their last spring frost is almost four weeks apart (April 22 vs March 27). Founder story: her grandparents in Ukraine grew nearly everything they ate, and she wanted growing food to feel that natural for people starting from scratch.
 App Store link: ${APP_STORE}
 Website: https://gardenwise.io`;
 
@@ -94,7 +97,7 @@ GardenWise is a free iPhone app for beginner food gardeners:
 - Watering that skips itself after rain, and feeding reminders for each crop
 - Built-in guides for starting seeds and building healthy soil
 
-It's free for up to 4 crops with every feature included, and Pro is $2.99/month for a bigger garden. I'd be glad to send free Pro access.
+It's free for up to 4 crops with every feature included, and Pro is $39.99 a year (or $5.99 a month) for a bigger garden. I'd be glad to send free Pro access.
 
 App Store: [app link]
 
@@ -255,16 +258,16 @@ async function discover(env: OutreachEnv, known: string[]): Promise<number> {
     `About the app:
 ${ABOUT}
 
-Find up to 3 NEW outreach targets for a free beginner food-gardening iPhone app: "best gardening apps" or "best garden planner apps" articles updated in the last 18 months, or beginner vegetable gardening newsletters, blogs or podcasts with a real audience. US audience preferred. Skip anything already on this list:
+Find up to ${PER_RUN} NEW outreach targets for a free beginner food-gardening iPhone app: "best gardening apps" or "best garden planner apps" articles updated in the last 18 months, or beginner vegetable gardening newsletters, blogs or podcasts with a real audience. US audience preferred. Skip anything already on this list:
 ${known.join('\n')}
 
 Only include targets you actually found and whose link you saw.`,
     DISCOVER_SCHEMA,
-    5,
+    8,
   );
   let added = 0;
   const now = new Date().toISOString();
-  for (const t of res.targets.slice(0, 3)) {
+  for (const t of res.targets.slice(0, PER_RUN)) {
     const id = t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
     const r = await env.DB.prepare(
       `INSERT OR IGNORE INTO outreach (id, priority, name, kind, why, pitch, link, added_by, created_at) VALUES (?, 2, ?, ?, ?, ?, ?, 'agent', ?)`,
@@ -328,19 +331,19 @@ ${buttons}
 }
 
 function outreachEmail(env: OutreachEnv, drafts: Target[], followUps: Target[], waiting: Target[], added: number, errors: string[], replies = 0) {
-  const subject = drafts.length ? `${drafts.length} pitches ready to send` : 'Your outreach this week';
+  const subject = drafts.length ? `${drafts.length} pitches ready to send` : 'Your outreach update';
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet"></head>
 <body style="margin:0;background:${C.page};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;"><tr><td style="background:${C.card};border-radius:18px;padding:28px 28px 16px;">
-<div style="font-family:${SANS};font-size:17px;line-height:25px;color:${C.ink};">${drafts.length ? `Here are this week's pitches, researched and written. Read each one and change anything that doesn't sound like you. Tuesday to Thursday morning is the best time to send.` : `No new pitches this week.`}</div>
+<div style="font-family:${SANS};font-size:17px;line-height:25px;color:${C.ink};">${drafts.length ? `Here are today's pitches, researched and written. Read each one and change anything that doesn't sound like you. Weekday mornings are the best time to send.` : `No new pitches today.`}</div>
 <div style="font-family:${SANS};font-size:13px;line-height:19px;color:${C.soft};padding:8px 0 4px;">${env.GMAIL_OAUTH ? `"Approve and send" opens the pitch to edit if you like, then sends it from hello@gardenwise.io through your Gmail. Nothing goes out until you press Send.` : `In Gmail, check the From line says hello@gardenwise.io before sending. Tap "I sent it" afterwards so the follow-up comes next week.`}</div>
 ${drafts.map((t) => pitchCard(env, t)).join('')}
 ${followUps.length ? `<div style="font-family:${SERIF};font-size:20px;color:${C.pine};padding:20px 0 0;border-top:1px solid ${C.line};">Follow-ups</div><div style="font-family:${SANS};font-size:13px;color:${C.soft};">Reply to your first email with these, so they land in the same thread.</div>${followUps.map((t) => pitchCard(env, t, true)).join('')}` : ''}
 ${waiting.length ? `<div style="font-family:${SANS};font-size:14px;line-height:21px;color:${C.ink};padding:16px 0 4px;border-top:1px solid ${C.line};"><b>Still to send from earlier weeks:</b> ${waiting.map((t) => (t.contact_email && t.subject && t.body ? `<a href="${esc(env.GMAIL_OAUTH ? reviewUrl(env, t.token!, 'pitch') : gmailUrl(t.contact_email, t.subject, t.body))}" style="color:${C.pine};">${esc(t.name)}</a>` : esc(t.name))).join(', ')}</div>` : ''}
-<div style="font-family:${SANS};font-size:12px;color:${C.soft};padding:16px 0 8px;">${replies ? `${replies} ${replies === 1 ? 'writer' : 'writers'} replied since last week (check your inbox). ` : ''}${added ? `${added} new ${added === 1 ? 'target' : 'targets'} found and added to the list. ` : ''}${errors.length ? `Couldn't finish: ${esc(errors.join('; '))}.` : ''}</div>
+<div style="font-family:${SANS};font-size:12px;color:${C.soft};padding:16px 0 8px;">${replies ? `${replies} ${replies === 1 ? 'writer' : 'writers'} replied since the last batch (check your inbox). ` : ''}${added ? `${added} new ${added === 1 ? 'target' : 'targets'} found and added to the list. ` : ''}${errors.length ? `Couldn't finish: ${esc(errors.join('; '))}.` : ''}</div>
 </td></tr></table></td></tr></table></body></html>`;
   const text = [
-    drafts.length ? `This week's pitches. Send each from hello@gardenwise.io.` : 'No new pitches this week.',
+    drafts.length ? `Today's pitches. Send each from hello@gardenwise.io.` : 'No new pitches today.',
     ...drafts.map((t) => `\n--- ${t.name}\nTo: ${t.contact_name ?? ''} ${t.contact_email ?? t.contact_url ?? '(no contact found)'}\nSubject: ${t.subject}\n\n${t.body}\n\nI sent it: ${markUrl(env, t.token!, 'sent')}`),
     ...followUps.map((t) => `\n--- Follow-up: ${t.name}\n${t.followup_body}\n\nSent: ${markUrl(env, t.token!, 'followed')}`),
   ].join('\n');
@@ -371,7 +374,7 @@ export async function runOutreach(
   try { added = await discover(env, all.map((t) => `${t.name} (${t.link ?? ''})`)); }
   catch (e) { errors.push(`finding new targets (${(e as Error).message})`); }
 
-  const todo = ((await env.DB.prepare(`SELECT * FROM outreach WHERE status = 'todo' ORDER BY priority, created_at LIMIT ?`).bind(PER_WEEK).all<Target>()).results ?? []);
+  const todo = ((await env.DB.prepare(`SELECT * FROM outreach WHERE status = 'todo' ORDER BY priority, created_at LIMIT ?`).bind(PER_RUN).all<Target>()).results ?? []);
   const results = await Promise.allSettled(todo.map((t) => draftTarget(env, t)));
   const drafts: Target[] = [];
   results.forEach((r, i) => {
@@ -418,7 +421,7 @@ const laDate = () => laParts().date;
 
 export async function maybeRunOutreach(env: OutreachEnv, send: (to: string, mail: { subject: string; html: string; text: string }) => Promise<void>): Promise<void> {
   const p = laParts();
-  if (p.weekday !== 'Mon' || p.hour !== 9 || p.date < START_DATE) return;
+  if (!RUN_DAYS.includes(p.weekday) || p.hour !== 9 || p.date < START_DATE) return;
   if (await env.DB.prepare('SELECT 1 FROM outreach_runs WHERE week = ?').bind(p.date).first()) return;
   await runOutreach(env, send, true);
 }
