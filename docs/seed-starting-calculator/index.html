@@ -63,6 +63,21 @@
   <div id="calc-result" hidden>
     <p class="calc-where" id="calc-where"></p>
     <div class="calc-next" id="calc-next"></div>
+      <form class="calc-gate" id="calc-gate" novalidate hidden>
+        <h3>Get your free printable calendar</h3>
+        <p>It's free, no strings attached! Unsubscribe anytime.</p>
+        <label class="sr-only" for="calc-gate-email">Email address</label>
+        <div class="calc-row">
+          <input id="calc-gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button type="submit">Email me my calendar</button>
+        </div>
+        <p class="calc-status" id="calc-gate-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="calc-gate calc-free" id="calc-free" hidden>
+        <h3>Your free printable calendar</h3>
+        <p>Every date below on one page, with boxes to tick as you go. Nothing to sign up for.</p>
+        <div class="calc-row"><a class="calc-print-btn" id="calc-free-btn" href="#">Print my calendar</a></div>
+      </div>
     <div id="calc-dates">
       <h2>Your seed-starting dates</h2>
       <div class="table-wrap">
@@ -74,16 +89,6 @@
       <h3>Sow these straight outside</h3>
       <p id="calc-outside"></p>
       <p class="table-note">Dates are targets, not deadlines. A week either way is fine.</p>
-      <form class="calc-gate" id="calc-gate" novalidate hidden>
-        <h3>Get your free printable calendar</h3>
-        <p>It's free, no strings attached! Unsubscribe anytime.</p>
-        <label class="sr-only" for="calc-gate-email">Email address</label>
-        <div class="calc-row">
-          <input id="calc-gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-          <button type="submit">Email me my calendar</button>
-        </div>
-        <p class="calc-status" id="calc-gate-status" role="status" aria-live="polite"></p>
-      </form>
     </div>
 
 
@@ -122,6 +127,7 @@
   .calc-row input:focus { outline: 2px solid var(--pine); outline-offset: 1px; }
   .calc-row button { font: inherit; font-weight: 700; font-size: 16px; padding: 14px 22px; border: 0; border-radius: 999px; background: var(--pine); color: #fff; cursor: pointer; white-space: nowrap; }
   .calc-row button:disabled { opacity: 0.6; cursor: default; }
+  .calc-print-btn { display: block; text-align: center; flex: 1; font-weight: 700; font-size: 16px; padding: 14px 26px; border-radius: 999px; background: var(--pine); color: #fff !important; text-decoration: none; }
   .calc-locate { margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--pine); text-decoration: underline; cursor: pointer; }
   article.post-body .calc-status { margin: 8px 0 0; min-height: 1.4em; font-size: 15px; color: var(--ink-soft); }
   article.post-body .calc-where { font-size: 16px; color: var(--ink-soft); margin: 0 0 16px; }
@@ -134,7 +140,7 @@
   .calc-remind.done .calc-row { display: none; }
   .calc-links { margin: 0 0 24px; }
   @media (max-width: 520px) { .calc-row { flex-direction: column; } }
-  .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 16px 0 0; }
+  .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 0 0 24px; }
   .calc-gate h3, article.post-body .calc-gate h3 { margin-top: 0; }
   .calc-gate .calc-status:empty { display: none; }
   .calc-gate.done > :not(.calc-status) { display: none; }
@@ -221,11 +227,12 @@
     if (!c[8]) {
       $('calc-where').textContent = '';
       $('calc-next').innerHTML = '<span>Frost is rare here</span><strong>No frost date to count from</strong><p>Frost hardly ever comes ' + esc(near) + ', so planting there follows the seasons instead of a frost date: cool crops like lettuce and broccoli in fall and winter, tomatoes and peppers from late winter into spring. GardenWise plans this for your exact spot.</p>';
-      $('calc-dates').hidden = true; $('calc-gate').hidden = true;
+      $('calc-dates').hidden = true; $('calc-gate').hidden = true; $('calc-free').hidden = true;
       $('calc-links').innerHTML = '';
       return;
     }
-    $('calc-dates').hidden = false; $('calc-gate').hidden = false;
+    $('calc-dates').hidden = false; $('calc-gate').hidden = freePrint; $('calc-free').hidden = !freePrint;
+    $('calc-free-btn').href = '/seed-starting-calculator/?ll=' + c[3] + ',' + c[4] + '&cal=1&print=1';
     $('calc-where').innerHTML = 'Dates for ' + esc(where) + '. Last spring frost around <strong>' + FULL[md(c[5]).getMonth()] + ' ' + md(c[5]).getDate() + '</strong>.';
     var indoor = c[8].filter(function (r) { return r[2]; }).sort(function (a, b) { return a[2] < b[2] ? -1 : 1; });
     var outside = c[8].filter(function (r) { return !r[2]; }).sort(function (a, b) { return a[3] < b[3] ? -1 : 1; });
@@ -242,7 +249,7 @@
     var links = [];
     $('calc-links').innerHTML = links.join('<br>');
     $('calc-gate').classList.remove('done'); $('calc-gate-status').textContent = '';
-    try { history.replaceState(null, '', zip ? '?zip=' + zip : location.pathname); localStorage.setItem('gw-zip', zip || ''); } catch (e) {}
+    try { history.replaceState(null, '', (zip ? '?zip=' + zip : location.pathname) + (freePrint ? (zip ? '&' : '?') + 'get=print' : '')); localStorage.setItem('gw-zip', zip || ''); } catch (e) {}
     // Only after a lookup they just asked for; a shared link opens at the top.
     if (scroll) $('calc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -361,7 +368,13 @@
       status.textContent = 'Sent! Check your inbox \ud83c\udf31';
     }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
-  $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
+  // ?get=print (from ads): no email box, just a Print button under the
+  // dates, so the calendar is truly free. Its footer carries the QR code.
+  function toFree() {
+    if (!current || !current.c[8]) return;
+    setTimeout(function () { $('calc-free').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
+  }
+  $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true, freePrint ? toFree : null); });
   $('calc-locate').addEventListener('click', function () {
     var status = $('calc-status');
     if (!navigator.geolocation) { status.textContent = 'Your browser can\u2019t share a location. Enter your ZIP code instead.'; return; }
@@ -375,6 +388,7 @@
   });
   var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
   var fromEmail = q.get('cal') === '1';
+  var freePrint = q.get('get') === 'print';
   var ll = /^(-?\d+(\.\d+)?),(-?\d+(\.\d+)?)$/.exec(q.get('ll') || '');
   if (ll) {
     // From an email: the nearest city to the garden's spot.
@@ -388,7 +402,7 @@
     var wantCal = q.get('get') === 'calendar';
     if (/^\d{5}$/.test(start)) {
       $('calc-zip').value = start;
-      lookup(start, false, wantCal ? function () {
+      lookup(start, false, freePrint ? toFree : wantCal ? function () {
         if (!current || !current.c[8]) return;
         openGate();
         setTimeout(function () { $('calc-gate').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('calc-gate-email').focus({ preventScroll: true }); }, 300);
