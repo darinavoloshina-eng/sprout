@@ -5,3 +5,6 @@ ios/
 android/
 *.log
 .DS_Store
+
+# Wrangler's local dev cache
+.wrangler/

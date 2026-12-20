@@ -45,7 +45,7 @@ Nothing here is changed in the app yet. Mark up anything you'd like different.
 | Where | Now | Proposed |
 |---|---|---|
 | Reminders toggle | Task reminders | **Garden reminders** (same subtitle as setup) |
-| Pro banner subtitle | All crops, season view, year-over-year · then $2.99/mo | **Every crop and grow-more tips · then $2.99/mo** |
+| Pro banner subtitle | All crops, season view, year-over-year · 14 days free | **Every crop and grow-more tips · 14 days free** |
 | Pro alerts row | Stage & harvest alerts · *Feed, prune, and pick reminders* | **Grow-more tips** · *When to feed, prune, and pick for a bigger harvest* |
 | Version line (bug) | GardenWise 0.1.0 · your garden data is never sold | **GardenWise 1.0** · your garden data is never sold (read from the real app version) |
 
