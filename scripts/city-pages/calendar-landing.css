@@ -1,0 +1,97 @@
+  /* gardenwise.io/calendar: phone first, everything that matters above the
+     fold. Same look as the January "get organized" email: a deep green band,
+     mustard eyebrow and button, bright produce tiles. */
+  body.lp { margin: 0; background: #F6EBDD; color: #2A1810; font-family: 'DM Sans', system-ui, sans-serif; }
+  .lp-in { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); box-sizing: border-box; }
+  .lp-band { background: #1D6B57; color: #FFF8EF; padding-block: 14px 20px; }
+  .lp-logo { display: inline-flex; align-items: center; gap: 8px; font-family: 'DM Serif Display', Georgia, serif; font-size: 21px; color: #FFF8EF; text-decoration: none; }
+  .lp-logo img { width: 32px; height: 32px; border-radius: 8px; }
+  .lp-grid { display: grid; gap: 14px; margin-top: 12px; }
+  .lp-top { display: flex; align-items: center; gap: 14px; }
+  .lp-titles { flex: 1; min-width: 0; }
+  .lp-eyebrow { font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #F1B13B; margin-bottom: 6px; }
+  .lp-band h1, .lp-done-head h2 { margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 29px; line-height: 1.1; color: #FFF8EF; text-wrap: balance; }
+  .lp-band h1 em { font-style: normal; color: #F1B13B; }
+  .lp-photo { flex: none; width: 30%; max-width: 124px; }
+  .lp-photo { position: relative; z-index: 0; }
+  .lp-photo::before { content: ""; position: absolute; inset: 0; transform: translate(8px, 8px); background: #F1B13B; z-index: -1; border-radius: 10px; }
+  .lp-photo img { position: relative; display: block; width: 100%; height: auto; border-radius: 10px; }
+  .lp-sticker { display: none; }
+  .lp-card { background: #FFF8EF; color: #2A1810; border-radius: 20px; padding: 18px; display: grid; gap: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18); }
+  .lp-card label { font-weight: 700; font-size: 15px; }
+  .lp-card input { font: inherit; font-size: 17px; padding: 13px 14px; border: 1.5px solid #D9C6B1; border-radius: 12px; background: #fff; color: #2A1810; width: 100%; box-sizing: border-box; }
+  .lp-card input:focus { outline: 2px solid #1D6B57; outline-offset: 1px; border-color: #1D6B57; }
+  .lp-card button { font-family: 'DM Sans', system-ui, sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.005em; line-height: 1.2; margin-top: 6px; padding: 16px 22px; border: 0; border-radius: 999px; background: #1D6B57; color: #FFF8EF; cursor: pointer; }
+  .lp-card button:hover { background: #17594A; }
+  .lp-card button:disabled { opacity: 0.6; cursor: default; }
+  .lp-hint { margin: -2px 0 2px; font-size: 14px; color: #1D6B57; font-weight: 700; }
+  .lp-hint:empty { display: none; }
+  .lp-small { margin: 0; text-align: center; font-size: 13px; color: #6B5446; }
+  .lp-status { margin: 0; text-align: center; font-size: 15px; color: #2A1810; }
+  .lp-status:empty { display: none; }
+
+  /* Below the fold: a little color, like the email. */
+  .lp-below { padding-block: 20px 8px; display: grid; gap: 16px; }
+  .lp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .lp-tiles figure { margin: 0; border-radius: 16px; padding: 7px 7px 10px; }
+  .lp-tiles .arch { aspect-ratio: 1 / 1; border-radius: 999px 999px 8px 8px; overflow: hidden; }
+  .lp-tiles img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lp-tiles figcaption { font-family: 'DM Serif Display', Georgia, serif; font-size: 15px; margin-top: 6px; padding-left: 3px; }
+  .t-pine { background: #1D6B57; color: #FFF8EF; } .t-mustard { background: #F1B13B; } .t-blush { background: #F3C9B5; } .t-pea { background: #BFD67E; }
+  .lp-gift { background: #F1B13B; border-radius: 20px; padding: 24px 20px; text-align: center; }
+  .lp-pill { display: inline-block; background: #2A1810; color: #F1B13B; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 999px; padding: 6px 13px; }
+  .lp-gift h2 { margin: 0 0 8px; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 27px; line-height: 1.15; }
+  .lp-gift p { margin: 0 auto; max-width: 34em; font-size: 16px; line-height: 1.5; }
+
+  .lp-app { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: #1D6B57; color: #FFF8EF; border-radius: 20px; padding: 20px; }
+  .lp-app[hidden] { display: none; }
+  .lp-app-text { flex: 1; min-width: 200px; }
+  .lp-app strong { display: block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; color: #fff; }
+  .lp-app p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: #D3E8DE; }
+  .lp-app a img { display: block; height: 48px; }
+  .lp-foot { text-align: center; padding: 16px 16px 28px; font-size: 13px; }
+  .lp-foot a { color: #6B5446; }
+
+  @media (min-width: 820px) {
+    .lp-band { padding-block: 24px 56px; }
+    .lp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); column-gap: 64px; align-items: start; margin-top: 32px; }
+    .lp-top { display: contents; }
+    .lp-titles { grid-column: 1; }
+    .lp-eyebrow { font-size: 14px; }
+    .lp-band h1 { font-size: 54px; line-height: 1.05; }
+    .lp-photo { grid-column: 2; grid-row: 1 / span 2; width: calc(100% - 22px); max-width: none; }
+    .lp-photo::before { transform: translate(22px, 22px); border-radius: 20px; }
+    .lp-photo img { border-radius: 20px; }
+    .lp-sticker { display: grid; place-items: center; position: absolute; z-index: 1; top: -26px; left: -30px; width: 118px; height: 118px; border-radius: 50%; background: #F3C9B5; color: #2A1810; font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; line-height: 1.05; text-align: center; transform: rotate(-10deg); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22); }
+    .lp-card { grid-column: 1; max-width: 480px; padding: 26px; margin-top: 12px; }
+    .lp-below { padding-block: 40px 16px; gap: 20px; }
+    .lp-tiles { gap: 16px; }
+    .lp-tiles figcaption { font-size: 20px; }
+    .lp-gift { padding: 36px 28px; }
+    .lp-gift h2 { font-size: 36px; }
+  }
+
+  /* After signing up: the calendar right here, then what to do with it. */
+  .lp-done-head, .lp-after { display: none; }
+  body.done #lp-form { display: none; }
+  body.done .lp-done-head, body.done .lp-after { display: block; }
+  .lp-done-head { background: #1D6B57; padding-block: 24px 64px; text-align: center; margin-bottom: -40px; }
+  .lp-done-head p { margin: 8px 0 0; color: #D3E8DE; font-size: 16px; }
+  body.done #calc-print { position: relative; display: flex; box-sizing: border-box; width: calc(100% - 32px); max-width: 8.5in; min-height: 11in; margin: 0 auto 20px; padding: 0.5in; background: #fff; box-shadow: 0 10px 30px rgba(42, 24, 16, 0.18); }
+  .lp-after { max-width: 8.5in; margin: 0 auto; padding: 0 16px 24px; box-sizing: border-box; }
+  .lp-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .lp-btn { font: inherit; font-weight: 700; font-size: 16px; padding: 14px 22px; border-radius: 999px; border: 2px solid #F1B13B; background: #F1B13B; color: #2A1810; text-decoration: none; cursor: pointer; text-align: center; }
+  .lp-btn.alt { background: transparent; border-color: #1D6B57; color: #1D6B57; }
+  @media (max-width: 640px) {
+    body.done #calc-print { width: 100%; min-height: 0; padding: 20px 16px; }
+    body.done .pc-grid { flex-direction: column; gap: 0; align-items: stretch; }
+    body.done .pc-cont h2 { display: none; }
+    body.done .pc-col:first-child .pc-month:last-child { margin-bottom: 0; }
+    body.done .pc-head { flex-direction: column-reverse; align-items: flex-start; }
+    body.done .pc-qr { display: none; }
+    .lp-btn { flex: 1 1 100%; }
+    .lp-tiles figcaption { font-size: 13px; }
+  }
+  @media print {
+    body.done #calc-print { box-sizing: border-box; width: auto; height: 10.9in; min-height: 0; max-width: none; margin: 0; padding: 0.5in; box-shadow: none; border-radius: 0; }
+  }

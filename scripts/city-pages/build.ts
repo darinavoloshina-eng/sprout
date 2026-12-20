@@ -513,6 +513,21 @@ function buildCalculator(): void {
   <div id="calc-result" hidden>
     <p class="calc-where" id="calc-where"></p>
     <div class="calc-next" id="calc-next"></div>
+      <form class="calc-gate" id="calc-gate" novalidate hidden>
+        <h3>Get your free printable calendar</h3>
+        <p>It's free, no strings attached! Unsubscribe anytime.</p>
+        <label class="sr-only" for="calc-gate-email">Email address</label>
+        <div class="calc-row">
+          <input id="calc-gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button type="submit">Email me my calendar</button>
+        </div>
+        <p class="calc-status" id="calc-gate-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="calc-gate calc-free" id="calc-free" hidden>
+        <h3>Your free printable calendar</h3>
+        <p>Every date below on one page, with boxes to tick as you go. Nothing to sign up for.</p>
+        <div class="calc-row"><a class="calc-print-btn" id="calc-free-btn" href="#">Print my calendar</a></div>
+      </div>
     <div id="calc-dates">
       <h2>Your seed-starting dates</h2>
       <div class="table-wrap">
@@ -524,16 +539,6 @@ function buildCalculator(): void {
       <h3>Sow these straight outside</h3>
       <p id="calc-outside"></p>
       <p class="table-note">Dates are targets, not deadlines. A week either way is fine.</p>
-      <form class="calc-gate" id="calc-gate" novalidate hidden>
-        <h3>Get your free printable calendar</h3>
-        <p>It's free, no strings attached! Unsubscribe anytime.</p>
-        <label class="sr-only" for="calc-gate-email">Email address</label>
-        <div class="calc-row">
-          <input id="calc-gate-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-          <button type="submit">Email me my calendar</button>
-        </div>
-        <p class="calc-status" id="calc-gate-status" role="status" aria-live="polite"></p>
-      </form>
     </div>
 
 
@@ -558,6 +563,7 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
   .calc-row input:focus { outline: 2px solid var(--pine); outline-offset: 1px; }
   .calc-row button { font: inherit; font-weight: 700; font-size: 16px; padding: 14px 22px; border: 0; border-radius: 999px; background: var(--pine); color: #fff; cursor: pointer; white-space: nowrap; }
   .calc-row button:disabled { opacity: 0.6; cursor: default; }
+  .calc-print-btn { display: block; text-align: center; flex: 1; font-weight: 700; font-size: 16px; padding: 14px 26px; border-radius: 999px; background: var(--pine); color: #fff !important; text-decoration: none; }
   .calc-locate { margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--pine); text-decoration: underline; cursor: pointer; }
   article.post-body .calc-status { margin: 8px 0 0; min-height: 1.4em; font-size: 15px; color: var(--ink-soft); }
   article.post-body .calc-where { font-size: 16px; color: var(--ink-soft); margin: 0 0 16px; }
@@ -570,7 +576,7 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
   .calc-remind.done .calc-row { display: none; }
   .calc-links { margin: 0 0 24px; }
   @media (max-width: 520px) { .calc-row { flex-direction: column; } }
-  .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 16px 0 0; }
+  .calc-gate { background: var(--card); border: 2px solid var(--pine); border-radius: 20px; padding: 24px; margin: 0 0 24px; }
   .calc-gate h3, article.post-body .calc-gate h3 { margin-top: 0; }
   .calc-gate .calc-status:empty { display: none; }
   .calc-gate.done > :not(.calc-status) { display: none; }
@@ -657,11 +663,12 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
     if (!c[8]) {
       $('calc-where').textContent = '';
       $('calc-next').innerHTML = '<span>Frost is rare here</span><strong>No frost date to count from</strong><p>Frost hardly ever comes ' + esc(near) + ', so planting there follows the seasons instead of a frost date: cool crops like lettuce and broccoli in fall and winter, tomatoes and peppers from late winter into spring. GardenWise plans this for your exact spot.</p>';
-      $('calc-dates').hidden = true; $('calc-gate').hidden = true;
+      $('calc-dates').hidden = true; $('calc-gate').hidden = true; $('calc-free').hidden = true;
       $('calc-links').innerHTML = '';
       return;
     }
-    $('calc-dates').hidden = false; $('calc-gate').hidden = false;
+    $('calc-dates').hidden = false; $('calc-gate').hidden = freePrint; $('calc-free').hidden = !freePrint;
+    $('calc-free-btn').href = '/seed-starting-calculator/?ll=' + c[3] + ',' + c[4] + '&cal=1&print=1';
     $('calc-where').innerHTML = 'Dates for ' + esc(where) + '. Last spring frost around <strong>' + FULL[md(c[5]).getMonth()] + ' ' + md(c[5]).getDate() + '</strong>.';
     var indoor = c[8].filter(function (r) { return r[2]; }).sort(function (a, b) { return a[2] < b[2] ? -1 : 1; });
     var outside = c[8].filter(function (r) { return !r[2]; }).sort(function (a, b) { return a[3] < b[3] ? -1 : 1; });
@@ -678,7 +685,7 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
     var links = [];
     $('calc-links').innerHTML = links.join('<br>');
     $('calc-gate').classList.remove('done'); $('calc-gate-status').textContent = '';
-    try { history.replaceState(null, '', zip ? '?zip=' + zip : location.pathname); localStorage.setItem('gw-zip', zip || ''); } catch (e) {}
+    try { history.replaceState(null, '', (zip ? '?zip=' + zip : location.pathname) + (freePrint ? (zip ? '&' : '?') + 'get=print' : '')); localStorage.setItem('gw-zip', zip || ''); } catch (e) {}
     // Only after a lookup they just asked for; a shared link opens at the top.
     if (scroll) $('calc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -797,7 +804,13 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
       status.textContent = 'Sent! Check your inbox \\ud83c\\udf31';
     }).catch(function () { btn.disabled = false; status.textContent = 'Something went wrong. Please try again.'; });
   });
-  $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true); });
+  // ?get=print (from ads): no email box, just a Print button under the
+  // dates, so the calendar is truly free. Its footer carries the QR code.
+  function toFree() {
+    if (!current || !current.c[8]) return;
+    setTimeout(function () { $('calc-free').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
+  }
+  $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); lookup($('calc-zip').value.trim(), true, freePrint ? toFree : null); });
   $('calc-locate').addEventListener('click', function () {
     var status = $('calc-status');
     if (!navigator.geolocation) { status.textContent = 'Your browser can\\u2019t share a location. Enter your ZIP code instead.'; return; }
@@ -811,6 +824,7 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
   });
   var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
   var fromEmail = q.get('cal') === '1';
+  var freePrint = q.get('get') === 'print';
   var ll = /^(-?\\d+(\\.\\d+)?),(-?\\d+(\\.\\d+)?)$/.exec(q.get('ll') || '');
   if (ll) {
     // From an email: the nearest city to the garden's spot.
@@ -824,7 +838,7 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
     var wantCal = q.get('get') === 'calendar';
     if (/^\\d{5}$/.test(start)) {
       $('calc-zip').value = start;
-      lookup(start, false, wantCal ? function () {
+      lookup(start, false, freePrint ? toFree : wantCal ? function () {
         if (!current || !current.c[8]) return;
         openGate();
         setTimeout(function () { $('calc-gate').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('calc-gate-email').focus({ preventScroll: true }); }, 300);
@@ -855,4 +869,112 @@ ${faq.map((f) => `  <h3>${f.q}</h3>\n  <p>${f.a}</p>`).join('\n')}
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
   fs.writeFileSync(path.join(CALC_DIR, 'index.html'), tagged(page({ title, desc, url, jsonld, body }), 'calculator'));
+  buildCalendarLanding(body, data as CalRow[]);
+}
+
+// ---------------------------------------------------------------------------
+// gardenwise.io/calendar: the January ad's landing page. One job: ZIP and
+// email in, calendar out. It reuses the calculator's own data, ZIP lookup and
+// printable calendar (cut from the calculator page built above), so the two
+// can't drift apart. Also writes the city list for pdfs.ts, which prints
+// /calendar/pdf/<city>.pdf (attached to the email, and "Save to phone").
+
+
+type CalRow = [string, string, string, number, number, string | null, string | null, string | null, [string, string, string | null, string | null][] | 0];
+
+function buildCalendarLanding(calcBody: string, data: CalRow[]): void {
+  /** Set to the Meta Pixel ID (a number from Events Manager) to load the
+   * pixel on the page and fire "Lead" on every sign-up. Empty: no pixel. */
+  const META_PIXEL_ID = '';
+  const cut = (from: string, to: string) => {
+    const a = calcBody.indexOf(from), b = a < 0 ? -1 : calcBody.indexOf(to, a);
+    if (a < 0 || b < 0) throw new Error(`calendar landing: can't find "${from}" in the calculator page`);
+    return calcBody.slice(a, b);
+  };
+  const sharedJs = cut('  var C = ', '  function show(') + cut('  function calEvents(c)', '  function signup(') + cut('  function renderCal()', '  // The calendar is emailed:');
+  const printCss = cut('  #calc-print { display: none;', '  /* ?print=1') + cut('  @media print {', '</style>');
+  const DIR = path.join(ROOT, 'docs', 'calendar');
+  fs.mkdirSync(DIR, { recursive: true });
+  const withDates = data.filter((c) => c[8] && c[2]);
+  fs.writeFileSync(path.join(__dirname, 'data', 'calendar-cities.json'), JSON.stringify(withDates.map((c) => ({ slug: c[2], lat: c[3], lon: c[4] }))));
+
+  const icon = (HEAD_ASSETS.match(/<link rel="icon" href="([^"]+)"/) ?? [])[1] ?? '';
+  const store = 'https://apps.apple.com/app/apple-store/id6817450373?pt=129534282&mt=8&ct=calendar-page';
+  const pixel = META_PIXEL_ID
+    ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');</script>\n`
+    : '';
+  const appCard = (id = '') => `<div class="lp-app"${id ? ` id="${id}" hidden` : ''}><div class="lp-app-text"><strong>Paper lives on the fridge. Your phone lives in your pocket.</strong><p>GardenWise is the free app that taps you on the shoulder the morning each date comes up, and tells you when to water.</p></div><a class="lp-store" href="${store}"><img src="/img/app-store-badge.svg" alt="Download on the App Store"></a></div>`;
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your ${YEAR} planting calendar, made for your ZIP code | GardenWise</title>
+<meta name="description" content="Every date to start seeds, sow and plant out, worked out for your ZIP code. Free, emailed to you, ready to print.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${SITE}/calendar">
+${HEAD_ASSETS}${pixel}<style>
+${fs.readFileSync(path.join(__dirname, 'calendar-landing.css'), 'utf8')}${printCss}</style>
+</head>
+<body class="lp">
+<main id="lp-form">
+<section class="lp-band">
+  <div class="lp-in">
+  <a class="lp-logo" href="/"><img src="${icon}" alt="">GardenWise</a>
+  <div class="lp-grid">
+    <div class="lp-top">
+      <div class="lp-titles">
+        <h1>Your ${YEAR} planting calendar, <em>made for your ZIP code.</em></h1>
+      </div>
+      <div class="lp-photo"><span class="lp-sticker" aria-hidden="true">Printable</span><img src="/img/calendar-fridge-full.jpg" width="895" height="1120" alt="A printed GardenWise planting calendar on a fridge"></div>
+    </div>
+    <form class="lp-card" id="lp-card" novalidate>
+      <label for="lp-zip">ZIP code</label>
+      <input id="lp-zip" name="zip" inputmode="numeric" pattern="[0-9]*" autocomplete="postal-code" maxlength="5" placeholder="e.g. 40202">
+      <p class="lp-hint" id="lp-hint" aria-live="polite"></p>
+      <label for="lp-email">Email</label>
+      <input id="lp-email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <button type="submit">Email me my free calendar</button>
+      <p class="lp-small">Unsubscribe anytime.</p>
+      <p class="lp-status" id="lp-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  </div>
+</section>
+<div class="lp-in lp-below">
+  ${appCard('lp-app-alt')}
+  <div class="lp-tiles">
+    <figure class="t-pine"><div class="arch"><img src="/img/v2/tomatoes.jpg" alt="" loading="lazy"></div><figcaption>Tomatoes</figcaption></figure>
+    <figure class="t-mustard"><div class="arch"><img src="/img/v2/carrots.jpg" alt="" loading="lazy"></div><figcaption>Carrots</figcaption></figure>
+    <figure class="t-blush"><div class="arch"><img src="/img/v2/strawberries.jpg" alt="" loading="lazy"></div><figcaption>Strawberries</figcaption></figure>
+    <figure class="t-pea"><div class="arch"><img src="/img/v2/peppers.jpg" alt="" loading="lazy"></div><figcaption>Peppers</figcaption></figure>
+  </div>
+  <div class="lp-gift">
+    <h2>Print it. Fridge it. Tick it off.</h2>
+    <p>Every date for your garden on one page: when to start seeds indoors, when to sow and when to plant out. With boxes to tick as you go. It's oddly satisfying.</p>
+  </div>
+</div>
+</main>
+<section class="lp-done-head" id="lp-head">
+  <div class="lp-in">
+    <h2>Here's your calendar for the <span id="lp-place"></span> area.</h2>
+    <p>It's in your inbox too, as a PDF.</p>
+  </div>
+</section>
+<section class="lp-after" id="lp-after">
+  <div class="lp-actions">
+    <a class="lp-btn" id="lp-pdf" href="#" download>Save to phone (PDF)</a>
+    <button type="button" class="lp-btn alt" id="lp-print">Print</button>
+  </div>
+  ${appCard()}
+</section>
+<footer class="lp-foot"><a href="/privacy.html">Privacy</a></footer>
+<script>
+(function () {
+${sharedJs}${fs.readFileSync(path.join(__dirname, 'calendar-landing.js'), 'utf8')}})();
+</script>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(DIR, 'index.html'), html);
 }
