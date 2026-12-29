@@ -27,6 +27,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is GardenWise?","acceptedAnswer":{"@type":"Answer","text":"GardenWise is an iPhone app that helps you grow your own food. It tells you what grows well where you live, when to start seeds, when to plant, and when to water, feed and harvest, all timed to the real frost history at your exact location."}},{"@type":"Question","name":"Is GardenWise good for beginners?","acceptedAnswer":{"@type":"Answer","text":"Yes. It's made for people who have never grown anything. It uses plain language, gives you one clear next step at a time, and includes two short guides: Seed starting 101, for starting seeds indoors, and Soil building 101, for getting your beds ready."}},{"@type":"Question","name":"Do I have to start seeds indoors?","acceptedAnswer":{"@type":"Answer","text":"No. Many crops, like beans, peas, carrots and radishes, are sown straight into the garden, and GardenWise tells you which ones. For crops that do better with a head start, like tomatoes and peppers, it gives you start-indoors, harden-off and transplant dates and walks you through it in Seed Starting 101. Buying seedlings from a nursery instead? Skip the indoor steps with one tap."}},{"@type":"Question","name":"How does GardenWise know when I should plant?","acceptedAnswer":{"@type":"Answer","text":"It looks up the last ten years of daily temperature records for your location to estimate your last spring frost and first fall frost. Then it counts forward or back for each crop, so your dates fit your backyard instead of a broad hardiness zone."}},{"@type":"Question","name":"Is GardenWise free?","acceptedAnswer":{"@type":"Answer","text":"Yes. GardenWise is free for up to four crops, with every feature included: planting and seed-starting dates, the seed starting and soil building guides, a watering plan, and reminders to feed, protect and harvest. GardenWise Pro removes the crop limit for $39.99 a year (just $3.33 a month) or $5.99 a month, each with a 14-day free trial."}},{"@type":"Question","name":"What can I grow with GardenWise?","acceptedAnswer":{"@type":"Answer","text":"69 food crops: vegetables, herbs, berries and fruit trees, plus a few flowers like sunflowers and marigolds. That includes tomatoes, peppers, lettuce, kale, carrots, garlic, basil, strawberries, blueberries, lemons, figs and apples."}},{"@type":"Question","name":"Do I need a big garden?","acceptedAnswer":{"@type":"Answer","text":"Not at all. One 4 × 4 ft raised bed is plenty to start, and four crops (the free plan) is a great first garden. Tell GardenWise your bed size and sun, and it sizes your watering plan to match. Citrus and figs grow well in large pots too."}},{"@type":"Question","name":"How do I get my soil ready for a vegetable garden?","acceptedAnswer":{"@type":"Answer","text":"Start with compost. Mix 2 to 3 inches into the top 6 to 8 inches of a new bed, then add an inch or two on top each spring and fall. Test the pH once (most vegetables like 6.0 to 7.0), feed with a balanced organic fertilizer before planting, and keep the soil covered with mulch. GardenWise includes Soil building 101, a short guide with what to buy and six simple steps."}},{"@type":"Question","name":"Does GardenWise work where I live?","acceptedAnswer":{"@type":"Answer","text":"GardenWise works from your exact location, whether your winters are cold, mild or somewhere in between. In mild-winter areas it times cool-season crops like lettuce and broccoli for fall and winter, when they grow best."}},{"@type":"Question","name":"Is GardenWise on Android?","acceptedAnswer":{"@type":"Answer","text":"Not yet. GardenWise is available for iPhone on the App Store."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There's no sign-up. Your garden is saved on your phone, and an email address is optional."}}]}
 </script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1895161988224619');fbq('track','PageView');</script>
 </head>
 <body>
 
@@ -381,6 +382,25 @@
       });
     }, { threshold: 0.15 });
     els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+<script>
+  // Meta ads: a visit from an ad (Meta adds fbclid to the link) gets its own
+  // App Store tag, so those downloads show apart from everyday homepage
+  // visits in App Store Connect and the Monday report. Every App Store tap
+  // is sent to the Meta Pixel as AppStoreTap, then the App Store opens.
+  (function () {
+    var fromAd = /[?&](fbclid|utm_source=(facebook|instagram|meta))/i.test(location.search);
+    document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function (a) {
+      if (fromAd) a.href = a.href.replace('ct=home', 'ct=meta-home');
+      a.addEventListener('click', function (e) {
+        if (!window.fbq) return;
+        try { window.fbq('trackCustom', 'AppStoreTap'); } catch (err) { return; }
+        e.preventDefault();
+        var href = a.href;
+        setTimeout(function () { location.href = href; }, 300);
+      });
+    });
   })();
 </script>
 </body>
